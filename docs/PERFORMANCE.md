@@ -85,3 +85,42 @@ python3 tools/benchmark_large.py --rows 1000000 --modes cached_chart --output te
 ```
 
 `/api/status.chart_cache` zeigt Sitzungstreffer, Fehlschläge der Wiederverwendung und belegten Antwortspeicher. Die JSON-Antworten des eigentlichen Diagrammendpunkts erhalten keine zusätzlichen Cachefelder.
+
+
+## Loopback-HTTP mit Monatsdateien auf ext4 · V0.9.5
+
+Ein separater Testserver mit leerer, eigener Konfiguration verarbeitet 1.000.000 künstliche Hostzeilen im nativen Schema 2, verteilt auf 23 Monatsdateien. Ablage und temporärer CSV-Export liegen unter einem automatisch entfernten Verzeichnis auf dem vorhandenen `/home/mac`-ext4-Dateisystem. Eingaben werden vor dem Serverstart geschrieben/fsync und zur Referenzprüfung gelesen: warmer Dateibestand, kein Cold-Disk-Test. Keine BLE-Verbindung, kein Zugriff auf echte Messdateien und kein Eingriff in den produktiven Dienst.
+
+| Messung | Ergebnis |
+|---|---:|
+| Erste HTTP-Diagrammabfrage | 53,055 s |
+| Gleichzeitig gestartete identische Anfrage, wartend | 54,199 s |
+| Drei weitere identische HTTP-Abfragen | 1,207 / 1,231 / 1,223 s |
+| Cachezähler nach diesen Anfragen | 1 Miss, 4 Hits |
+| Punkte je Antwort | 1.396 |
+| Acht frühe HTTP-Statusstichproben während der ersten Anfrage | 2,560–11,294 ms |
+| Vollständiger CSV-Download über HTTP | 49,004 s |
+| Davon Vorbereitung bis Antwortheader | 47,666 s |
+| CSV-Länge einschließlich BOM | 153.888.554 Bytes, ca. 146,8 MiB |
+| Worker-RSS nach Diagramm / CSV | jeweils ca. 33,7 MiB |
+| Worker-Spitzen-RSS über den gesamten Ablauf | ca. 67,6 MiB |
+
+Parallele und wiederholte Diagrammantworten stimmen bytegleich überein. Der CSV-Client liest blockweise und prüft Länge/SHA256 gegen die vorher zusammengeführten künstlichen Original-Monatsbytes einschließlich BOM/einmaligem Kopf. Somit keine vollständige Downloadkopie im Client-RAM. Der HWM-Wert über alle Phasen erlaubt keine separate isolierte CSV-Peak-Aussage.
+
+Diese Zahlen sind nicht direkt mit dem früheren Funktionsbenchmark einer einzigen 96-MB-CSV vergleichbar: hier native Zusatzspalten, Monatsdateien, tatsächliche HTTP-Verbindungen und die reguläre Hostzeitprüfung. Die acht Statusstichproben stammen aus dem frühen Teil der noch laufenden kalten Anfrage, nicht aus einer lückenlosen Überwachung der gesamten Laufzeit. Kein Nachweis für LAN-/Proxy-/Browserlatenz, laufende BLE-Aufnahme, NTP-/Datenträgerfehler oder mehrstündige Last. Erste große Abfragen bleiben deutlich zu langsam für eine allgemeine Performanceabnahme.
+
+### Behobene Schreibblockade
+
+Vor der Änderung hielt ein geöffnet bleibender Host-Leser den LiveStore-Lock über die gesamte Iteration: eine parallel gestartete Speicherung wartete bis zum Schließen des Lesers. Jetzt werden kurz Dateiliste, Identität und vollständige Präfixgrößen erfasst; danach darf der Schreiber weiterarbeiten. Der Leser verarbeitet nur diesen Stand. Speicherbedarf wächst nicht um eine zweite vollständige CSV-Kopie.
+
+Eine gezielte Parallelitätsprüfung hält den Leser absichtlich nach seiner ersten Zeile an und bestätigt, dass eine neue Speicherung trotzdem abschließt; diese Zeile erscheint erst im nächsten Abruf. Monatswechsel, Dateiersetzung/-verkürzung und beschädigter Dateischluss sind separat geprüft. Das belegt die lokale Schreib-/Lesekonkurrenz, nicht echte Funkaufnahme während des Million-Zeilen-HTTP-Laufs.
+
+### Werkzeug
+
+```sh
+python3 tools/benchmark_http.py --rows 1000000 --output test-results/benchmark-http-million.json
+```
+
+Der Helfer erzeugt ausschließlich künstliche Daten in einem eigenen Verzeichnis unter `test-results/`, startet einen eigenen Server auf einem freien Loopback-Port, begrenzt dessen virtuellen Speicher auf 768 MiB und CPU auf 180 Sekunden und beendet nur diesen eigenen Prozess. Vorheriger Platzcheck, keine Pakete/Systemkonfiguration. Bei ausbleibendem geordnetem Ende beendet er ausschließlich sein selbst erzeugtes Kind zwangsweise. Die temporären Testdaten werden entfernt, der gewählte JSON-Bericht bleibt lokal.
+
+Bei sehr kleinen Datensätzen kann die erste Anfrage vor dem zweiten Start bereits fertig sein; `parallel_overlap_observed` kennzeichnet, ob eine laufende Aufbereitung beobachtet wurde. Der Kleinstmengen-Zweig wurde mit einer Zeile separat erfolgreich geprüft. Die größte Messung wurde nicht wegen dieser reinen Werkzeugkorrektur wiederholt.

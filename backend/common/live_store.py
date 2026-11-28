@@ -8,9 +8,20 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .storage import FIELDS, decimal, identifier, parse_time, read_months
+from .storage import FIELDS, decimal, identifier, parse_time
 
 LIVE_FIELDS = FIELDS + ["Batteriespannung", "Firmware", "Zeitbasis", "Aufzeichnungsstatus", "SpeicherVoll"]
+
+
+class PrefixReader(io.RawIOBase):
+    """Expose exactly the captured complete prefix without copying the file."""
+    def __init__(self,stream,size):super().__init__();self.stream=stream;self.remaining=size
+    def readable(self):return True
+    def readinto(self,buffer):
+        if not self.remaining:return 0
+        count=self.stream.readinto(memoryview(buffer)[:min(len(buffer),self.remaining)])
+        if not count:raise OSError('Live-CSV während der Abfrage verkürzt.')
+        self.remaining-=count;return count
 
 
 class LiveStore:
@@ -65,10 +76,34 @@ class LiveStore:
         return row
 
     def rows(self, logger, start=None, end=None):
-        folder = self.root / identifier(logger)
+        folder=self.root/identifier(logger)
+        begin=parse_time(start) if start else None;finish=parse_time(end) if end else None
+        if begin and finish and begin>finish:raise ValueError('Beginn liegt nach dem Ende.')
+        first=begin.astimezone(timezone.utc).strftime('%Y-%m') if begin else '0000-00'
+        last=finish.astimezone(timezone.utc).strftime('%Y-%m') if finish else '9999-99'
+        snapshots=[]
+        # Capture complete append-only prefixes, then release the writer lock.
         with self.lock:
-            # An empty selected logger is a legitimate state before first reception.
-            yield from read_months(folder, start, end, fields=LIVE_FIELDS)
+            for path in sorted(folder.glob('*/*.csv')):
+                if not first<=path.stem<=last:continue
+                with path.open('rb') as stream:
+                    fcntl.flock(stream,fcntl.LOCK_SH)
+                    stat=os.fstat(stream.fileno());size=stat.st_size
+                    if size:
+                        stream.seek(-1,os.SEEK_END)
+                        if stream.read(1)!=b'\n':raise ValueError('Unvollständige Live-CSV; Original erhalten.')
+                    snapshots.append((path,stat.st_dev,stat.st_ino,size))
+        for path,device,inode,size in snapshots:
+            with path.open('rb') as stream:
+                stat=os.fstat(stream.fileno())
+                if (stat.st_dev,stat.st_ino)!=(device,inode) or stat.st_size<size:raise ValueError('Live-CSV während der Abfrage ersetzt/verkürzt; erneut abfragen.')
+                with io.TextIOWrapper(io.BufferedReader(PrefixReader(stream,size)),encoding='utf-8',newline='') as text:
+                    reader=csv.DictReader(text,delimiter=';')
+                    if reader.fieldnames!=LIVE_FIELDS:raise ValueError('Live-CSV-Schemafehler; Original erhalten.')
+                    for row in reader:
+                        if None in row or any(value is None for value in row.values()):raise ValueError('Unvollständige Live-CSV-Zeile; Original erhalten.')
+                        stamp=parse_time(row['Zeitstempel'])
+                        if (begin is None or stamp>=begin) and (finish is None or stamp<=finish):yield row
 
     def latest(self, logger):
         with self.lock:

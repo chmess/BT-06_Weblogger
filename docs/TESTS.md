@@ -349,3 +349,15 @@ Million-Zeilen-Funktionsvergleich mit drei Wiederholungen bestätigt identische 
 python3 -m unittest discover -s tests -p test_chart_cache.py -q
 PYTHONPATH=tests python3 -m unittest test_api.ApiTests.test_chart_cache_reuses_identical_query_and_invalidates_changed_or_broken_csv test_api.ApiTests.test_current_host_window_keeps_single_pass_without_cache_hashing test_api.ApiTests.test_device_history_chart_still_verifies_originals_on_each_request test_api.ApiTests.test_generate_history_export_and_isolation test_api.ApiTests.test_device_history_chart_export_and_snapshot_access test_site_selection -q
 ```
+
+
+## V0.9.5 · gezielte Leser-/HTTP-Prüfung
+
+Vier neue Lesestandstests und 22 bestehende Empfangs-/Messstellen-/CSV-Prüfungen bestanden. Der angehaltene Leser blockiert einen parallelen Schreiber nicht mehr, verarbeitet aber nur seine ursprünglich erfassten Zeilen. Neue Monatsdateien erst im nächsten Abruf; ersetzte/verkürzte spätere Dateien und fehlender Dateischluss führen zu Fehlern ohne Reparatur. Zeit-/Monatsfilter bleiben exakt. Bestehende native Original-/Auswahl-/Logger-Herkunftsexporte und CSV-Vorbereitung weiter bestanden. Keine Gesamt-/Browserstrecke bei unverändertem Protokoll/Layout.
+
+Zusätzlich tatsächlicher isolierter HTTP-Lauf auf ext4 mit 1.000.000 künstlichen Hostzeilen, 23 Monatsdateien und zwei überlappenden identischen Diagrammanfragen: nur ein Build, anschließend drei Treffer, Antworten bytegleich. Acht frühe Statusstichproben und vollständiger CSV-Transfer gemessen, Content-Length und SHA256 gegen die synthetischen Originalbytes geprüft. Reale produktive Daten/Hardware unberührt. Nach Korrektur der Kleinstmengen-Erkennung nur Ein-Zeilen-Smoke-Lauf des Werkzeugs wiederholt, keine erneute Million-Zeilen-Messung. Methode und Grenzen in [PERFORMANCE.md](PERFORMANCE.md).
+
+```sh
+python3 -m unittest discover -s tests -p test_live_snapshot.py -q
+PYTHONPATH=tests python3 -m unittest test_live test_site_selection test_csv_download test_api.ApiTests.test_real_source_export_is_separate_and_requires_known_logger -q
+```

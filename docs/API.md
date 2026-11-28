@@ -1,4 +1,4 @@
-# HTTP-API · V0.9.4-dev
+# HTTP-API · V0.9.5-dev
 
 Alle Routen relativ zum konfigurierten Basispfad (z. B. `/klima`). JSON, keine CORS-Freigabe. Host muss zu Loopback-Port oder ausdrücklich konfigurierter Proxy-Origin passen. Alle POSTs benötigen `Content-Type: application/json`, passende `Origin` und `X-CSRF-Token` aus der Sitzung. JSON-Limit 16 KiB; nur die Einstellungsimport-Vorschau erlaubt 8 MiB plus 8 KiB Hülle. Fehler: `{ "error": "..." }`.
 
@@ -294,3 +294,12 @@ Grenzen: acht Einträge, 4 MiB fertige Antwortbytes plus kleine Schlüssel-/Hash
 Aktuelle Hostfenster mit Endzeit innerhalb von max. 120 Sekunden bzw. zwei Host-Speicherabständen um die aktuelle Hostzeit umgehen den Cache. Solche Fenster gleiten gewöhnlich bei jedem Aktualisieren; zusätzliche Hashdurchläufe würden hier meist keine Wiederverwendung bringen. Hostabfragen ohne Endgrenze und weiter zurückliegende feste Bereiche können wiederverwenden. Simulation ist unabhängig von dieser Hostzeit-Heuristik cachefähig. Gerätehistorien laufen weiter durch ihre bisherige Archiv-/Inhaltsprüfung; Export, Statistik und Feuchteanalyse verwenden unverändert Originalzeilen.
 
 `GET /api/status.chart_cache` liefert Einträge/Antwortbytes, Kapazitäten, Hits/Misses, nicht speicherbare/geänderte Quellen (`unstable`), belegte Aufbereitungssperre und Quellgrenzen. Zähler gelten pro Sitzung; keine Rohdaten, Dateipfade oder Quellenhashes in diesem Diagnosefeld. Cachetreffer sind keine Aussage über Geräteverbindung oder Messrichtigkeit.
+
+
+## Fester Host-Lesestand V0.9.5
+
+Host-Diagramme, Statistik, Feuchteauswertung und CSV lesen weiterhin Originalzeilen, erfassen aber zuerst unter kurzer Schreibsperre die relevanten Monatsdateien, Geräte-/Inodekennung und vollständige Bytegrenze. Kooperative Dateischreiber werden beim Erfassen über einen gemeinsamen Dateilock berücksichtigt. Die lange CSV-Verarbeitung erfolgt anschließend ohne globale LiveStore-Schreibsperre und ohne vollständige Dateikopie.
+
+Neue Zeilen oder Monatsdateien nach diesem Zeitpunkt gehören zum nächsten Abruf. Bestehende Dateipräfixe bleiben bei nativem append-only-Schreiben stabil. Ein begrenzter Binärleser liefert maximal die erfassten Bytes an den UTF-8-/CSV-Parser, unabhängig von späteren Anhängen. Datei ersetzter/verkürzter Größe oder ein unvollständiger erfasster Dateischluss ergeben einen Fehler, keine Reparatur. Geöffnete Lesedateien schließen auch beim Abbruch.
+
+Das ist keine allgemeine Transaktionsgarantie für externe In-place-Änderungen; Originaldateien während einer Abfrage manuell umzuschreiben ist kein unterstützter Schreibpfad. Auch über mehrere Logger wird keine neue globale Dateisystemtransaktion zugesagt. Der Diagrammcache prüft weiterhin Inhalte vor/nach der Berechnung und speichert bei verändertem Bestand keine neue Antwort. Erfolgreich gespeicherte spätere Messwerte gehen dadurch nicht verloren, sondern werden beim nächsten Abruf berücksichtigt. CSV-Downloadvorbereitung bleibt vollständig vor den Erfolgsheadern.

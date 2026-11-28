@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.9.5-dev · 2026-11-28
+
+- Host-CSV-Lesen hält die globale Schreibsperre nur noch zum Erfassen vollständiger Dateipräfixe. Lange Diagramm-/Statistik-/Exportleser lassen neue Hostwerte weiter speichern; diese erscheinen beim nächsten Abruf. Keine Kopie der gesamten CSV im RAM, keine Änderung von Originaldaten.
+- Erfasste Größen und Dateiidentitäten begrenzen den Lesestand. Ersetzte/verkürzte Folgedateien und unvollständiger Dateischluss werden abgewiesen, keine automatische Reparatur. Gilt für den vorhandenen append-only-Schreiber, keine globale Dateisystemtransaktion gegenüber beliebigen externen Änderungen.
+- Echter isolierter Loopback-HTTP-Lauf auf ext4 mit einer Million künstlichen Hostzeilen in 23 Monatsdateien: kalte Diagrammabfrage 53,055 s, identische Wiederholungen etwa 1,2 s. Zwei parallele identische Anfragen erzeugen nur einen Build. Acht frühe Statusstichproben während des laufenden Abrufs maximal 11,294 ms.
+- Vollständiger nativer CSV-Download 153.888.554 Bytes in 49,004 s, erste Antwort nach 47,666 s Vorbereitung; SHA256/Länge stimmen mit den künstlichen Originalbytes überein. Worker-Spitzen-RSS über alle Phasen 67,6 MiB; warmer Cache, kein Proxy-/BLE-/Dauerlastnachweis.
+- Vier neue Lesestand-/Parallelitätstests und 22 betroffene Empfangs-/Messstellen-/CSV-Prüfungen bestanden. Neuer HTTP-Messhelfer prüft echte Antworten und räumt nur seine eigenen temporären Dateien/Prozesse auf; Kleinstmengen-Zweig separat geprüft. V0.9.4 im echten Dienst bestätigt und nicht angehalten.
+
 ## 0.9.4-dev · 2026-11-28
 
 - Begrenzter RAM-Cache für identische cachefähige Host-/Simulationsdiagramme: acht Antworten, höchstens 4 MiB fertige JSON-Bytes. Schlüssel enthält Quelle, exakte Abfrage, Messintervall und Messstellenrevision; Dateiliste, Metadaten und Inhalts-SHA256 werden abgeglichen. Kein Vertrauen allein in Dateizeitstempel.

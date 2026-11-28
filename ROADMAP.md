@@ -63,6 +63,8 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 
 - V0.9.3 im Dienst fehlerfrei bestätigt. V0.9.4 vorbereitet: begrenzter Diagrammcache mit Inhaltsabgleich und korrekter Invalidierung bei Datei-/Messstellenänderungen. Unveränderte Million-Zeilen-Abfrage im isolierten Funktionsvergleich nach erster Berechnung etwa 0,76 s; kalte Abfrage etwa 40 s. 19 gezielte Prüfungen bestanden. Aktuelle gleitende Fenster bleiben beim bisherigen Weg. Offen bleiben schnelle kalte Großabfragen, große Statistik, reale HTTP-/Datenträgerlast und längerer Betrieb.
 
+- V0.9.4 im Dienst fehlerfrei bestätigt. V0.9.5 vorbereitet: lange Host-CSV-Leser blockieren neue Speicherungen nicht mehr; begrenzter vollständiger Lesestand ohne Gesamtkopie. 26 gezielte Prüfungen bestanden. Isolierter echter HTTP-/ext4-Lauf mit einer Million künstlichen Hostzeilen: kalt 53 s, identische Wiederholung etwa 1,2 s, vollständiger bytegeprüfter CSV-Transfer 49 s. Status früh im Lauf reaktionsfähig; kein BLE-/Proxy-/Dauerlastnachweis. Große kalte Abfragen und längerfristiger Betrieb weiter offen.
+
 ## P0 – Muss
 - Portable Linux-Anwendung nach ESPA-Monitor-Konzept; Start/Stop/Status, optional systemd; PC/Server/Pi, lokale responsive Weboberfläche, offline, gemeinsame API und Windows-kompatible Datenformate. Keine Datenbank.
 - BLE-Suche, Auswahl, Identifikation, Live-Temperatur und Feuchte, Batterie/RSSI/Firmware/Status soweit verfügbar, Wiederverbindung, Fehlererkennung, komplette Historie, automatische Synchronisation/Nachladen, Speicherbelegung.
