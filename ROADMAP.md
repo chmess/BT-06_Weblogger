@@ -61,6 +61,8 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 
 - V0.9.2 im Dienst fehlerfrei bestätigt. V0.9.3 vorbereitet: unerwarteter Prozessabbruch/Wiederanlauf in isolierter Kopie geprüft, bestätigte Einstellungen und Original-Historienbytes erhalten, Pending-Einstellungen/Generatorfragmente nicht als vollständig übernommen. Unterbrochene Aufzeichnungsstarts sichtbar, kein automatisches Wiederholen. Sechs gezielte Prüfungen bestanden. Weiter offen: Stromausfall/Datenträgerfehler, reale unterbrochene BLE-Aufträge, längerer Betrieb und HTTP-/Datenträgerlast.
 
+- V0.9.3 im Dienst fehlerfrei bestätigt. V0.9.4 vorbereitet: begrenzter Diagrammcache mit Inhaltsabgleich und korrekter Invalidierung bei Datei-/Messstellenänderungen. Unveränderte Million-Zeilen-Abfrage im isolierten Funktionsvergleich nach erster Berechnung etwa 0,76 s; kalte Abfrage etwa 40 s. 19 gezielte Prüfungen bestanden. Aktuelle gleitende Fenster bleiben beim bisherigen Weg. Offen bleiben schnelle kalte Großabfragen, große Statistik, reale HTTP-/Datenträgerlast und längerer Betrieb.
+
 ## P0 – Muss
 - Portable Linux-Anwendung nach ESPA-Monitor-Konzept; Start/Stop/Status, optional systemd; PC/Server/Pi, lokale responsive Weboberfläche, offline, gemeinsame API und Windows-kompatible Datenformate. Keine Datenbank.
 - BLE-Suche, Auswahl, Identifikation, Live-Temperatur und Feuchte, Batterie/RSSI/Firmware/Status soweit verfügbar, Wiederverbindung, Fehlererkennung, komplette Historie, automatische Synchronisation/Nachladen, Speicherbelegung.

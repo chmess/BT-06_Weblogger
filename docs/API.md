@@ -1,4 +1,4 @@
-# HTTP-API · V0.9.3-dev
+# HTTP-API · V0.9.4-dev
 
 Alle Routen relativ zum konfigurierten Basispfad (z. B. `/klima`). JSON, keine CORS-Freigabe. Host muss zu Loopback-Port oder ausdrücklich konfigurierter Proxy-Origin passen. Alle POSTs benötigen `Content-Type: application/json`, passende `Origin` und `X-CSRF-Token` aus der Sitzung. JSON-Limit 16 KiB; nur die Einstellungsimport-Vorschau erlaubt 8 MiB plus 8 KiB Hülle. Fehler: `{ "error": "..." }`.
 
@@ -279,3 +279,18 @@ Die Quelldaten können eigene Speicher-/Lesekosten besitzen, insbesondere rekons
 `/api/device-settings/configuration.last_change` und `/api/recording.last_start` ergänzen bei gespeichertem Status `checking`/`writing` und aktuell nicht belegtem Auftragskanal die abgeleitete Kennzeichnung `interrupted=true` und einen Hinweis zum erneuten Lesen statt automatischem Wiederholen. Status und Rohjournal werden nicht umgeschrieben. Bestätigte Endzustände bzw. momentan laufende Aufträge werden nicht so gekennzeichnet.
 
 `automatic_retry=false` bleibt erhalten; nach Prozessneustart sind keine alten Vorbereitungen/Tokens gültig. Die Kennzeichnung löst weder BLE noch Konfigurations-/Startbefehle aus. Sie bestätigt keinen konkreten Geräte-Aufzeichnungszustand; auch ein möglicherweise schon gesendeter Befehl darf nicht automatisch wiederholt werden. Bestehende ausdrücklich lesende Nachprüfung bleibt separat.
+
+
+## Abgeleiteter Diagrammcache V0.9.4
+
+`GET /api/history` behält seine Antwort und `Cache-Control: no-store`. Host-/Simulationsdiagramme können intern als fertige unveränderliche JSON-Bytes wiederverwendet werden. Keine persistenten Dateien, keine Änderung von Save/Load oder Original-CSV; Dienstneustart leert den Cache.
+
+Schlüssel: Quelle, alle exakten Abfrageparameter, beobachtetes Messintervall und gegebenenfalls Messstellenrevision. Damit bleiben Zeiträume, Logger, synthetische Läufe, Messstellen und deren aktueller Kontext getrennt. Unterschiedliche Zeitangaben werden nicht gerundet oder angenähert. Simulationsmanifest und passende Monatsdateien gehen in den Quellenabgleich ein. Bei Host-Messstellen über mehrere Logger zählen deren für die Auswahl relevanten Dateien.
+
+Dateiliste, Geräte-/Inodekennung, Länge, Nanosekunden-Mtime/Ctime UND SHA256 des Dateiinhalts bilden die Quellenversion. Der Inhaltsabgleich ist nötig, weil schnelle Änderungen trotz zurückgesetzter Mtime auch dieselbe sichtbare Ctime besitzen können. Fehlerhafte/geänderte Quellen liefern keinen alten erfolgreichen Cachebody. Bei einem Miss läuft weiterhin der bisherige CSV-Lese-/Diagrammweg; ändert sich die Quellenversion währenddessen, wird die Antwort nicht gespeichert. Der Abgleich ersetzt keine globale Dateisystemtransaktion oder die gesonderte Strukturdiagnose.
+
+Grenzen: acht Einträge, 4 MiB fertige Antwortbytes plus kleine Schlüssel-/Hashmetadaten; maximal 4.096 Quelldateien bzw. 256 MiB Quellumfang je Abgleich. Größere/unprüfbare Quellen oder zu große Antworten werden regulär ohne Speicherung verarbeitet, nicht abgeschnitten. Quellendateien werden auch bei einem Treffer gelesen/gehasht, aber weder erneut als CSV geparst noch klimatisch berechnet/verdichtet. Cachefähige Aufbereitungen sind serialisiert, sodass identische gleichzeitige stabile Anfragen nach der ersten Berechnung wiederverwenden können. Andere API-Bereiche werden durch diese Cache-Sperre nicht generell blockiert.
+
+Aktuelle Hostfenster mit Endzeit innerhalb von max. 120 Sekunden bzw. zwei Host-Speicherabständen um die aktuelle Hostzeit umgehen den Cache. Solche Fenster gleiten gewöhnlich bei jedem Aktualisieren; zusätzliche Hashdurchläufe würden hier meist keine Wiederverwendung bringen. Hostabfragen ohne Endgrenze und weiter zurückliegende feste Bereiche können wiederverwenden. Simulation ist unabhängig von dieser Hostzeit-Heuristik cachefähig. Gerätehistorien laufen weiter durch ihre bisherige Archiv-/Inhaltsprüfung; Export, Statistik und Feuchteanalyse verwenden unverändert Originalzeilen.
+
+`GET /api/status.chart_cache` liefert Einträge/Antwortbytes, Kapazitäten, Hits/Misses, nicht speicherbare/geänderte Quellen (`unstable`), belegte Aufbereitungssperre und Quellgrenzen. Zähler gelten pro Sitzung; keine Rohdaten, Dateipfade oder Quellenhashes in diesem Diagnosefeld. Cachetreffer sind keine Aussage über Geräteverbindung oder Messrichtigkeit.

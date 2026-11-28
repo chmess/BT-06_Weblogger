@@ -284,6 +284,50 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.request("/klima/api/settings", DEFAULTS,
                                       {"Host": "deskpi.test", "Origin": "http://not-approved.test", "X-CSRF-Token": self.app.csrf})[0], 403)
 
+    def test_chart_cache_reuses_identical_query_and_invalidates_changed_or_broken_csv(self):
+        import csv
+        from backend.common.simulation import generate
+        from backend.common.chart_cache import ChartCache
+        from backend.common.storage import chart_data,FIELDS
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);meta=generate(root,{'days':1,'interval_minutes':60})
+            path=f"/klima/api/history?source=simulation&run={meta['id']}&logger={meta['loggers'][0]['id']}"
+            cache=ChartCache()
+            with patch.object(self.app,'simulation',root),patch.object(self.app,'chart_cache',cache),patch('backend.server.chart_data',wraps=chart_data) as build:
+                code,_,first=self.request(path);self.assertEqual(code,200)
+                self.assertEqual(self.request(path)[2],first);self.assertEqual(build.call_count,1)
+                target=next((root/meta['id']/meta['loggers'][0]['id']).glob('*/*.csv'));original=target.read_bytes()
+                with target.open() as stream:rows=list(csv.DictReader(stream,delimiter=';'))
+                rows[0]['Temperatur']='31,23'
+                with target.open('w',newline='') as stream:
+                    writer=csv.DictWriter(stream,FIELDS,delimiter=';',lineterminator='\n');writer.writeheader();writer.writerows(rows)
+                code,_,changed=self.request(path);self.assertEqual(code,200);self.assertNotEqual(changed,first);self.assertEqual(build.call_count,2)
+                target.write_text('broken header\n');self.assertEqual(self.request(path)[0],400);self.assertEqual(build.call_count,3)
+                target.write_bytes(original);self.assertEqual(self.request(path)[2],first);self.assertEqual(build.call_count,4)
+                status=json.loads(self.request('/klima/api/status')[2]);self.assertGreaterEqual(status['chart_cache']['hits'],1)
+
+    def test_current_host_window_keeps_single_pass_without_cache_hashing(self):
+        from datetime import datetime,timezone
+        from backend.common.storage import chart_data
+        stamp=datetime.now(timezone.utc).isoformat().replace('+00:00','Z')
+        rows=[{'Zeitstempel':stamp,'Temperatur':'20','Feuchte':'50'}]
+        path='/klima/api/history?source=live&logger=bt06-12345678&end='+stamp
+        with patch.object(self.app,'loggers',return_value=[{'id':'bt06-12345678'}]),patch.object(self.app.live_store,'rows',side_effect=lambda *args:iter(rows)),patch('backend.server.csv_version') as version,patch('backend.server.chart_data',wraps=chart_data) as build:
+            self.assertEqual(self.request(path)[0],200);self.assertEqual(self.request(path)[0],200)
+            self.assertEqual(build.call_count,2);version.assert_not_called()
+
+    def test_device_history_chart_still_verifies_originals_on_each_request(self):
+        from backend.common.history_store import HistoryStore
+        from backend.common.history_capture import decode_capture
+        from history_fixture import capture
+        with tempfile.TemporaryDirectory() as folder:
+            store=HistoryStore(Path(folder));meta=store.publish('12345678',**decode_capture(capture()))
+            path=f"/klima/api/history?source=device&logger={meta['logger']}&snapshot={meta['id']}"
+            with patch.object(self.app,'history_store',store):
+                self.assertEqual(self.request(path)[0],200);self.assertEqual(self.request(path)[0],200)
+                target=store.root/meta['logger']/meta['id']/'capture.csv';target.write_bytes(target.read_bytes()+b'broken')
+                self.assertEqual(self.request(path)[0],400)
+
     def test_csv_preparation_failure_and_concurrency_never_return_partial_success(self):
         from backend.common.storage import FIELDS
         closed=[]

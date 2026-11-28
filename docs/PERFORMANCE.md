@@ -66,3 +66,22 @@ python3 tools/benchmark_large.py --rows 1000000 --modes spooled_export --output 
 ```
 
 Der unveränderte Modus `export` bleibt als Vergleich des früheren Ausgabeverfahrens verfügbar. Im API-Dienst wird er für CSV-Downloads nicht mehr verwendet.
+
+
+## Identische Diagrammabfragen V0.9.4
+
+Derselbe isolierte Million-Zeilen-Bestand: erste Aufbereitung mit Quellenprüfung 39,739 Sekunden, drei unveränderte Wiederholungen 758,912 / 757,479 / 757,479 ms. Normalisierte vollständige Diagrammantwort weiterhin identisch zum vorherigen Vergleich, 1.396 Grafikpunkte. Ein Eintrag umfasst 118.264 Bytes (115,5 KiB); gemessenes Worker-Spitzen-RSS etwa 56,9 MiB.
+
+Der erste Abruf wird dadurch nicht schneller und kostet zusätzlich Quellenabgleich. Die Wiederholung erspart Parsing, Klimaberechnung und Verdichtung, liest aber weiterhin alle relevanten Quellbytes für SHA256. Reine Dateizeitstempel erwiesen sich bei schnellen Änderungen als unzureichend und werden deshalb nicht alleine als Gültigkeitsnachweis verwendet.
+
+Diese Einzellaufmessung betrifft eine synthetische CSV im temporären warmen Dateibestand mit anschließend drei Wiederholungen, nicht Proxy-/HTTP-Latenz, native Monatsablagen oder SSD-/Dauerlast. Sie belegt keinen allgemeinen Faktor für andere Geräte und Datenmengen. Die früheren Ausgaben und die Eingabedatei besitzen dieselben Vergleichs-Prüfsummen.
+
+Wichtig für die Bedienung: Nur identische cachefähige Zeiträume profitieren. Gleitende aktuelle Hostfenster sowie neue/geänderte Daten benötigen weiterhin Berechnung; aktuelle Fenster umgehen den Cache, um unnützen Hashaufwand bei ständig wechselnder Endzeit zu vermeiden. Gerätehistorien behalten ihre reguläre Verifikation. Kalte große Abfragen und große Statistik bleiben offen.
+
+Der Cache speichert höchstens acht fertige JSON-Antworten mit insgesamt 4 MiB und kleinen Schlüssel-/Hashmetadaten. Quellenabgleich höchstens 4.096 Dateien/256 MiB, sonst bisheriger ungecachter Weg. Cachefähige Aufbereitungen werden seriell behandelt; die Statusabfrage kann den Cachezustand dabei unabhängig lesen. Kein zusätzlicher Dienst oder Datenbankcache.
+
+```sh
+python3 tools/benchmark_large.py --rows 1000000 --modes cached_chart --output test-results/benchmark-cached-chart.json
+```
+
+`/api/status.chart_cache` zeigt Sitzungstreffer, Fehlschläge der Wiederverwendung und belegten Antwortspeicher. Die JSON-Antworten des eigentlichen Diagrammendpunkts erhalten keine zusätzlichen Cachefelder.

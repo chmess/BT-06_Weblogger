@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.9.4-dev · 2026-11-28
+
+- Begrenzter RAM-Cache für identische cachefähige Host-/Simulationsdiagramme: acht Antworten, höchstens 4 MiB fertige JSON-Bytes. Schlüssel enthält Quelle, exakte Abfrage, Messintervall und Messstellenrevision; Dateiliste, Metadaten und Inhalts-SHA256 werden abgeglichen. Kein Vertrauen allein in Dateizeitstempel.
+- Neue/geänderte/gelöschte Dateien, Manifest- und Messstellenänderungen erzwingen Neuberechnung. Bei während der Berechnung verändertem/unprüfbarem Bestand keine Speicherung. Maximal 4.096 Dateien und 256 MiB Quellumfang für den Cacheabgleich, sonst reguläre ungecachte Berechnung. Keine Datenbank oder persistente Zweitablage.
+- Cachefähige Aufbereitungen serialisiert; parallele identische stabile Abfragen nutzen dasselbe Ergebnis. Aktuelle gleitende Hostfenster umgehen den Cache, damit wechselnde Endzeiten keinen zusätzlichen Hashaufwand erzeugen. Gerätehistorien behalten die bisherige vollständige Archivprüfung pro Abruf. CSV/Statistik/Feuchteanalyse lesen weiter ihre Originalzeilen.
+- Eine Million synthetische Zeilen: erste cachefähige Aufbereitung 39,739 s, drei unveränderte Wiederholungen etwa 0,758 s mit Inhaltsprüfung. 1.396 Punkte und identische normalisierte Ergebnis-Prüfsumme; ein Cacheeintrag 115,5 KiB. Isolierter Ein-Datei-Funktionsbenchmark, kein HTTP-/SSD-/Dauerlastnachweis.
+- 19 gezielte Cache-/API-/Messstellenprüfungen bestanden; nach Nachschärfungen nur betroffene Prüfungen wiederholt. Keine Gesamt-/Browserstrecke bei unveränderter Oberfläche. V0.9.3 im echten Dienst bestätigt, keine Originaldaten-/Geräteänderung.
+
 ## 0.9.3-dev · 2026-11-28
 
 - Unterbrochene Aufzeichnungsstarts werden wie Einstellungsaufträge in der Statusantwort ausdrücklich als unterbrochen gekennzeichnet, wenn kein Auftrag läuft. Hinweis zum erneuten Lesen statt automatischem Wiederholen; bestehende Journale bleiben unverändert. Kein neuer Gerätebefehl oder Recovery-Automatismus.

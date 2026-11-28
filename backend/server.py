@@ -22,6 +22,7 @@ from backend.common.settings import Settings
 from backend.common.simulation import generate, list_runs, load_profiles
 from backend.common.storage import FIELDS,chart_data, identifier, rows_in_range,parse_time
 from backend.common.export import options as export_options,selected_fields,project_rows
+from backend.common.chart_cache import ChartCache,csv_version
 from backend.common.csv_download import prepared_csv,CHUNK_BYTES
 from backend.common.climate_warnings import ClimateWarnings
 from backend.common.simulation_diagnostics import inspect_simulation
@@ -64,6 +65,7 @@ class Application:
         self.generation_lock = threading.Lock()
         self.diagnostics_lock = threading.Lock()
         self.export_lock = threading.Lock()
+        self.chart_cache=ChartCache()
         radio_lock = threading.Lock()
         self.bluetooth = BluetoothJobs(radio_lock)
         self.configuration_store=Configuration(self.root/"config",self.events)
@@ -107,7 +109,7 @@ class Application:
         live = self.receiver.status()
         sync = self.sync.status()
         syncing = sync["state"] == "running"
-        return {"version": VERSION, "event_log":self.events.status(), "configuration":self.configuration_store.status(), "mode": "advertising" if live["config"]["enabled"] else "offline", "uptime_seconds": round(time.monotonic() - self.started),
+        return {"version": VERSION, "chart_cache":self.chart_cache.status(), "event_log":self.events.status(), "configuration":self.configuration_store.status(), "mode": "advertising" if live["config"]["enabled"] else "offline", "uptime_seconds": round(time.monotonic() - self.started),
                 "ble": {"connected": syncing and sync["phase"] in ("reading_metadata", "reading_settings", "selecting_range", "full_fallback", "receiving", "stopping_logger", "writing_settings", "committing_settings", "verifying_settings", "reading_inventory", "starting_logger", "verifying_recording"),
                         "status": ("Aufzeichnungssteuerung · " if sync.get('mode','').startswith('recording_') else "Gerätekonfiguration · " if sync.get('mode', '').startswith('configuration_') else "Historienlesen · ") + sync["phase"] if syncing else "Advertising-Empfang " + live["state"] + " · keine GATT-Verbindung"},
                 "free_bytes": shutil.disk_usage(self.root).free,
@@ -334,8 +336,21 @@ def handler_for(app):
                     elif path=="/api/risk":
                         self.send(200,{**selection,"source":label,"clock_verified":source!="device","axis_basis":"device_calendar" if source=="device" else "timestamp",**analyze(rows,interval,risk_options,start,end)})
                     else:
-                        self.send(200, {**selection,"source": label, "clock_verified": source != "device",
-                                        "axis_basis": "device_calendar" if source == "device" else "timestamp", **chart_data(rows, interval)})
+                        def chart_body():
+                            return json.dumps({**selection,"source":label,"clock_verified":source!="device",
+                                               "axis_basis":"device_calendar" if source=="device" else "timestamp",**chart_data(rows,interval)},ensure_ascii=False,allow_nan=False).encode('utf-8')
+                        try:
+                            # Recent host windows usually slide on every refresh; avoid extra hashing there.
+                            cacheable=source=='simulation' or source=='live' and (not end or abs(parse_time(end).timestamp()-time.time())>max(120,interval*120))
+                            if cacheable:
+                                key=(source,tuple(sorted((name,tuple(values)) for name,values in query.items())),interval,selection.get('site_selection',{}).get('revision'))
+                                if source=='simulation':version=lambda:csv_version(app.simulation/run,[logger],start,end,[app.simulation/run/'manifest.json'],require_folders=True)
+                                else:version=lambda:csv_version(app.root/'data',selected_site['loggers'] if logger=='all' else [logger],start,end)
+                                body=app.chart_cache.get(key,version,chart_body)
+                            else:body=chart_body()
+                        finally:
+                            if hasattr(rows,'close'):rows.close()
+                        self.send(200,body)
                 else:
                     assets = {"/": "index.html", "/css/app.css": "css/app.css", "/js/app.js": "js/app.js",
                               "/assets/favicon.svg": "assets/favicon.svg", "/favicon.ico": "assets/favicon.ico",

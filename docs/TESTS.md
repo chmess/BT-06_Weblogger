@@ -333,3 +333,19 @@ Der zweite Prozess stirbt nach fsync der Pending-Einstellungsdatei und vor renam
 python3 -m unittest discover -s tests -p test_recovery_status.py -q
 PYTHONPATH=tests python3 -m unittest test_lifecycle.LifecycleTests.test_sigkill_restart_keeps_committed_data_and_does_not_retry_device_actions test_lifecycle.LifecycleTests.test_killed_atomic_writer_does_not_publish_pending_settings_or_partial_run test_configuration.ConfigurationTests.test_uncertain_write_is_durable_single_use_and_never_retried_or_restarted test_recording.RecordingTests.test_missing_confirmation_expiry_replaced_capture_restart_and_cancel_are_safe -q
 ```
+
+
+## V0.9.4 · gezielte Cacheprüfung
+
+19 gezielte Prüfungen bestanden: sechs neue Cache-/Versionsprüfungen, drei neue API-Prüfungen, zwei vorhandene Simulations-/Gerätehistorien-API-Prüfungen und acht Messstellenprüfungen. Nach inhaltlichem Versionsabgleich und Verzeichnis-/Quellgrenzen nur die jeweiligen Cache-/API-Prüfungen erneut ausgeführt; nach Umgehung aktueller Hostfenster nur diese und die feste Simulationsabfrage geprüft. Keine Gesamt-/Browserstrecke bei unveränderter Oberfläche.
+
+Abdeckung: unveränderliche Antwortwiederverwendung, LRU-/Bytegrenze, Änderung während der Berechnung, unprüfbare Quelle, Fehler ohne vergifteten Cache/Sperrverlust, parallele identische Anfragen mit einmaligem Build und unabhängiger Statusabfrage. Dateiersetzung, gleicher Dateiumfang bei zurückgesetzter Mtime, neue/gelöschte Datei, Monatsfilter, Manifeständerung, symbolische Pfade, fehlende erforderliche Testmessstelle sowie Datei-/Quellbytegrenzen geprüft. Eine frühe Metadaten-only-Variante scheiterte an identischer Ctime; die endgültige Fassung verwendet zusätzlich vollständigen Inhaltsabgleich.
+
+API bestätigt: zweite identische Antwort ohne erneute Diagrammberechnung, Dateiveränderung erzwingt Neubau, korrupter CSV-Kopf liefert weiterhin Fehler statt alter Daten, repariertes Testoriginal wieder korrekt. Gerätehistorie wird auch bei identischen Abfragen erneut verifiziert und meldet nach Manipulation ihres Testrohbelegs einen Fehler. Messstellenänderung aktualisiert Kontext/Revision trotz gleicher CSV; aktuelle Hostfenster erzeugen keine zusätzlichen Hashdurchläufe. Export-/Statistik-/Feuchtepfade bleiben auf Originalzeilen.
+
+Million-Zeilen-Funktionsvergleich mit drei Wiederholungen bestätigt identische Eingabe-/Ergebnisprüfsummen; Messwerte und Grenzen in [PERFORMANCE.md](PERFORMANCE.md). Keine echten Messdaten verändert und kein zusätzlicher BLE-Zugriff.
+
+```sh
+python3 -m unittest discover -s tests -p test_chart_cache.py -q
+PYTHONPATH=tests python3 -m unittest test_api.ApiTests.test_chart_cache_reuses_identical_query_and_invalidates_changed_or_broken_csv test_api.ApiTests.test_current_host_window_keeps_single_pass_without_cache_hashing test_api.ApiTests.test_device_history_chart_still_verifies_originals_on_each_request test_api.ApiTests.test_generate_history_export_and_isolation test_api.ApiTests.test_device_history_chart_export_and_snapshot_access test_site_selection -q
+```

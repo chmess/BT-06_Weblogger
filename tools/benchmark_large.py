@@ -17,10 +17,11 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from backend.common.storage import FIELDS,chart_data,csv_text
 from backend.common.csv_download import prepared_csv,CHUNK_BYTES
+from backend.common.chart_cache import ChartCache,files_version
 from backend.common.statistics import summarize
 from backend.common.risk import analyze
 
-MODES=('chart','statistics','risk','export','spooled_export')
+MODES=('chart','statistics','risk','export','spooled_export','cached_chart')
 CRITERIA={'air_threshold':70,'surface_threshold':80,'hysteresis':2,'minimum_minutes':60,'surface_mode':'none','surface_value':None}
 
 
@@ -32,6 +33,16 @@ def worker(mode,path):
     resource.setrlimit(resource.RLIMIT_AS,(768*1024*1024,768*1024*1024))
     resource.setrlimit(resource.RLIMIT_CPU,(120,120))
     started=time.perf_counter()
+    if mode=='cached_chart':
+        cache=ChartCache()
+        def version():return files_version([path])
+        def build():return json.dumps(chart_data(rows(path),1),sort_keys=True,allow_nan=False).encode('utf-8')
+        body=cache.get('all',version,build);cold=time.perf_counter()-started;repeats=[]
+        for _ in range(3):
+            tick=time.perf_counter();assert cache.get('all',version,build)==body;repeats.append(round((time.perf_counter()-tick)*1000,3))
+        data=json.loads(body)
+        print(json.dumps({'mode':mode,'seconds':round(cold,3),'repeat_ms':repeats,'peak_rss_kib':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                          'result_sha256':hashlib.sha256(body).hexdigest(),'rows':data['raw_count'],'points':len(data['points']),'cache_bytes':cache.status()['bytes']}));return
     if mode=='spooled_export':
         digest=hashlib.sha256()
         with prepared_csv(rows(path),FIELDS,path.parent) as (stream,size):
