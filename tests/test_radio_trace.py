@@ -8,10 +8,10 @@ import struct
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock,patch
 
 from tools.radio_trace import analyze_capture,compare_phases
-from tools import capture_radio,capture_connection
+from tools import capture_radio,capture_connection,host_connection_timeout
 
 SELECTED={'id':'12345678','address':'AA:BB:CC:DD:EE:FF','firmware':'2.05'}
 ADDRESS=bytes.fromhex('ffeeddccbbaa')
@@ -131,13 +131,18 @@ class RadioTraceTests(unittest.TestCase):
         with patch('sys.argv',['capture_radio.py']),patch('os.geteuid',return_value=1000),self.assertRaises(SystemExit):capture_radio.main()
 
     def test_connection_capture_submits_only_one_settings_read_and_preserves_failure(self):
-        for state in ('done','error'):
-            with self.subTest(state=state):
-                root=self.root/state;(root/'config').mkdir(parents=True);(root/'private').mkdir()
+        for state,host_trial in [('done',False),('error',False),('done',True),('error',True)]:
+            with self.subTest(state=state,host_trial=host_trial):
+                root=self.root/(state+('-host' if host_trial else ''));(root/'config').mkdir(parents=True);(root/'private').mkdir()
                 config={'schema_version':1,'enabled':True,'device':{**SELECTED,'name':'Synthetic'},'adapter':'hci0','save_interval_seconds':60}
                 (root/'config/receiver.json').write_text(json.dumps(config));clock=count();posts=[];children=[]
+                current={'ms':20000};writes=[]
+                adapter=Mock();adapter.read.side_effect=lambda:current['ms']
+                def set_timeout(value):writes.append(value);current['ms']=value
+                adapter.write.side_effect=set_timeout
                 def request(req,**kwargs):
-                    if req.full_url.endswith('/live'):data={'config':config,'state':'receiving','error':None}
+                    if req.full_url.endswith('/status'):data={'version':capture_connection.VERSION}
+                    elif req.full_url.endswith('/live'):data={'config':config,'state':'receiving','error':None}
                     elif req.full_url.endswith('/session'):data={'csrf_token':'synthetic-token'}
                     elif req.full_url.endswith('/device-settings/read'):
                         self.assertEqual(req.data,b'{}');self.assertEqual(req.get_method(),'POST');posts.append(req.full_url);data={'state':'running','started_at':'synthetic-start'}
@@ -153,11 +158,14 @@ class RadioTraceTests(unittest.TestCase):
                     def poll(child):return child.returncode
                     def send_signal(child,value):child.signals.append(value);child.returncode=0
                     def wait(child,timeout=None):return child.returncode
-                with patch('sys.argv',['capture_connection.py']),patch.object(capture_connection,'ROOT',root),patch('os.geteuid',return_value=0),patch('os.chown'),patch('signal.signal'),patch('time.monotonic',side_effect=lambda:next(clock)),patch('time.sleep'),patch('subprocess.Popen',Monitor),patch('urllib.request.urlopen',side_effect=request),contextlib.redirect_stdout(io.StringIO()):
+                with patch('sys.argv',['capture_connection.py']+(['--host-connect-timeout-ms','60000'] if host_trial else [])),patch.object(host_connection_timeout,'AdapterTimeout',return_value=adapter),patch.object(capture_connection,'ROOT',root),patch('os.geteuid',return_value=0),patch('os.chown'),patch('signal.signal'),patch('time.monotonic',side_effect=lambda:next(clock)),patch('time.sleep'),patch('subprocess.Popen',Monitor),patch('urllib.request.urlopen',side_effect=request),contextlib.redirect_stdout(io.StringIO()):
                     capture_connection.main()
                 self.assertEqual(len(posts),1);self.assertEqual(len(children),1);self.assertEqual(children[0].signals,[signal.SIGINT])
                 report=json.loads(next((root/'private').glob('connection-*/report.json')).read_text())
                 self.assertEqual(report['read_state'],state);self.assertEqual(report['read_error'],state=='error')
+                self.assertEqual(current['ms'],20000);self.assertEqual(writes,[60000,20000] if host_trial else [])
+                if host_trial:self.assertTrue(report['host_timeout_trial']['restored'])
+                else:self.assertIsNone(report['host_timeout_trial'])
                 self.assertNotIn(SELECTED['address'],json.dumps(report));self.assertNotIn('synthetic-token',json.dumps(report))
 
     def test_connection_capture_refuses_existing_job_before_starting_monitor(self):
@@ -168,3 +176,18 @@ class RadioTraceTests(unittest.TestCase):
         with patch('sys.argv',['capture_connection.py']),patch.object(capture_connection,'ROOT',self.root),patch('os.geteuid',return_value=0),patch('urllib.request.urlopen',side_effect=request),patch('subprocess.Popen') as start,self.assertRaises(SystemExit):
             capture_connection.main()
         start.assert_not_called();self.assertEqual(list((self.root/'private').iterdir()),[])
+
+    def test_host_trial_refuses_old_service_before_monitor_or_management(self):
+        (self.root/'config').mkdir();(self.root/'private').mkdir()
+        config={'schema_version':1,'enabled':True,'device':{**SELECTED,'name':'Synthetic'},'adapter':'hci0','save_interval_seconds':60}
+        (self.root/'config/receiver.json').write_text(json.dumps(config))
+        def request(req,**kwargs):
+            if req.full_url.endswith('/live'):data={'config':config}
+            elif req.full_url.endswith('/sync'):data={'state':'idle'}
+            elif req.full_url.endswith('/status'):data={'version':'old'}
+            else:self.fail('Unexpected API request')
+            return io.BytesIO(json.dumps(data).encode())
+        with patch('sys.argv',['capture_connection.py','--host-connect-timeout-ms','60000']),patch.object(capture_connection,'ROOT',self.root),patch('os.geteuid',return_value=0),patch('urllib.request.urlopen',side_effect=request),patch('subprocess.Popen') as start,patch.object(host_connection_timeout,'AdapterTimeout') as adapter,self.assertRaises(SystemExit):
+            capture_connection.main()
+        start.assert_not_called();adapter.assert_not_called()
+        self.assertEqual(list((self.root/'private').iterdir()),[])

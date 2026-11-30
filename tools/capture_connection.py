@@ -15,14 +15,18 @@ import urllib.parse
 import urllib.request
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
+from backend import VERSION
 from backend.linux.receiver import Receiver
 from tools.capture_radio import stop
+from tools.host_connection_timeout import trial
 from tools.radio_trace import MAX_BYTES,analyze_capture
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--url',default='http://127.0.0.1:8766/klima/');args=parser.parse_args()
+    parser.add_argument('--url',default='http://127.0.0.1:8766/klima/')
+    parser.add_argument('--host-connect-timeout-ms',type=int,choices=[60000],help='Expliziter temporärer Adaptertest; Originalwert wird zurückgesetzt')
+    args=parser.parse_args()
     parsed=urllib.parse.urlsplit(args.url)
     if parsed.scheme!='http' or parsed.hostname not in ('127.0.0.1','localhost','::1') or parsed.username or parsed.password or parsed.query or parsed.fragment:
         parser.error('Nur lokale HTTP-Adresse ohne Zugangsdaten/Query erlaubt.')
@@ -41,6 +45,8 @@ def main():
     if not selected or any(selected.get(key)!=config['device'].get(key) for key in ('id','address','firmware')) or live['config']['adapter']!=config['adapter']:
         raise SystemExit('Dienst und lokale Geräteauswahl stimmen nicht überein.')
     if api('sync')['state']=='running':raise SystemExit('Anderer Geräteauftrag läuft; keine Aufnahme gestartet.')
+    if args.host_connect_timeout_ms is not None and api('status')['version']!=VERSION:
+        raise SystemExit('Dienst vor dem Host-Fristtest auf den aktuellen Programmstand neu starten.')
     token=api('session')['csrf_token'];private=ROOT/'private'
     if private.is_symlink():raise SystemExit('Privates Aufnahmeverzeichnis darf kein Symlink sein.')
     if shutil.disk_usage(private).free<MAX_BYTES+64*1024*1024:raise SystemExit('Aufnahmebudget nicht verfügbar.')
@@ -69,17 +75,18 @@ def main():
                 current=api('live')['config']
                 if current['adapter']!=config['adapter'] or current.get('device')!=live['config']['device']:
                     raise RuntimeError('Geräteauswahl während der Vorphase geändert; kein Leseauftrag gestartet.')
-                job=api('device-settings/read',b'{}',token);started_at=job.get('started_at');deadline=time.monotonic()+195
-                if not isinstance(started_at,str):raise RuntimeError('Leseauftrag konnte nicht eindeutig zugeordnet werden.')
-                while True:
-                    budget(process);job=api('sync')
-                    if job.get('mode')!='settings' or job.get('started_at')!=started_at:raise RuntimeError('Leseauftrag wurde durch einen anderen Auftrag ersetzt.')
-                    phase=job.get('phase')
-                    if not phases or phases[-1]!=phase:
-                        phases.append(phase);print('Lesephase: '+str(phase),flush=True)
-                    if job['state']!='running':break
-                    if time.monotonic()>deadline:raise RuntimeError('Zeitbudget erreicht; laufender App-Auftrag endet über sein eigenes Zeitlimit.')
-                    time.sleep(1)
+                with trial(index,args.host_connect_timeout_ms,folder/'host-timeout.json') as host_trial:
+                    job=api('device-settings/read',b'{}',token);started_at=job.get('started_at');deadline=time.monotonic()+195
+                    if not isinstance(started_at,str):raise RuntimeError('Leseauftrag konnte nicht eindeutig zugeordnet werden.')
+                    while True:
+                        budget(process);job=api('sync')
+                        if job.get('mode')!='settings' or job.get('started_at')!=started_at:raise RuntimeError('Leseauftrag wurde durch einen anderen Auftrag ersetzt.')
+                        phase=job.get('phase')
+                        if not phases or phases[-1]!=phase:
+                            phases.append(phase);print('Lesephase: '+str(phase),flush=True)
+                        if job['state']!='running':break
+                        if time.monotonic()>deadline:raise RuntimeError('Zeitbudget erreicht; laufender App-Auftrag endet über sein eigenes Zeitlimit.')
+                        time.sleep(1)
                 time.sleep(2)
             finally:stop(process)
         if process.returncode not in (0,-signal.SIGINT,128+signal.SIGINT):raise RuntimeError('Monitorabschluss nicht bestätigt.')
@@ -89,7 +96,8 @@ def main():
                 'read_error':bool(job.get('error')),'resume_error':bool(job.get('resume_error')),'phases':phases,
                 'receiver_state_after':live['state'],'receiver_error_after':bool(live['error']),
                 'advertising':analyze_capture(raw,selected,index),
-                'scope':'passive HCI recording plus exactly one existing settings-read API job; no buttons, setters, recording changes or retries'}
+                'host_timeout_trial':host_trial,
+                'scope':'passive HCI trace plus one settings-read job; optional explicit temporary host timeout; no logger setters, buttons or retries'}
         (folder/'report.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report),flush=True)
     finally:
         for path in folder.iterdir():

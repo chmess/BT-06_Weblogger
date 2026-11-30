@@ -6,6 +6,7 @@ from .history_reader import known_device
 from backend.common.device_settings import SETTINGS_QUERIES
 
 QUERIES=SETTINGS_QUERIES
+CONNECT_SECONDS=90
 
 
 async def retrieve_settings(config,progress,*,client=None):
@@ -14,7 +15,7 @@ async def retrieve_settings(config,progress,*,client=None):
         from bleak import BleakClient
         progress('finding_device')
         target=await known_device(config)
-        client=BleakClient(target,pair=False,timeout=45)
+        client=BleakClient(target,pair=False,timeout=CONNECT_SECONDS)
     queue=asyncio.Queue(maxsize=32);capture=[];overflow=False
     def note(direction,data):
         capture.append({'Hostzeit':datetime.now(timezone.utc).isoformat(),'Richtung':direction,'DatenHex':data.hex()})
@@ -26,7 +27,7 @@ async def retrieve_settings(config,progress,*,client=None):
         note('RX',raw);queue.put_nowait(raw)
     try:
         if owned:
-            progress('connecting');await asyncio.wait_for(client.connect(),50)
+            progress('connecting');await asyncio.wait_for(client.connect(),CONNECT_SECONDS+5)
         service=client.services.get_service(SERVICE_UUID)
         tx=service.get_characteristic(TX_UUID) if service else None
         rx=service.get_characteristic(RX_UUID) if service else None

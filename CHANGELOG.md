@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.9.12-dev · 2026-11-30
+
+- Echte Verbindungsaufnahme ausgewertet: verbindbare Aussendungen etwa alle 30 Sekunden; Host bricht Verbindungsaufbau nach 21,354 Sekunden ab, nächstes Paket 8,645 Sekunden später. Management meldet Timeout, keine Einstellungsabfrage erreicht den Logger. Ursache noch nicht abschließend bewiesen.
+- Einstellungsleser erhält 90 Sekunden Verbindungsbudget. Optionaler Diagnoseversuch verlängert ausschließlich die Host-LE-Verbindungsfrist vorübergehend auf mindestens 60 Sekunden, liest und protokolliert den Originalwert und stellt ihn geprüft wieder her. Ohne ausdrückliche Option kein Managementzugriff. Keine Logger-Setter; automatische Historienabfrage bleibt unverändert.
+- Zehn isolierte Host-Management-Prüfungen und simulierte Aufnahmeabläufe einschließlich Rückstellung bestanden. Echte Ausführung mit verlängertem Hostbudget steht aus; Dienstneustart erforderlich.
+
 ## 0.9.11-dev · 2026-11-30
 
 - Nutzerergänzung dauerhaft geplant: modellbezogene Bedienungsanleitungen später im Programm abrufbar, bevorzugt lokal/offline als PDF mit Dokumentstand und Herstellerquelle.

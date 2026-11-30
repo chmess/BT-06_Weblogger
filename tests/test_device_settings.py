@@ -67,6 +67,7 @@ class SettingsTests(unittest.TestCase):
         class Client:
             def __init__(self,target,**options):
                 test.assertFalse(options['pair'])
+                test.assertEqual(options['timeout'],90)
                 tx=SimpleNamespace(properties=['write']);rx=SimpleNamespace(properties=['notify'])
                 service=SimpleNamespace(get_characteristic=lambda uuid:tx if uuid==TX_UUID else rx if uuid==RX_UUID else None)
                 self.services=SimpleNamespace(get_service=lambda uuid:service if uuid==SERVICE_UUID else None)

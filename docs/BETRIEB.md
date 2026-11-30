@@ -112,3 +112,27 @@ Keine Gerätetasten drücken. Nach 20 Sekunden Vorphase startet das Skript genau
 Die passive Aufnahme benötigt Root; alle Gerätekommunikation des Leseauftrags bleibt im bestehenden Appdienst. Höchstens 8 MiB Mitschnitt, 64 MiB Platzreserve, maximal etwa vier Minuten einschließlich Vorphase und Auftragszeitlimit. Keine Setter, kein Pairingauftrag, kein Aufzeichnungsstart/-stopp und kein Dienstneustart. Belege liegen unter `private/connection-*`, Verzeichnis 0700/Dateien 0600 und nach sudo für den aufrufenden Benutzer lesbar. Bericht enthält nur Auftragszustand, Phasen, Zähler und gefilterte Advertising-Metadaten; die HCI-Originalaufnahme bleibt privat. Die Meldung „Aufnahme abgeschlossen“ wäre kein Beweis einer gelungenen Geräteverbindung: `read_state` und `read_error` sind gesondert zu bewerten.
 
 Bei Abbruch beendet das Skript nur seinen eigenen Monitor. Ein bereits gestarteter Leseauftrag im Weblogger endet unabhängig davon über seinen normalen Abschluss beziehungsweise sein vorhandenes Zeitlimit und den Wiederaufnahmeablauf. Es werden keine Dienst- oder Geräte-Notfallbefehle gesendet.
+
+
+## Optionaler Host-Fristtest · V0.9.12
+
+Der echte Mitschnitt zeigt 30-Sekunden-Advertising und einen vom Host nach 21,354 Sekunden abgebrochenen Verbindungsaufbau. Das nächste Paket folgt 8,645 Sekunden später. Es gab keinen erfolgreichen Einstellungsabruf. Ein zu kurzes Hostbudget ist eine zu prüfende Hypothese, kein bestätigter Fehlernachweis. Der tatsächlich eingestellte Wert wird erst beim Test gelesen.
+
+In der normalen SSH-Sitzung:
+
+```sh
+sudo systemctl restart bt06-weblogger.service
+sudo /usr/bin/python3 /home/mac/BT-06_Weblogger/tools/capture_connection.py --host-connect-timeout-ms 60000
+```
+
+Keine Tasten drücken. Nur dieser ausdrückliche Parameter öffnet zusätzlich den Linux-Managementkanal: LE-Autoconnect-Frist lesen, Originalwert vor jeder Änderung in `host-timeout.json` speichern, auf mindestens 60 Sekunden setzen, verifizieren und nach dem einzelnen Leseauftrag zurückstellen und erneut prüfen. Der Wert betrifft vorübergehend neue LE-Verbindungsaufbauten am gemeinsamen Adapter. Bereits größere Werte werden nicht verkürzt. Der Einstellungsleser bietet jetzt 90 Sekunden Verbindungszeit; sein Gesamtauftrag bleibt auf 180 Sekunden begrenzt. Der Helfer verweigert den Hosttest bei abweichender laufender Programmversion.
+
+Keine Änderung an Logger-Einstellungen, Uhr oder Historie; keine Systemdateien, kein Bluetooth-Neustart. Normale Fehler sowie SIGINT/SIGTERM/SIGHUP durchlaufen die Rückstellung. Bei Stromausfall oder SIGKILL kann diese ausbleiben. Dann den ausgegebenen konkreten Aufnahmeordner einsetzen:
+
+```sh
+sudo /usr/bin/python3 /home/mac/BT-06_Weblogger/tools/host_connection_timeout.py --restore /home/mac/BT-06_Weblogger/private/connection-ORDNER/host-timeout.json
+```
+
+Der Wiederhersteller nutzt den gesicherten Originalwert und verweigert das Überschreiben eines zwischenzeitlich fremd geänderten Werts. Ein fehlgeschlagener Verbindungsversuch bleibt ein gültiger Diagnosebefund; die Wiederherstellung muss separat bestätigt sein (`restored: true`). Ohne die Option bleibt das bisherige Aufnahmeverfahren ohne Hoständerung verfügbar.
+
+Technische Grundlage: [Linux 6.12 Verbindungsereignisse](https://github.com/torvalds/linux/blob/v6.12/net/bluetooth/hci_event.c) verwendet die Host-Autoconnect-Frist auch bei explizitem LE-Aufbau. [Linux Management-Konfiguration](https://github.com/torvalds/linux/blob/master/net/bluetooth/mgmt_config.c) und [BlueZ Management-Protokoll](https://github.com/bluez/bluez/blob/master/doc/mgmt-protocol.rst) beschreiben den Parameter 0x001b sowie Lesen/Setzen der Standardkonfiguration. Daraus folgt keine Aussage über den aktuell auf diesem Adapter eingestellten Wert.

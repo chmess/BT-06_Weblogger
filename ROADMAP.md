@@ -7,6 +7,10 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 - Bisherige Geschwindigkeit ist vorerst ausreichend. Weitere Erstabfrage-Optimierung ist kein V1.0-Blocker.
 - Vorrang haben Geräteuhr, Funkmodus/Long Range und zuverlässiger automatischer Historienzugriff.
 
+## Nächster Geräteschritt · V0.9.12 vorbereitet
+- Verbindbare Aussendungen alle etwa 30 Sekunden, bisheriger Aufbau schon nach 21,354 Sekunden abgebrochen. Noch kein zuverlässiger unbeaufsichtigter GATT-Zugriff.
+- Einmaliger, begrenzter Test mit längerer Host-Verbindungsfrist vorbereitet, einschließlich geprüfter Rückstellung. Hardwareergebnis ausstehend; danach Uhr/Funkmodus anhand echter Antworten weiter klären. Keine automatische Uhrkorrektur oder Freigabe der Historienautomatik.
+
 ## Bestätigte Änderungen / aktueller Stand
 - Windows einschließlich früher Machbarkeitsprüfung zurückgestellt, bis Linux funktioniert.
 - Keine gesonderte Backup-/Restore-Funktion. Save Settings / Load Settings für Programmeinstellungen genügen. Vor destruktiven Geräteaktionen reguläre Historie vollständig auslesen und Nutzerbestätigung verlangen.
