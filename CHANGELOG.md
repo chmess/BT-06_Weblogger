@@ -2,6 +2,8 @@
 
 ## 0.9.10-dev · 2026-11-30
 
+- Neuer begrenzter, rein lesender Beobachtungshelfer für Status/Empfänger und optional verifizierte Prozessressourcen. Künstliche JSON-/HTML-Antwortfälle geprüft. Echte 120-Sekunden-Beobachtung: 25 Proben ohne Fehler/Neustart, etwa 33,4 MiB RSS, +12 KiB RSS, 1,0 % eines CPU-Kerns. Dienstzähler +3 Aussendungen/+2 gespeicherte Werte, alle Proben frisch. Keine BLE-/Dienst-/Konfigurationsänderung; kein Dauerbetriebs- oder Lastnachweis.
+
 - Nach Nutzerinstallation enthält die echte nginx-Konfiguration 9m; Weblogger V0.9.10 fehlerfrei erreichbar, anonymer Dashboardzugriff weiter 401. Authentifizierter echter Proxy-/Lasttest bleibt offen.
 - Neuer isolierter Paralleltest: Diagramm, Statistik und CSV lesen denselben 100.000-Zeilen-Stand, während der Empfänger-Callback 70 zusätzliche Werte dauerhaft speichert. Laufende Antworten/Originalpräfix bytegenau, nächste Abfrage 100.070 Werte und vollständiger Export exakt. Alle 70 Speicherungen enden während aktiver CSV-Leser; kein Scanner oder echtes BLE. Keine neue Laufzeitversion oder Neustart erforderlich.
 

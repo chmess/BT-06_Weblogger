@@ -79,6 +79,8 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 
 - Nach Nutzerinstallation echte nginx-Datei mit 9m bestätigt; V0.9.10 ohne Ablagefehler, anonymer Zugriff bleibt geschützt. Isolierte Parallelprüfung mit drei HTTP-Lesern auf 100.000 künstlichen Zeilen und 70 gleichzeitigen Empfänger-Speicherungen bestanden: Originalpräfix unverändert, laufende Antworten konsistent, Folgeabfrage vollständig. Das ist kein echter BLE-/Dashboard-Last- oder Dauerbetriebsnachweis. Authentifizierter Proxyzugriff, reale BLE-Last, kalter Datenträger und Stromausfall bleiben offen. Kein neuer Dienstneustart für diesen Prüfschritt.
 
+- Kurze echte Betriebsbeobachtung V0.9.10 abgeschlossen: 120 Sekunden/25 Proben ohne gemeldete Fehler oder Neustart, rund 33,4 MiB RAM und 1 % eines CPU-Kerns. Laufender Advertising-Empfang beobachtet (Dienstzähler +3 Aussendungen/+2 gespeicherte Werte, alle Proben frisch). Wiederverwendbarer rein lesender Helfer ergänzt. Keine Aussage über Langzeitstabilität oder Empfang unter Großabfragen; kombinierte echte BLE-/Proxy-Last, Stromausfall und SMApi bleiben offen. Kein Dienstneustart erforderlich.
+
 ## P0 – Muss
 - Portable Linux-Anwendung nach ESPA-Monitor-Konzept; Start/Stop/Status, optional systemd; PC/Server/Pi, lokale responsive Weboberfläche, offline, gemeinsame API und Windows-kompatible Datenformate. Keine Datenbank.
 - BLE-Suche, Auswahl, Identifikation, Live-Temperatur und Feuchte, Batterie/RSSI/Firmware/Status soweit verfügbar, Wiederverbindung, Fehlererkennung, komplette Historie, automatische Synchronisation/Nachladen, Speicherbelegung.

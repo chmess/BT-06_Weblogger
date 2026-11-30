@@ -197,3 +197,24 @@ Isolierter Lauf am 30.11.2026 auf dem DeskPi: 100.000 künstliche native Zeilen 
 - Folgeabfrage enthält alle 100.070 Werte; der spätere CSV-Download entspricht ebenfalls exakt dem vollständigen Dateibestand.
 
 Diese Einzelmessung prüft gleichzeitige Speicherung und konsistente Leser im eigenen Prozess, keine garantierten Latenzen. Kein RAM-Vergleich, keine reale Funk-/Proxy-/Dauerlast und kein Stromausfalltest; synthetische Callbacks ersetzen keine BLE-Hardwareabnahme. Der echte Dienst wurde nur auf Status gelesen und blieb unverändert. Messhelfer und Prüfgrenzen siehe `docs/TESTS.md`; für diesen Schritt ist kein neuer Dienstneustart notwendig.
+
+## Kurze Beobachtung des echten Dienstes · V0.9.10
+
+Am 30.11.2026 wurde der laufende DeskPi-Dienst 120,010 Sekunden lang rein lesend beobachtet: 25 Stichproben mit jeweils GET `/api/status` und `/api/live`, etwa fünf Sekunden Pause zwischen den Runden. Prozesswerte stammen aus `/proc` des anhand Skript, Datenwurzel und Startkennung geprüften Serverprozesses. Die geringe Last dieser Statusabfragen ist in den Messwerten enthalten.
+
+| Messgröße | Beobachtung |
+|---|---:|
+| HTTP-/Prozesslesefehler | 0 |
+| Stichproben mit gemeldetem Ablage-/Empfänger-/Warnfehler | 0 |
+| Beobachteter Dienstneustart | keiner |
+| Maximale Statuslatenz | 45,675 ms |
+| RSS Anfang / Ende / Maximum | 34.140 / 34.152 / 34.152 KiB |
+| RSS-Veränderung | +12 KiB |
+| CPU-Mittel, bezogen auf einen Kern | 1,0 % |
+| Maximale Threadzahl einschließlich HTTP-Proben | 4 |
+| Empfängerzustand / Frische | receiving, 25 von 25 Stichproben frisch |
+| Zählerzuwachs empfangener Aussendungen / gespeicherter Werte | 3 / 2 |
+
+Damit ist im kurzen Beobachtungsfenster tatsächlicher laufender Advertising-Empfang samt Zuwachs des Speicherzählers sichtbar. Die Zähler stammen aus dem Dienst; es wurde keine zusätzliche unabhängige Funkaufzeichnung oder Prüfung aller realen CSV-Zeilen ausgeführt. Unterschiedliche Empfangs-/Speicherzähler ergeben sich aus der getrennten Speicherung im konfigurierten Zeitraster. Keine neuen BLE-Befehle, Konfigurationsänderungen, künstlichen realen Messwerte oder Dienststeuerung.
+
+Dies ist eine kurze Momentaufnahme mit geringer Zusatzlast. Sie beweist weder Speicherleckfreiheit noch Langzeitstabilität oder Empfang unter großen gleichzeitigen Abfragen. Echte kombinierte BLE-/Proxy-Last, längerer Dauerbetrieb, Stromausfall und SMApi bleiben offen. Messhelfer: `tools/observe_service.py`; lokale Berichte unter `test-results/`, keine Veröffentlichung realer Messdaten oder Gerätekennungen.
