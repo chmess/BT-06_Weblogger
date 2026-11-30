@@ -8,7 +8,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .storage import FIELDS, decimal, identifier, parse_time
+from .storage import FIELDS, csv_rows, decimal, identifier, parse_time
 
 LIVE_FIELDS = FIELDS + ["Batteriespannung", "Firmware", "Zeitbasis", "Aufzeichnungsstatus", "SpeicherVoll"]
 
@@ -98,10 +98,8 @@ class LiveStore:
                 stat=os.fstat(stream.fileno())
                 if (stat.st_dev,stat.st_ino)!=(device,inode) or stat.st_size<size:raise ValueError('Live-CSV während der Abfrage ersetzt/verkürzt; erneut abfragen.')
                 with io.TextIOWrapper(io.BufferedReader(PrefixReader(stream,size)),encoding='utf-8',newline='') as text:
-                    reader=csv.DictReader(text,delimiter=';')
-                    if reader.fieldnames!=LIVE_FIELDS:raise ValueError('Live-CSV-Schemafehler; Original erhalten.')
-                    for row in reader:
-                        if None in row or None in row.values():raise ValueError('Unvollständige Live-CSV-Zeile; Original erhalten.')
+                    for row in csv_rows(text,LIVE_FIELDS,schema_error='Live-CSV-Schemafehler; Original erhalten.',
+                                        row_error='Unvollständige Live-CSV-Zeile; Original erhalten.'):
                         stamp=parse_time(row['Zeitstempel'])
                         if (begin is None or stamp>=begin) and (finish is None or stamp<=finish):yield row
 

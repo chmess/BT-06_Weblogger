@@ -39,3 +39,27 @@ class CsvValidationTests(unittest.TestCase):
 
     def test_time_without_offset_is_rejected(self):
         self.check_record(lambda values:values.__setitem__(2,'2026-01-01T00:00:00'))
+
+    def test_quoted_text_multiline_and_blank_lines_are_preserved(self):
+        for fields in (FIELDS,LIVE_FIELDS):
+            with self.subTest(columns=len(fields)), tempfile.TemporaryDirectory() as temporary:
+                root=Path(temporary);folder=root/'benchmark';path=folder/'2026'/'2026-01.csv'
+                path.parent.mkdir(parents=True)
+                expected={key:'' for key in fields}
+                expected.update(Zeitstempel='2026-01-01T00:00:00Z',Quelle='Text; "Zitat"\nzweite Zeile',Temperatur='-0,00')
+                output=io.StringIO(newline='');writer=csv.DictWriter(output,fields,delimiter=';',lineterminator='\r\n')
+                writer.writeheader();output.write('\r\n');writer.writerow(expected);output.write('\r\n\r\n')
+                writer.writerow(expected)
+                original=output.getvalue().encode();path.write_bytes(original)
+                rows=read_months(folder) if fields is FIELDS else LiveStore(root).rows('benchmark')
+                self.assertEqual(list(rows),[expected,expected]);self.assertEqual(path.read_bytes(),original)
+
+    def test_missing_or_wrong_header_is_rejected_without_repair(self):
+        for fields in (FIELDS,LIVE_FIELDS):
+            for original in (b'',b'wrong;header\n'):
+                with self.subTest(columns=len(fields),original=original), tempfile.TemporaryDirectory() as temporary:
+                    root=Path(temporary);folder=root/'benchmark';path=folder/'2026'/'2026-01.csv'
+                    path.parent.mkdir(parents=True);path.write_bytes(original)
+                    rows=read_months(folder) if fields is FIELDS else LiveStore(root).rows('benchmark')
+                    with self.assertRaises(ValueError):list(rows)
+                    self.assertEqual(path.read_bytes(),original)

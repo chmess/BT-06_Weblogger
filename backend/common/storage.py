@@ -40,6 +40,17 @@ def decimal(value):
     return f"{value:.2f}".replace(".", ",")
 
 
+def csv_rows(stream, fields, *, schema_error, row_error):
+    """Validate column counts before creating dictionaries; skip only blank lines."""
+    reader=csv.reader(stream,delimiter=';')
+    if next(reader,None)!=fields:raise ValueError(schema_error)
+    width=len(fields)
+    for values in reader:
+        if not values:continue
+        if len(values)!=width:raise ValueError(row_error)
+        yield dict(zip(fields,values))
+
+
 def rows_in_range(root: Path, run, logger, start=None, end=None):
     run, logger = identifier(run), identifier(logger)
     folder = root / run / logger
@@ -61,12 +72,8 @@ def read_months(folder, start=None, end=None, fields=FIELDS):
         if not first <= path.stem <= last:
             continue
         with path.open(encoding="utf-8", newline="") as stream:
-            reader = csv.DictReader(stream, delimiter=";")
-            if reader.fieldnames != fields:
-                raise ValueError(f"CSV-Schemafehler: {path.name}")
-            for row in reader:
-                if None in row or None in row.values():
-                    raise ValueError(f"Unvollständige CSV-Zeile: {path.name}")
+            for row in csv_rows(stream,fields,schema_error=f"CSV-Schemafehler: {path.name}",
+                                row_error=f"Unvollständige CSV-Zeile: {path.name}"):
                 stamp = parse_time(row["Zeitstempel"])
                 if (start_dt is None or stamp >= start_dt) and (end_dt is None or stamp <= end_dt):
                     yield row

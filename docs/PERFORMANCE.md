@@ -139,3 +139,18 @@ Vergleich am DeskPi am 30.11.2026: je drei serielle Durchläufe mit 50.000 küns
 | CSV-Vorbereitung samt Prüfsumme | 1,8994 s | 1,8265 s | 3,8 % |
 
 Die SHA256-Signaturen aller vier vollständigen Ergebnisse stimmen vorher/nachher überein. Die kleine Stichprobe belegt keine allgemeine Laufzeitgarantie und ersetzt nicht die noch offene Optimierung großer kalter Abfragen. Kein zusätzlicher Zeitstempelcache oder RAM-Gesamtbestand eingeführt. Vier zusätzliche Integritätsprüfungen decken beide CSV-Leser ab.
+
+## Schlankeres CSV-Einlesen V0.9.7
+
+Host- und Simulationsleser nutzen einen gemeinsamen validierenden `csv.reader` statt `csv.DictReader`. Der Leser prüft die vollständige Kopfzeile und jede Spaltenanzahl, bevor er das bisherige Zeilendictionary erzeugt. So entfallen die pro Zeile wiederholte Kopfzeilenverwaltung und die nachträgliche Suche nach fehlenden Spalten. CSV-Quoting, mehrzeilige Textfelder, Leerzeilen, Zeitvalidierung und die vorhandenen Fehlermeldungen bleiben erhalten. Originaldaten werden nicht verändert; das Streaming und die begrenzten Host-Lesestände bleiben bestehen.
+
+Vergleich am DeskPi am 30.11.2026 mit denselben 50.000 künstlichen Hostzeilen und drei seriellen Durchläufen je Variante/Vorgang, Median einschließlich Einlesen und Ergebnisaufbereitung. Die Referenz nutzt den unveränderten V0.9.6-Leser im selben Prozess. Der vorhandene Helfer `tools/benchmark_csv_validation.py` kann auf beiden Versionsständen für getrennte Vergleichsläufe verwendet werden.
+
+| Vorgang | V0.9.6-Leser | V0.9.7-Leser | Verkürzung |
+|---|---:|---:|---:|
+| Diagramm | 2,2658 s | 1,9443 s | 14,2 % |
+| Statistik | 2,9790 s | 2,6470 s | 11,1 % |
+| Feuchteauswertung | 1,7298 s | 1,4361 s | 17,0 % |
+| CSV-Vorbereitung samt Prüfsumme | 1,8510 s | 1,5286 s | 17,4 % |
+
+Alle vier vollständigen Ergebnissignaturen stimmen überein. Warmer Dateibestand und kleine Stichprobe; keine neue Million-Zeilen-/HTTP-Lastmessung und keine Aussage über BLE, SMApi oder Dauerbetrieb. Ein versuchsweiser Umbau der Diagramm-Extremsuche wurde wegen geringen Vorteils nicht übernommen. Die Diagrammberechnung bleibt unverändert.
