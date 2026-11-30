@@ -6,6 +6,8 @@ V0.9.0 beginnt die Performanceabnahme: Die Million-Zeilen-Diagrammabfrage benöt
 
 V0.9.9 ergänzt beschriftete Feuchtegrenzen und farbige Orientierungsbereiche im Verlauf: allgemeine Programmgrenzen oder aktuelle Kriterien der ausgewählten Host-Messstelle. Ein-/Ausblenden bleibt im Browser gespeichert und erhält den Zoom. Die Flächen ersetzen keine zeitabhängige Risikoauswertung.
 
+V0.9.10 korrigiert die nginx-Beispielgrenze für größere Einstellungsimporte und erklärt Anmelde-, Upload- und Proxyfehler verständlich. Bestehende nginx-Konfigurationen benötigen die gesonderte Anpassung gemäß [Betriebshinweisen](docs/BETRIEB.md).
+
 Funkparameter, Aufzeichnungsintervall/-einheit, Name, Status, Gerätezeitfelder und Alarmgrenzen wurden am realen BT06 2.05 rein lesend abgefragt. Die neue Oberfläche zeigt nur belegte Werte; die Bedeutung des Funkmoduscodes sowie weitere Parameter bleiben offen. Gezielter Schreibpfad für Name, Sendeleistung/-intervall und Aufzeichnungsintervall implementiert. App-Stopp, Aufzeichnungs-Setter, Save/Abschluss und Rücklesen am realen BT06 geprüft. Nach Save liefert der Logger acht Nullbytes ohne Aufzeichnungsdetails; daraus wird kein aktiver oder gestoppter Aufzeichnungszustand geraten. Frisches Advertising meldet Initialzustand; kein automatischer Aufzeichnungsstart. Manuelle Historie/Nachladen funktionieren; unbeaufsichtigter Zugriff war auch mit längerem Zeitfenster nicht erfolgreich. Die Automatik bleibt ausgeschaltet.
 
 ## Start

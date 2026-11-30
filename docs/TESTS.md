@@ -365,3 +365,9 @@ PYTHONPATH=tests python3 -m unittest test_live test_site_selection test_csv_down
 ### Feuchtegrenzen und Orientierungsbereiche
 
 `node tools/browser_smoke.mjs --chart-thresholds` prüft gezielt Programmgrenzen, gespeicherte aktuelle Messstellenkriterien, Revisionswechsel und veraltete Kriterien, Aus-/Einblenden samt Zoom und Browserneuladen, manuelle Achsen, unveränderte Diagrammdaten, Quellenwechsel und mobile 390-Pixel-Ansicht. Temporärer eigener Server und synthetische Daten; kein BLE-Zugriff. Mobile Aufnahme und JSON-Bericht bleiben unter `test-results/`. Vorhandene SVG-/ICO-Favicons werden einschließlich MIME-Typ geprüft. Kein vollständiger Browsergesamtlauf für diese begrenzte Ergänzung.
+
+### Proxy und Web-Zugangsfehler
+
+`node tools/check_api_errors.mjs`: zehn Fälle ohne Browser/Netzwerk, darunter HTML-Fehler 401/413/502/503/504, unbekannter Status, Erhalt konkreter Anwendungsfehler und erfolgreiche JSON-/unerwartete HTML-Antworten.
+
+`python3 tools/check_proxy.py`: eigener nginx und eigene App mit temporären Dateien und synthetischen Zugangsdaten. Gültige Einstellungsimport-Vorschau mit 25 synthetischen Messstellen und 29.426 Bytes: 16k ergibt 413, 9m ergibt 200. In beiden Fällen bleiben anonymer Zugriff bei 401, das Anwendungs-Schreiblimit anderer Routen bei 413 und gespeicherte Einstellungen unverändert. Nur eigene Popen-Prozesse werden beendet; keine Systemkonfiguration, echter Dienst oder BLE-Zugriff. Benötigt vorhandenes nginx und openssl, installiert keine Pakete. Die Prüfung ersetzt keinen authentifizierten echten Dashboardzugriff oder Dauerlasttest.

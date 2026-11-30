@@ -75,6 +75,8 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 
 - V0.9.9 vorbereitet: offene V0.5-Grenzlinien und farbige Luftfeuchte-Orientierungsbereiche ergänzt, auf Wunsch ausblendbar. Programmgrenzen oder aktuelle Messstellenkriterien mit Revisionsprüfung; keine Behauptung historischer Warnphasen. Elf gezielte Browserprüfpunkte einschließlich Zoom, Reload, Kriterienwechsel, manuellen Achsen und Mobilansicht bestanden. Finale UI-Gesamtabnahme und reale Dauerlastprüfung bleiben offen.
 
+- V0.9.9 im Dienst bestätigt. V0.9.10 vorbereitet: Proxy-Beispiel korrigiert, verständliche Fehler für Anmeldung/Upload-Limit/Backend-Ausfall. Isolierter authentifizierter nginx-/App-Test reproduziert 16k-Importfehler und bestätigt 9m-Korrektur, Login, Anwendungslimits und unveränderte gespeicherte Einstellungen. Zehn API-Antwortprüfungen bestanden. Echte nginx-Korrektur liegt lokal bereit, ist wegen schreibgeschütztem /etc noch nicht angewendet; authentifizierte Endgeräte-/Proxy-Lastabnahme bleibt offen.
+
 ## P0 – Muss
 - Portable Linux-Anwendung nach ESPA-Monitor-Konzept; Start/Stop/Status, optional systemd; PC/Server/Pi, lokale responsive Weboberfläche, offline, gemeinsame API und Windows-kompatible Datenformate. Keine Datenbank.
 - BLE-Suche, Auswahl, Identifikation, Live-Temperatur und Feuchte, Batterie/RSSI/Firmware/Status soweit verfügbar, Wiederverbindung, Fehlererkennung, komplette Historie, automatische Synchronisation/Nachladen, Speicherbelegung.

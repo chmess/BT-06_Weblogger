@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.9.10-dev · 2026-11-30
+
+- nginx-Beispiel erlaubt 9 MiB statt 16 KiB pro Anfrage, passend zur Einstellungsimport-Vorschau (8 MiB plus JSON-Hülle). Die Anwendung begrenzt andere Schreibendpunkte weiter auf 16 KiB.
+- Verständliche Web-Zugangsfehler für HTML-Antworten bei Anmeldung, Upload-Limit, fehlendem Backend oder Timeout; konkrete JSON-Fehler der Anwendung bleiben erhalten. Unerwartete erfolgreiche HTML-Antworten erhalten ebenfalls einen verständlichen Hinweis.
+- Zehn isolierte API-Antwortprüfungen bestanden. Eigener authentifizierter nginx samt temporärer App bestätigt: gültige 29.426-Byte-Importvorschau mit 16k abgewiesen (413), mit 9m erfolgreich (200); Login und Anwendungslimits bleiben wirksam, keine dauerhafte Änderung durch Vorschau.
+- V0.9.9 im echten Dienst bestätigt, keine gemeldeten Ablagefehler. Echter Proxy verlangt ohne Anmeldung HTTP 401; authentifizierte Endgeräte-/Lastprüfung weiter offen. Bestehende Systemkonfiguration nutzt noch 16k; deren Korrektur ist lokal vorbereitet und noch nicht angewendet.
+
 ## 0.9.9-dev · 2026-11-30
 
 - Verlauf zeigt beschriftete Luftfeuchtegrenzen und farbige Orientierungsbereiche. Ohne Messstellenfilter gelten Programm-Warn-/Kritikgrenze; mit Filter die aktuellen gespeicherten Luftfeuchte-/Hysteresekriterien der Messstelle. Keine historische Kriterienzuordnung und keine zeitlich bestätigte Warnphase aus Grafikpunkten.

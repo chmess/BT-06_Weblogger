@@ -7,8 +7,16 @@ const number = (value, digits=1) => value == null ? '–' : new Intl.NumberForma
 function notice(message, error=false) { const box=$('#notice'); box.textContent=message; box.hidden=false; box.classList.toggle('error', error); }
 async function api(path, options={}) {
   const response=await fetch(`api/${path}`, options);
-  if(!response.ok) { const error=await response.json().catch(()=>({error:`HTTP ${response.status}`})); throw new Error(error.error); }
-  return response.json();
+  if(!response.ok) {
+    const hints={401:'Dashboard-Anmeldung erforderlich. Seite neu laden und erneut anmelden.',
+      413:'Anfrage zu groß. Dateigröße und Upload-Limit des Web-Zugangs prüfen.',
+      502:'Weblogger nicht erreichbar. Dienststatus prüfen.',503:'Weblogger vorübergehend nicht verfügbar. Dienststatus prüfen.',
+      504:'Der Web-Zugang hat zu lange auf den Weblogger gewartet. Zeitraum verkleinern oder Dienststatus prüfen.'};
+    let message=hints[response.status]||`HTTP ${response.status}`;
+    try{const error=await response.json();if(typeof error?.error==='string'&&error.error.trim())message=error.error;}catch{}
+    throw new Error(message);
+  }
+  try{return await response.json();}catch{throw new Error('Unerwartete Antwort des Web-Zugangs. Dashboard-Anmeldung prüfen und Seite neu laden.');}
 }
 function post(path, value) { return api(path,{method:'POST', headers:{'Content-Type':'application/json','X-CSRF-Token':state.csrf},body:JSON.stringify(value)}); }
 function guard(task) { return async (...args)=>{try { await task(...args); } catch(error) { notice(error.message,true); }}; }
