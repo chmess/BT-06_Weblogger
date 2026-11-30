@@ -101,13 +101,14 @@ async function refreshRuns(preferRun) {
   }
   await renderCards();
 }
-let historySites=[];
+let historySites=[],historySitesRevision=null;
 function updateHistorySites(data=null){
-  if(data)historySites=data.sites;
+  if(data){historySites=data.sites;historySitesRevision=data.revision;}
   const select=$('#history-site'),previous=select.value;select.replaceChildren();addOption(select,'','Alle gespeicherten Empfänge');
   for(const site of historySites)addOption(select,site.id,site.name+(site.room?' · '+site.room:'')+' · '+site.id.slice(-6));
   select.value=historySites.some(site=>site.id===previous)?previous:'';
   $('#history-site-label').hidden=state.source!=='live';$('#history-site-note').hidden=state.source!=='live'||!select.value;
+  if(data&&state.chartData)renderChart(state.chartData);
 }
 function selectedSite(){return state.source==='live'?$('#history-site').value:'';}
 function siteReportLabel(result){const item=result.site_selection;return item?` · Messstelle ${item.site_id} (aktueller Name: ${item.current_name}) · Logger ${item.logger==='all'?'übergreifend ('+item.loggers.join(', ')+')':item.logger}`:'';}
@@ -397,23 +398,49 @@ function initChart() {
   new ResizeObserver(()=>state.chart.resize()).observe($('#chart'));
   if(state.chartData)renderChart(state.chartData);
 }
+function chartThresholds(data,axes) {
+  const empty=note=>({lines:[],areas:[],note});
+  if(!$('#chart-thresholds').checked)return empty('Feuchtegrenzen und Orientierungsbereiche ausgeblendet.');
+  const selected=data.site_selection;
+  let lower=state.saved.humidity_warning,upper=state.saved.humidity_critical;
+  let names=['Warnlinie','Kritische Linie'];
+  let note=`Programmeinstellungen: Warnlinie ${number(lower)} % rF, kritische Linie ${number(upper)} % rF.`;
+  if(selected){
+    const site=historySites.find(item=>item.id===selected.site_id);
+    if(!site||selected.revision!==historySitesRevision)return empty('Messstellenkriterien geändert oder nicht verfügbar. Messstellen und Verlauf neu laden.');
+    upper=site.criteria.air_threshold;lower=upper-site.criteria.hysteresis;
+    names=['Rückkehrgrenze','Luftfeuchteschwelle'];
+    note=`Aktuelle Kriterien von ${site.name}: Luftfeuchteschwelle ${number(upper)} % rF, Rückkehrgrenze ${number(lower)} % rF, Mindestdauer ${number(site.criteria.minimum_minutes)} min. Keine historische Kriterienzuordnung.`;
+  }
+  const lines=[{name:names[1],yAxis:upper,lineStyle:{color:'#d47c7c'},label:{position:'insideEndTop'}}];
+  if(lower<upper)lines.unshift({name:names[0],yAxis:lower,lineStyle:{color:'#c69e52'},label:{position:'insideEndBottom'}});
+  const bottom=axes.humidity.mode==='manual'?Math.max(0,axes.humidity.min):0;
+  const top=axes.humidity.mode==='manual'?Math.min(100,axes.humidity.max):100;
+  const areas=[];
+  for(const [name,start,end,color] of [[selected?'Hysteresebereich':'Warnbereich',lower,upper,'rgba(198,158,82,0.12)'],['Über oberer Feuchtegrenze',upper,100,'rgba(212,124,124,0.12)']]){
+    const low=Math.max(bottom,start),high=Math.min(top,end);
+    if(low<high)areas.push([{name,yAxis:low,itemStyle:{color}},{yAxis:high}]);
+  }
+  return {lines,areas,note:note+' Farbflächen sind Orientierung für die Luftfeuchte; keine zeitlich bestätigte Warnung oder Oberflächenbewertung. Datenlücken bleiben unbekannt.'};
+}
 function renderChart(data, reset=false) {
   if(!state.chart) return;
   const css=getComputedStyle(document.documentElement), text=css.getPropertyValue('--muted').trim(), border=css.getPropertyValue('--border').trim();
   const savedZoom=reset?null:state.chart.getOption()?.dataZoom,domain=chartRange();
   const axes=state.axes||defaultAxes(),axisLimits=axis=>({min:axes[axis].mode==='manual'?axes[axis].min:null,max:axes[axis].mode==='manual'?axes[axis].max:null});
-  const lines=[{name:'Warnlinie',yAxis:state.saved.humidity_warning,lineStyle:{color:'#c69e52'}},{name:'Kritische Linie',yAxis:state.saved.humidity_critical,lineStyle:{color:'#d47c7c'}}];
+  const overlays=chartThresholds(data,axes);$('#chart-threshold-note').textContent=overlays.note;
   state.chart.setOption({animation:false,color:['#f3a35c','#65aaff','#70c7a2'],textStyle:{color:text},legend:{top:0,textStyle:{color:text},selected:state.selection},
     grid:{left:55,right:55,top:62,bottom:90},tooltip:{trigger:'axis',axisPointer:{type:'cross'},formatter:params=>{const valid=params.filter(p=>p.value[1]!=null);return valid.length?`${chartDate(valid[0].value[0])}<br>${valid.map(p=>`${p.marker}${p.seriesName}: ${number(p.value[1])} ${p.seriesName==='Relative Feuchte'?'% rF':'°C'}`).join('<br>')}`:'Datenlücke';}},
-    xAxis:{type:'time',min:domain?.start??null,max:domain?.end??null,boundaryGap:false,axisLabel:{color:text,formatter:value=>new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:state.source==='device'?'UTC':state.saved.timezone}).format(value)},splitLine:{show:false}},
+    xAxis:{type:'time',min:domain?.start??null,max:domain?.end??null,boundaryGap:false,axisLabel:{color:text,hideOverlap:true,formatter:value=>new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:state.source==='device'?'UTC':state.saved.timezone}).format(value)},splitLine:{show:false}},
     yAxis:[{type:'value',name:'°C',scale:true,...axisLimits('temperature'),axisLabel:{color:text},splitLine:{lineStyle:{color:border}}},{type:'value',name:'% rF',scale:true,...axisLimits('humidity'),axisLabel:{color:text},splitLine:{show:false}}],
     dataZoom:[{type:'inside',xAxisIndex:0,start:savedZoom?.[0]?.start??0,end:savedZoom?.[0]?.end??100},{type:'slider',xAxisIndex:0,bottom:12,height:25,start:savedZoom?.[1]?.start??0,end:savedZoom?.[1]?.end??100,textStyle:{color:text}}],
-    series:[{name:'Temperatur',type:'line',showSymbol:false,connectNulls:false,data:data.points.map(p=>[p[0],p[1]])},{name:'Relative Feuchte',type:'line',showSymbol:false,connectNulls:false,yAxisIndex:1,data:data.points.map(p=>[p[0],p[2]]),markLine:{silent:true,symbol:'none',label:{show:false},data:lines}},{name:'Taupunkt',type:'line',showSymbol:false,connectNulls:false,lineStyle:{type:'dashed'},data:(data.climate?.points||data.points.map(p=>[p[0],null])).map(p=>[p[0],p[1]])}]}, {notMerge:true});
+    series:[{name:'Temperatur',type:'line',showSymbol:false,connectNulls:false,data:data.points.map(p=>[p[0],p[1]])},{name:'Relative Feuchte',type:'line',showSymbol:false,connectNulls:false,yAxisIndex:1,data:data.points.map(p=>[p[0],p[2]]),markLine:{silent:true,symbol:'none',label:{show:true,color:text,textBorderWidth:0,formatter:params=>`${params.name}: ${number(params.value)} %`},data:overlays.lines},markArea:{silent:true,label:{show:false},data:overlays.areas}},{name:'Taupunkt',type:'line',showSymbol:false,connectNulls:false,lineStyle:{type:'dashed'},data:(data.climate?.points||data.points.map(p=>[p[0],null])).map(p=>[p[0],p[1]])}]}, {notMerge:true});
   updateChartControls();
 }
 async function loadHistory(refresh=false) {
-  const query=buildQuery(); if(!query) {state.query=null;state.chartData=null;state.chart?.clear();$('#chart-caption').textContent='Keine Daten ausgewählt.';updateChartControls();return false;}
+  const query=buildQuery(); if(!query) {state.query=null;state.chartData=null;state.chart?.clear();$('#chart-threshold-note').textContent='';$('#chart-caption').textContent='Keine Daten ausgewählt.';updateChartControls();return false;}
   const request=++state.loading; const data=await api(`history?${query}`);if(request!==state.loading)return false;
+  if(data.site_selection&&data.site_selection.revision!==historySitesRevision){const sites=await api('sites');if(request!==state.loading)return false;updateHistorySites(sites);}
   const assignment=query.get('source')==='device'?await api(`time-assignment?${new URLSearchParams({logger:query.get('logger'),snapshot:query.get('snapshot')})}`):null;if(request!==state.loading)return false;state.timeAssignment=assignment;
   $('#chart-export-assigned').hidden=!assignment;$('#chart-export-assigned').disabled=!assignment?.timezone_confirmed;$('#timezone-panel').hidden=!assignment;
   if(assignment){$('#timezone-status').textContent=assignment.timezone_confirmed?`${assignment.timezone} bestätigt · ${assignment.assigned_count} Werte zugeordnet · ${assignment.unassigned_count} spätere/unbestätigte Werte · Datum weiterhin ungeprüft`:'Zeitzone dieses Historienstands noch nicht bestätigt.';if(assignment.timezone)$('#history-timezone').value=assignment.timezone;}
@@ -515,7 +542,7 @@ function populateSnapshots() {
 }
 function setSource(source) {
   if(!['live','device','simulation'].includes(source))source='simulation';
-  markRiskStale();markStatisticsStale();invalidateExport();state.loading++;state.chartData=null;state.query=null;state.chartContext=null;state.chart?.clear();updateChartControls();$('#timezone-panel').hidden=true;$('#chart-export-assigned').hidden=true;
+  markRiskStale();markStatisticsStale();invalidateExport();state.loading++;state.chartData=null;state.query=null;state.chartContext=null;state.chart?.clear();$('#chart-threshold-note').textContent='';updateChartControls();$('#timezone-panel').hidden=true;$('#chart-export-assigned').hidden=true;
   state.source=source;renderWarnings();localStorage.setItem('bt06-source',source);$('#source-select').value=source;
   const live=source==='live',device=source==='device';$('#run-label').hidden=live;$('#live-follow-label').hidden=!live;
   $('#run-title').textContent=device?'Historienstand':'Testlauf';
@@ -790,6 +817,8 @@ async function main() {
   for(const button of document.querySelectorAll('[data-page]'))button.addEventListener('click',guard(async()=>{go(button.dataset.page);if(button.dataset.page==='history')await loadHistory();}));
   for(const button of document.querySelectorAll('[data-go]'))button.addEventListener('click',()=>go(button.dataset.go));
   window.addEventListener('hashchange',guard(async()=>{go(location.hash.slice(1));if(location.hash==='#history')await loadHistory();}));
+  $('#chart-thresholds').checked=localStorage.getItem('bt06-chart-thresholds')!=='false';
+  $('#chart-thresholds').addEventListener('change',()=>{localStorage.setItem('bt06-chart-thresholds',String($('#chart-thresholds').checked));if(state.chartData)renderChart(state.chartData);});
   $('#run-select').addEventListener('change',guard(async()=>{if(state.source==='device')state.snapshot=state.snapshots.find(s=>s.id===$('#run-select').value);else state.run=state.runs.find(r=>r.id===$('#run-select').value);chooseLogger();await loadHistory();}));
   $('#storage-check').addEventListener('click',guard(checkStorage));
   $('#history-check').addEventListener('click',guard(checkHistory));

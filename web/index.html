@@ -59,6 +59,8 @@
         <div class="button-row"><button id="chart-view-save" class="secondary" disabled>Ansicht speichern</button><button id="chart-view-load" class="secondary" disabled>Ansicht laden</button></div>
         <p id="chart-view-status" class="hint" role="status">Zeitraum, Zoom, Achsen und Kurvenauswahl je Datenquelle und Logger nur in diesem Browser speichern. Laden stellt den gespeicherten Zeitraum wieder her.</p>
       </details>
+      <label class="inline-check"><input id="chart-thresholds" type="checkbox" checked>Feuchtegrenzen und Orientierungsbereiche anzeigen</label>
+      <p id="chart-threshold-note" class="hint" aria-live="polite"></p>
       <p id="chart-visible-range" class="hint" aria-live="polite"></p>
       <div id="chart" aria-label="Interaktiver Temperatur- und Feuchteverlauf"></div>
       <label class="inline-check" id="live-follow-label" hidden><input id="live-follow" type="checkbox" checked> Live aktualisieren · manueller Zoom pausiert die Aktualisierung</label>

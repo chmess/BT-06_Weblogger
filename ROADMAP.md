@@ -73,6 +73,8 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 
 - V0.9.8 vorbereitet: CSV-Kodierung/Budgetprüfung blockweise mit zusätzlichem 64-KiB-Puffer. Im isolierten 50.000-Zeilen-Vergleich rund 8 % kürzere CSV-Vorbereitung, vollständige Bytes unverändert. Zehn gezielte Prüfungen bestanden; Größenlimit, Reserve und Flushfehler vor Downloadbeginn geprüft. Keine neue Million-Zeilen-Messung; Aktivierung beim nächsten regulären Neustart.
 
+- V0.9.9 vorbereitet: offene V0.5-Grenzlinien und farbige Luftfeuchte-Orientierungsbereiche ergänzt, auf Wunsch ausblendbar. Programmgrenzen oder aktuelle Messstellenkriterien mit Revisionsprüfung; keine Behauptung historischer Warnphasen. Elf gezielte Browserprüfpunkte einschließlich Zoom, Reload, Kriterienwechsel, manuellen Achsen und Mobilansicht bestanden. Finale UI-Gesamtabnahme und reale Dauerlastprüfung bleiben offen.
+
 ## P0 – Muss
 - Portable Linux-Anwendung nach ESPA-Monitor-Konzept; Start/Stop/Status, optional systemd; PC/Server/Pi, lokale responsive Weboberfläche, offline, gemeinsame API und Windows-kompatible Datenformate. Keine Datenbank.
 - BLE-Suche, Auswahl, Identifikation, Live-Temperatur und Feuchte, Batterie/RSSI/Firmware/Status soweit verfügbar, Wiederverbindung, Fehlererkennung, komplette Historie, automatische Synchronisation/Nachladen, Speicherbelegung.

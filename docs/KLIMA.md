@@ -63,3 +63,11 @@ Zusätzlich zur manuellen Auswertung bewertet der vorhandene Empfänger neu erfo
 Aktiv, Freigabeschwelle unterschritten und unbekannt werden als Zustandswechsel in der Ereignis-CSV festgehalten. Bei Lücken, Pausen, Metadaten-/Loggerwechsel oder Neustart wird keine kontinuierliche unkritische Zeit erfunden. Laufende Nachweisdauer beginnt nach Unterbrechung neu; die Übersicht unterscheidet unbekannt, unter Auslöseschwelle, Mindestdauer ausstehend und aktiven Indikator. „Unter Auslöseschwelle“ ist keine allgemeine Entwarnung. Oberfläche bleibt eine ausdrücklich ausgewiesene Modellannahme; keine Schimmelwahrscheinlichkeit.
 
 Die Automatik verarbeitet weder alte CSV-Dateien noch Gerätehistorien oder Simulation. Eine Messstelle muss zuvor bewusst angelegt und dem Logger zugeordnet werden; ohne passende Zuordnung gibt es keine automatische Bewertung. Keine zusätzlichen Hintergrunddienste, keine externen Mitteilungen.
+
+## Feuchtegrenzen im Verlauf · V0.9.9
+
+Der Verlauf kann horizontale Luftfeuchtegrenzen und gelbe/rote Orientierungsbereiche anzeigen. Ohne aktiven Messstellenfilter stammen Warn-/Kritikgrenze aus den Programmeinstellungen. Mit Host-Messstellenfilter gelten stattdessen die **aktuell gespeicherte** Luftfeuchteschwelle und die Rückkehrgrenze (Schwelle minus Hysterese) dieser Messstelle. Der Text unter dem Schalter nennt Herkunft, Werte und die Mindestdauer. Das manuelle Auswerteformular wird dadurch nicht geändert.
+
+Die Farben kennzeichnen Luftfeuchtebereiche über der Zeitachse, keine ausgewerteten Warnphasen, keine Oberflächenfeuchte und keine Schimmelwahrscheinlichkeit. Mindestdauer, Hysteresezustand und Datenlücken müssen weiterhin mit der zeitabhängigen Auswertung der Originalwerte bewertet werden. Die aktuellen Kriterien werden nicht rückwirkend als historische Kriterien ausgegeben. Fehlender oder abweichender Messstellenstand blendet die Grenzen aus; beim nächsten Verlaufsladen wird die Kriterienliste bei Bedarf aktualisiert.
+
+„Feuchtegrenzen und Orientierungsbereiche anzeigen“ blendet Linien und Flächen gemeinsam ein/aus. Die Wahl bleibt in diesem Browser gespeichert. Zoom, Originaldaten, CSV-Export und manuelle Achsengrenzen bleiben erhalten. Bereiche werden an manuelle Feuchteachsen abgeschnitten; Gerätekalender und Testdaten erhalten keine Host-Messstellenzuordnung.

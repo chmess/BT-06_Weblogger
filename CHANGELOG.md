@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.9.9-dev · 2026-11-30
+
+- Verlauf zeigt beschriftete Luftfeuchtegrenzen und farbige Orientierungsbereiche. Ohne Messstellenfilter gelten Programm-Warn-/Kritikgrenze; mit Filter die aktuellen gespeicherten Luftfeuchte-/Hysteresekriterien der Messstelle. Keine historische Kriterienzuordnung und keine zeitlich bestätigte Warnphase aus Grafikpunkten.
+- Kriterienrevision beim Verlaufsladen abgleichen, bei Bedarf aktualisieren; nicht passende/fehlende Kriterien ausblenden und benennen. Bereiche an manuelle Achsen begrenzen. Ein-/Ausblenden erhält Zoom und wird im Browser gespeichert; mobile Zeitbeschriftungen überlappen nicht mehr.
+- Gezielter Headless-Browserablauf mit elf Bedien-/Integritätspunkten bestanden, mobile Diagrammansicht visuell geprüft und vorhandene Favicon-MIME-Typen bestätigt. Daten/CSV und manuelles Risikoformular bleiben unverändert. Aktivierung beim nächsten regulären Dienstneustart.
+
 ## 0.9.8-dev · 2026-11-30
 
 - Temporäre CSV-Vorbereitung kodiert und prüft Daten blockweise mit zusätzlichem 64-KiB-Puffer. Vollständig flushen und Größe prüfen, bevor Downloadheader gesendet werden; bestehende Platzreserve, Limit und private Ablage bleiben erhalten.

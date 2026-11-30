@@ -361,3 +361,7 @@ Zusätzlich tatsächlicher isolierter HTTP-Lauf auf ext4 mit 1.000.000 künstlic
 python3 -m unittest discover -s tests -p test_live_snapshot.py -q
 PYTHONPATH=tests python3 -m unittest test_live test_site_selection test_csv_download test_api.ApiTests.test_real_source_export_is_separate_and_requires_known_logger -q
 ```
+
+### Feuchtegrenzen und Orientierungsbereiche
+
+`node tools/browser_smoke.mjs --chart-thresholds` prüft gezielt Programmgrenzen, gespeicherte aktuelle Messstellenkriterien, Revisionswechsel und veraltete Kriterien, Aus-/Einblenden samt Zoom und Browserneuladen, manuelle Achsen, unveränderte Diagrammdaten, Quellenwechsel und mobile 390-Pixel-Ansicht. Temporärer eigener Server und synthetische Daten; kein BLE-Zugriff. Mobile Aufnahme und JSON-Bericht bleiben unter `test-results/`. Vorhandene SVG-/ICO-Favicons werden einschließlich MIME-Typ geprüft. Kein vollständiger Browsergesamtlauf für diese begrenzte Ergänzung.
