@@ -2,6 +2,9 @@
 
 ## 0.9.11-dev · 2026-11-30
 
+- V0.9.11 und echte anmeldefreie `/klima/`-Route bestätigt (200), übriger Dashboardzugang weiterhin geschützt (401).
+- Passive HCI-Aufnahme und Offline-Auswertung für Verbindbarkeitsvergleich vor/nach Tastensignal vorbereitet. Zwölf gezielte Prüfungen einschließlich nativer Offline-Dekodierung und simuliertem Aufnahmeablauf bestanden. Keine Gerätebefehle, Root nur für den begrenzten Monitor; reale Aufnahme noch ausstehend, Agentenzugriff vom Betriebssystem verweigert. Kein neuer Dienstneustart erforderlich.
+
 - Nutzerprioritäten übernommen: `/klima/` ohne Anmeldung, gesonderte authentifizierte Proxy-Abnahme entfällt; bisherige Geschwindigkeit vorerst ausreichend. Geräteuhr, Funkmodus und automatischer Historienzugriff erhalten Vorrang.
 - nginx-Beispiel nimmt ausschließlich `/klima/` von geerbter Anmeldung aus. Isolierter nginx-Test bestätigt anonymen Weblogger, geschützten Nachbarpfad, CSRF und Upload-Limits; lokale Systeminstallation vorbereitet, noch nicht angewendet.
 - Gerätezeitanzeige zeigt beide ungeprüften Jahreslesarten. Vier gezielte Anzeigeprüfungen bestanden; Referenzabgleich mit vorhandener Hersteller-App bestätigt 1980-Kodierung, Firmwarefrage bleibt offen.

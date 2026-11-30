@@ -83,6 +83,18 @@ Die Laufzeit ist auf 1–86.400 Sekunden, die Probenzahl auf höchstens 5.000 be
 
 ## Nutzerentscheidung: Weblogger ohne Anmeldung · 30.11.2026
 
-Die gesonderte authentifizierte Proxy-/Endgeräteabnahme entfällt. Der Weblogger soll unter `/klima/` ohne Anmeldung nutzbar sein. Im bestehenden nginx-Block ergänzt das Beispiel deshalb ausschließlich `auth_basic off;`. Die serverweite Anmeldung und alle anderen Dashboardpfade bleiben unverändert. Upload-Grenze 9 MiB, Backend-Limits, Loopback-Bindung sowie CSRF-/Origin-Prüfung bleiben bestehen. Die lokale Systemkorrektur ist vorbereitet; bis zu ihrer Anwendung kann der echte Web-Zugang weiterhin 401 liefern. Eine Änderung der Systemdatei erfolgt nur über die ausdrücklich ausgeführte lokale Installation.
+Die gesonderte authentifizierte Proxy-/Endgeräteabnahme entfällt. Der Weblogger soll unter `/klima/` ohne Anmeldung nutzbar sein. Im bestehenden nginx-Block ergänzt das Beispiel deshalb ausschließlich `auth_basic off;`. Die serverweite Anmeldung und alle anderen Dashboardpfade bleiben unverändert. Upload-Grenze 9 MiB, Backend-Limits, Loopback-Bindung sowie CSRF-/Origin-Prüfung bleiben bestehen. Die lokale Systemkorrektur ist angewendet; `/klima/api/status` wurde ohne Anmeldung mit HTTP 200 bestätigt. Das übrige Dashboard verlangt weiterhin Anmeldung. Eine Änderung der Systemdatei erfolgt nur über die ausdrücklich ausgeführte lokale Installation.
 
 Die bisher gemessene Geschwindigkeit ist vom Nutzer vorerst akzeptiert und blockiert die Linux-Abnahme nicht. Weitere Optimierungen werden hinter Geräteuhr, Funkmodus und automatischen Historienzugriff zurückgestellt.
+
+## Passive Funkaufnahme für die Verbindungsdiagnose
+
+In der normalen SSH-Sitzung am BT06 bereit sein und ausführen:
+
+```sh
+sudo /usr/bin/python3 /home/mac/BT-06_Weblogger/tools/capture_radio.py
+```
+
+Der vorhandene Hostempfang bleibt eingeschaltet. Das Skript zeichnet zuerst 45 Sekunden ohne Tastenaktion auf. Erst wenn es selbst das Signal ausgibt, kurz START und danach kurz STOP drücken, nicht halten. Anschließend laufen weitere 25 Sekunden Aufnahme. Es öffnet ausschließlich den passiven `btmon`-Kanal; kein eigener Scan, keine Verbindung, kein Pairing, keine Gerätebefehle, kein Remount oder Dienstneustart. Root ist nur wegen des HCI-Monitorzugriffs nötig; in der Agentenumgebung wird dessen Öffnen verweigert.
+
+Aufnahmen bleiben in einem neuen Verzeichnis unter `private/radio-*` (0700), Dateien 0600 und nach sudo dem aufrufenden Benutzer zugeordnet. Höchstens 8 MiB je Phase, 64 MiB freie Reserve, Abbruch/Fehler beendet nur eigene Monitorprozesse. Rohmitschnitte umfassen Adapterverkehr und bleiben unveröffentlicht. Der JSON-Bericht filtert anhand der gespeicherten Adresse, Herstellerkennung, Geräte-ID und Firmware; er enthält nur Verbindbarkeits-/PHY-Metadaten, keine Adresse oder Messwerte. Fehlende, beschädigte, fragmentierte oder verlustbehaftete Belege werden nicht als sicherer Nachweis eines Tastenfensters gewertet. Die Aufnahme allein setzt weder Uhr noch Funkmodus und bestätigt keine dauerhafte Bedeutung des Funkcodes.

@@ -3,7 +3,7 @@
 P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere Erweiterung. Diese Priorisierung hat Vorrang bei terminlichen oder funktionalen Konflikten mit der Projektbeschreibung. Technisch nicht unterstützte Hardwarefunktionen dokumentieren.
 
 ## Aktuelle Nutzerprioritäten · 30.11.2026
-- Proxy-/Endgeräteabnahme mit Anmeldung entfällt. `/klima/` soll ohne Login nutzbar sein; andere Dashboard-Anwendungen bleiben geschützt. Die lokale nginx-Ausnahme ist vorbereitet, noch nicht angewendet.
+- Proxy-/Endgeräteabnahme mit Anmeldung entfällt. `/klima/` soll ohne Login nutzbar sein; andere Dashboard-Anwendungen bleiben geschützt. Die lokale nginx-Ausnahme ist angewendet; `/klima/` antwortet ohne Anmeldung mit HTTP 200, das übrige Dashboard bleibt geschützt.
 - Bisherige Geschwindigkeit ist vorerst ausreichend. Weitere Erstabfrage-Optimierung ist kein V1.0-Blocker.
 - Vorrang haben Geräteuhr, Funkmodus/Long Range und zuverlässiger automatischer Historienzugriff.
 
@@ -89,6 +89,8 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 - Begrenzte echte Host-Abfragen V0.9.10 geprüft: 19 Runden/90 Sekunden, sämtliche Verlauf-/Statistik-/CSV-Prüfungen erfolgreich; maximal rund 0,65/0,70/0,48 s HTTP-Zeit bei rund 1,7 MiB Quelle. Natürliches Advertising während einer Runde beobachtet, gespeicherter Wert zwischen Runden hinzugekommen. Keine Aussage über Großbestand oder echte Speicherung exakt bei aktivem Leser; dafür bisher nur synthetischer Nachweis. Vollständige Ressourcenbegleitmessung nicht gewertet, kurze Ergänzungsrunde separat dokumentiert. Kein Dienstneustart erforderlich.
 
 - V0.9.11 vorbereitet: Gerätezeit zeigt beide vorhandenen Jahreslesarten statt allein der 2000-Variante. Neuere lokale Hersteller-App statisch geprüft: BT06-Uhrsetter zieht 1980 ab, Uhrgetter addiert 1980; dies bestätigt die Referenz, löst aber die Geräte-/Historienabweichung nicht. Keine Uhr- oder Funkänderung. Nächster Hardwarepunkt ist ein frischer rein lesender Vergleich.
+
+- V0.9.11 und anmeldefreier echter Webloggerzugang bestätigt. Nächste Funkdiagnose vorbereitet: begrenzte passive HCI-Aufnahme vor/nach kurzem Tastensignal, um tatsächlich verbindbare von nicht verbindbaren Advertising-Berichten zu unterscheiden. Zwölf gezielte Offline-/Ablaufprüfungen bestanden. Echte Aufnahme benötigt Root in der normalen SSH-Sitzung; Agenten-Monitorzugriff wird verweigert. Noch kein neuer Befund zur Verbindbarkeit oder Zuordnung des Funkcodes 0.
 
 ## P0 – Muss
 - Portable Linux-Anwendung nach ESPA-Monitor-Konzept; Start/Stop/Status, optional systemd; PC/Server/Pi, lokale responsive Weboberfläche, offline, gemeinsame API und Windows-kompatible Datenformate. Keine Datenbank.
