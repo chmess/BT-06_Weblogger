@@ -185,3 +185,15 @@ Die temporäre CSV-Vorbereitung verwendet einen zusätzlichen, auf 64 KiB begren
 Vergleich mit dem unveränderten V0.9.7-Export im selben Prozess: 50.000 künstliche native Hostzeilen, je drei serielle Durchläufe, warmer Dateibestand. Median einschließlich CSV-Lesen, temporärer Vorbereitung und anschließender vollständiger Prüfsumme: vorher 1,4871 s, nachher 1,3732 s (7,7 % kürzer). Vollständige CSV-SHA256-Signaturen identisch. Keine neue Million-Zeilen- oder HTTP-Lastmessung für diesen Schritt; die vorherigen V0.9.7-Messwerte oben bleiben diesem Versionsstand zugeordnet. Reproduzierbar über den Exportteil von `tools/benchmark_csv_validation.py` auf den beiden Versionsständen.
 
 Vollständiges Flushen einschließlich Größen-/Platzprüfung erfolgt vor erfolgreichen Downloadheadern. Das 256-MiB-Limit, die 64-MiB-Platzreserve, private temporäre Datei, genau einmaliges Schließen der Datenquelle und Fehlerbereinigung bleiben erhalten. Zehn gezielte Funktions-/API-Prüfungen bestanden, darunter mehrblockiges Unicode-/Quoting-CSV am exakten Größenlimit, Ablehnung bei einem Byte Überschreitung, Fehler beim letzten Pufferflush sowie Transport-/Parallelitätsfehler. Der zusätzliche Puffer ist begrenzt; ein unveränderter Gesamt-Prozess-Spitzen-RAM wurde für V0.9.8 nicht neu gemessen.
+
+## Parallelität von Empfänger und HTTP-Lesern · V0.9.10
+
+Isolierter Lauf am 30.11.2026 auf dem DeskPi: 100.000 künstliche native Zeilen in einer Monatsdatei, zugleich Diagramm, Statistik und CSV über einen eigenen Loopback-Server. Alle drei CSV-Präfixe sind vor der ersten zusätzlichen Speicherung erfasst; danach keine künstliche Leserpausierung. Während laufender Leser wurden 70 synthetische Empfänger-Callbacks über den regulären Append-/fsync-Pfad dauerhaft gespeichert. Synthetische Zeit jeweils 60 Sekunden weiter, reale Pause zwischen abgeschlossenen Callback-Runden 50 ms; deutlich beschleunigte Testzuführung ohne Scanner und Funkbetrieb.
+
+- Drei HTTP-Laufzeiten einschließlich Parallelkonkurrenz: Diagramm 13,532 s, Statistik 13,882 s, CSV 13,922 s.
+- Callback-Median 102,749 ms, Maximum 674,576 ms; alle 70 Speicherungen endeten bei noch aktiven CSV-Lesern.
+- 14 Statusstichproben während dieser Last, maximal 151,7 ms.
+- Laufende Diagramm-/Statistikantworten enthalten jeweils genau 100.000 Werte; ursprünglicher CSV-Download und ursprüngliches Dateipräfix stimmen bytegenau überein.
+- Folgeabfrage enthält alle 100.070 Werte; der spätere CSV-Download entspricht ebenfalls exakt dem vollständigen Dateibestand.
+
+Diese Einzelmessung prüft gleichzeitige Speicherung und konsistente Leser im eigenen Prozess, keine garantierten Latenzen. Kein RAM-Vergleich, keine reale Funk-/Proxy-/Dauerlast und kein Stromausfalltest; synthetische Callbacks ersetzen keine BLE-Hardwareabnahme. Der echte Dienst wurde nur auf Status gelesen und blieb unverändert. Messhelfer und Prüfgrenzen siehe `docs/TESTS.md`; für diesen Schritt ist kein neuer Dienstneustart notwendig.

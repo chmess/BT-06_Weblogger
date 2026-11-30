@@ -2,6 +2,9 @@
 
 ## 0.9.10-dev · 2026-11-30
 
+- Nach Nutzerinstallation enthält die echte nginx-Konfiguration 9m; Weblogger V0.9.10 fehlerfrei erreichbar, anonymer Dashboardzugriff weiter 401. Authentifizierter echter Proxy-/Lasttest bleibt offen.
+- Neuer isolierter Paralleltest: Diagramm, Statistik und CSV lesen denselben 100.000-Zeilen-Stand, während der Empfänger-Callback 70 zusätzliche Werte dauerhaft speichert. Laufende Antworten/Originalpräfix bytegenau, nächste Abfrage 100.070 Werte und vollständiger Export exakt. Alle 70 Speicherungen enden während aktiver CSV-Leser; kein Scanner oder echtes BLE. Keine neue Laufzeitversion oder Neustart erforderlich.
+
 - Lokale Installationsnachbesserung: normale SSH-Sitzung muss keinen separaten `/etc`-Mount besitzen. Bereits beschreibbare Ziel-Mounts benötigen kein Remount; read-only Root-Mounts werden nicht automatisch verändert. Sechs simulierte Mount-Fälle geprüft, Systemdatei unverändert. V0.9.10 nach Nutzerneustart im Dienst bestätigt; nginx-Anpassung noch ausstehend.
 
 - nginx-Beispiel erlaubt 9 MiB statt 16 KiB pro Anfrage, passend zur Einstellungsimport-Vorschau (8 MiB plus JSON-Hülle). Die Anwendung begrenzt andere Schreibendpunkte weiter auf 16 KiB.
