@@ -159,3 +159,14 @@ Die beiden privaten Originalaufnahmen wurden erneut mit dem Offline-Parser gepr�
 Damit wurde **kein ausschließliches Tastenfenster für verbindbare Advertising-Pakete nachgewiesen**. Ein einzelnes verbindbar gekennzeichnetes Paket beweist noch keinen erfolgreichen GATT-/Serviceaufbau. Der Funkcode 0 bleibt ohne bestätigte Long-Range-Zuordnung. In beiden Aufnahmen wurde kein HCI-Verbindungsaufbau versucht; über dessen Fehlerursache sagen diese Aufnahmen daher nichts aus.
 
 Der nächste gezielte Diagnoseweg `tools/capture_connection.py` zeichnet denselben Adapter passiv auf und startet nach 20 Sekunden ohne Tasten genau einen vorhandenen rein lesenden Einstellungsauftrag über die lokale API. So bleiben die HCI-Verbindungs- und gegebenenfalls ATT-Ereignisse im Originalbeleg erhalten. Die neue echte Verbindungsaufnahme ist noch ausstehend. Kein Uhr-/Funksetter, kein wiederholter Versuch und kein Reset.
+
+
+## Folgeprüfung mit Hostfrist und Tastensignal · 30.11.2026
+
+Die beiden echten Versuche mit temporärer Hostfrist von 60 Sekunden führten zu keiner erfolgreichen GATT-Auslesung. Der gelesene Originalwert von 20 Sekunden wurde jeweils verifiziert wiederhergestellt. Im ersten Mitschnitt erfolgte ein Create-Connection-Befehl mit späterem Abbruch, im zweiten blieb dieser Befehl aus; dort wurde das Gerät lediglich in die Accept List aufgenommen. Management meldete jeweils Disconnected. Die Frist allein erklärt das beobachtete Verhalten nicht vollständig.
+
+Mit kurzem START/STOP gelangen anschließend erneut alle acht Einstellungsabfragen und ein gesonderter vollständiger Historienabruf. Neue Host- und Gerätezeitdifferenzen stimmen auf Sekundenauflösung über rund 93 Minuten überein; das Gerätedatum bleibt versetzt. Jahresbasis 1980 gegenüber 2000 weiterhin nicht durch diese Laufkontrolle entschieden. Kein Zeitsetter gesendet.
+
+Die lokal vorhandene aktuelle Hersteller-App wurde zusätzlich entlang Getter-Callback und Konfigurationsansicht ausgewertet: Der erste Antwortwert des Funkmodusgetters gelangt unverändert zum Schalter; die Ansicht schaltet bei Wert 2 ein und andernfalls aus. Das belegt die Appdarstellung, aber nicht die Firmwarebedeutung aller übrigen Werte. Insbesondere wird der gelesene Code 0 nicht automatisch zu einem verifizierten Long-Range-Aus. Statische Auszüge bleiben privat.
+
+Das [BT06-Handbuch V1.4](https://d.tzonedigital.com/f/d/BT%20Series/User%20Manual/BT06-User%27s%20Manual%20V1.4.pdf) unterscheidet zwei Wirkungen: kurzer START wechselt im Long-Range-Betrieb vorübergehend in Standardmodus; kurzer STOP verkürzt vorübergehend das Sendeintervall auf 0,5 Sekunden. Der erfolgreiche kombinierte Tastentest trennt diese beiden Ursachen nicht. Keine ungesicherte Funkumstellung aus diesem Befund ableiten.

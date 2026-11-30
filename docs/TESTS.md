@@ -410,3 +410,12 @@ Zwei zusätzliche gezielte Ablaufprüfungen für `capture_connection.py` bestehe
 ## V0.9.12 · begrenzter Host-Verbindungsversuch
 
 Zehn isolierte Prüfungen für Management-Antwortzuordnung, TLV-Grenzen, ausschließlich freigegebene Befehle, Rückstellung bei Erfolg/Fehler/Abbruch/verlorener Bestätigung, fremde Änderungen und explizite Wiederherstellung bestanden. Simulierte Aufnahme prüft jeweils Erfolg/Fehler mit und ohne Hostoption, genau einen Leseauftrag, privaten Bericht und Originalwert nach Abschluss. Einstellungsleser mit 90-Sekunden-Budget geprüft; bestehender Abbruchtest des Auftragsmanagers außerhalb der Sandbox bestanden. Keine vollständige Testsuite oder Browserprüfung für diese begrenzte Änderung erforderlich. Echte Controller-Änderung und erfolgreicher GATT-Zugriff mit neuem Budget noch nicht geprüft.
+
+
+### Echte Folgeprüfung · 30.11.2026
+
+Beide vorhandenen Host-Fristversuche: Leseauftrag fehlgeschlagen, null Parameterantworten; Originalfrist jeweils gelesen 20.000 ms, temporär 60.000 ms, abschließend geprüft 20.000 ms. Empfang wieder aktiv, kein Wiederaufnahmefehler. Das längere Budget hat die Verbindung nicht verlässlich hergestellt.
+
+Gezielter Leseauftrag mit Tastensignal: acht von acht Getterantworten, keine Lese-/Dekodierfehler, Originalbeleg dauerhaft gespeichert. Anschließend vollständige Historie mit neuem Tastensignal: 462/462 Werte, 10 Frames, 1500-Sekunden-Raster, vollständiger monotoner Transfer. Unabhängige vorhandene Archivdiagnose: drei Dateien, 462 Zeilen, Prüfsummen/Sequenzen/Umfänge/Inhaltskennung ohne Befund. Frühere Archivstände weiterhin vorhanden. Keine Setter/Starts/Stops über BLE, keine Uhr-/Funkänderung.
+
+Die heutigen Kalenderantworten zeigen zwischen ihren jeweiligen RX-Zeitstempeln 5609,857 Sekunden Hostfortschritt und 5610 Sekunden Gerätefortschritt. Dies ist eine kurze Laufkontrolle, keine Driftkalibrierung oder Verifikation der Jahresbasis/Zeitzone. Rohbelege und private Auswertungen bleiben lokal. Kein Laufzeitcode geändert; keine Wiederholung bestandener synthetischer Tests.

@@ -2,9 +2,13 @@
 
 ## 0.9.12-dev · 2026-11-30
 
+- Zwei echte Versuche mit temporärer Hostfrist fehlgeschlagen; jeweils 20.000 → 60.000 → 20.000 ms mit bestätigter Rückstellung. Längeres Hostbudget ist keine bestätigte Lösung. Ein Mitschnitt enthält einen abgebrochenen HCI-Aufbau, der andere keinen Create-Connection-Befehl.
+- Anschließend mit Tastensignal acht von acht Einstellungsabfragen erfolgreich gespeichert. Aktueller Bestand vollständig ausgelesen: 462 von 462 Werten, 25-Minuten-Raster, vollständiger Transfer und separate Archivprüfung ohne Befund; Hostempfang jeweils fehlerfrei wieder aufgenommen. Bisherige Originale erhalten.
+- Zwei heutige Uhrantworten schreiten über rund 93 Minuten gleichmäßig mit der Hostzeit fort. Kalender bleibt versetzt und Jahresbasis ungeprüft; keine Uhrkorrektur oder Funkänderung. Hersteller-App behandelt Funkcode 2 als eingeschalteten Schalter; aktueller Code 0 wird weiterhin nicht als verifiziertes Long-Range-Aus interpretiert.
+
 - Echte Verbindungsaufnahme ausgewertet: verbindbare Aussendungen etwa alle 30 Sekunden; Host bricht Verbindungsaufbau nach 21,354 Sekunden ab, nächstes Paket 8,645 Sekunden später. Management meldet Timeout, keine Einstellungsabfrage erreicht den Logger. Ursache noch nicht abschließend bewiesen.
 - Einstellungsleser erhält 90 Sekunden Verbindungsbudget. Optionaler Diagnoseversuch verlängert ausschließlich die Host-LE-Verbindungsfrist vorübergehend auf mindestens 60 Sekunden, liest und protokolliert den Originalwert und stellt ihn geprüft wieder her. Ohne ausdrückliche Option kein Managementzugriff. Keine Logger-Setter; automatische Historienabfrage bleibt unverändert.
-- Zehn isolierte Host-Management-Prüfungen und simulierte Aufnahmeabläufe einschließlich Rückstellung bestanden. Echte Ausführung mit verlängertem Hostbudget steht aus; Dienstneustart erforderlich.
+- Zehn isolierte Host-Management-Prüfungen und simulierte Aufnahmeabläufe einschließlich Rückstellung bestanden. Anschließende echte Auswertung siehe oben; V0.9.12 läuft nach Nutzerneustart.
 
 ## 0.9.11-dev · 2026-11-30
 
