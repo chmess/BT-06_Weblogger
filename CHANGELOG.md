@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.9.11-dev · 2026-11-30
+
+- Nutzerprioritäten übernommen: `/klima/` ohne Anmeldung, gesonderte authentifizierte Proxy-Abnahme entfällt; bisherige Geschwindigkeit vorerst ausreichend. Geräteuhr, Funkmodus und automatischer Historienzugriff erhalten Vorrang.
+- nginx-Beispiel nimmt ausschließlich `/klima/` von geerbter Anmeldung aus. Isolierter nginx-Test bestätigt anonymen Weblogger, geschützten Nachbarpfad, CSRF und Upload-Limits; lokale Systeminstallation vorbereitet, noch nicht angewendet.
+- Gerätezeitanzeige zeigt beide ungeprüften Jahreslesarten. Vier gezielte Anzeigeprüfungen bestanden; Referenzabgleich mit vorhandener Hersteller-App bestätigt 1980-Kodierung, Firmwarefrage bleibt offen.
+- Acht neue reine Geräteabfragen nach Tastensignal erfolgreich: Aufzeichnung aktiv, 25 Minuten; anschließend einzelner Versuch ohne neue Taste nach 66 Sekunden im Timeout. Vorheriger Stand erhalten, Host-Wiederaufnahme ohne gemeldeten Fehler. Kein Uhr-/Funksetter, keine Historienänderung.
+
 ## 0.9.10-dev · 2026-11-30
 
 - Begrenzte Leseprüfung am echten kleinen Hostbestand: 19 Runden über 90 Sekunden für Verlauf, Statistik und CSV, alle Originalpräfix-Vergleiche erfolgreich. Bestand 11.227 → 11.228 Werte; Empfangszähler stieg innerhalb einer Runde, Speicherung zwischen Runden. Eigener Loopback-Helfer mit Größen-/Zeitbudget ergänzt.

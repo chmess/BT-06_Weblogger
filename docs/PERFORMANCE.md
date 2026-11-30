@@ -230,3 +230,7 @@ In einer Abfragerunde stieg der natürliche Empfangszähler. Der Speicherzähler
 Die zusätzliche 120-Sekunden-Ressourcenbeobachtung endete vorzeitig mit SIGTERM und lieferte keinen vollständigen Bericht; sie wird nicht als Messung gewertet. Der echte Dienst blieb erreichbar. Eine ergänzende einzelne Abfragerunde mit vorher/nachher verifiziertem Prozess ergab: 2,182 s Gesamtmessfenster, RSS 39.984 → 40.136 KiB, CPU-Mittel 51,521 % eines Kerns während dieser kurzen Runde. Prozess-Spitzen-RSS seit Dienststart 42.624 KiB; das ist kein isolierter Spitzenwert der Runde. Alle drei Ergänzungsabfragen und ihr Exportvergleich erfolgreich, keine Konfigurations-/Ereignisfehler gemeldet. Diese kurze aktive Ressourcenprobe ersetzt keinen vollständigen Ressourcenverlauf oder Dauerlastnachweis.
 
 Kein Loggerbefehl, kein Scannerstart, keine Konfigurationsänderung und keine künstlichen Daten im realen Bestand. Authentifizierter echter Proxyzugriff, Großbestand unter realem Funkbetrieb und längerer Dauerbetrieb bleiben offen. Die realen Berichte bleiben lokal unter `test-results/`.
+
+## Prioritätsentscheidung vom 30.11.2026
+
+Der Nutzer akzeptiert die bisherige Geschwindigkeit vorerst. Weitere Beschleunigung großer Erstabfragen ist kein V1.0-Blocker. Die gesonderte authentifizierte Proxy-/Endgeräteabnahme entfällt; `/klima/` soll ohne Anmeldung nutzbar sein. Frühere offene Punkte in den Messberichten dokumentieren den damaligen Stand. Vorrang haben nun Geräteuhr, Funkmodus/Long Range und zuverlässiger automatischer Historienzugriff.

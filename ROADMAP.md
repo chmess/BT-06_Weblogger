@@ -2,6 +2,11 @@
 
 P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere Erweiterung. Diese Priorisierung hat Vorrang bei terminlichen oder funktionalen Konflikten mit der Projektbeschreibung. Technisch nicht unterstützte Hardwarefunktionen dokumentieren.
 
+## Aktuelle Nutzerprioritäten · 30.11.2026
+- Proxy-/Endgeräteabnahme mit Anmeldung entfällt. `/klima/` soll ohne Login nutzbar sein; andere Dashboard-Anwendungen bleiben geschützt. Die lokale nginx-Ausnahme ist vorbereitet, noch nicht angewendet.
+- Bisherige Geschwindigkeit ist vorerst ausreichend. Weitere Erstabfrage-Optimierung ist kein V1.0-Blocker.
+- Vorrang haben Geräteuhr, Funkmodus/Long Range und zuverlässiger automatischer Historienzugriff.
+
 ## Bestätigte Änderungen / aktueller Stand
 - Windows einschließlich früher Machbarkeitsprüfung zurückgestellt, bis Linux funktioniert.
 - Keine gesonderte Backup-/Restore-Funktion. Save Settings / Load Settings für Programmeinstellungen genügen. Vor destruktiven Geräteaktionen reguläre Historie vollständig auslesen und Nutzerbestätigung verlangen.
@@ -82,6 +87,8 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 - Kurze echte Betriebsbeobachtung V0.9.10 abgeschlossen: 120 Sekunden/25 Proben ohne gemeldete Fehler oder Neustart, rund 33,4 MiB RAM und 1 % eines CPU-Kerns. Laufender Advertising-Empfang beobachtet (Dienstzähler +3 Aussendungen/+2 gespeicherte Werte, alle Proben frisch). Wiederverwendbarer rein lesender Helfer ergänzt. Keine Aussage über Langzeitstabilität oder Empfang unter Großabfragen; kombinierte echte BLE-/Proxy-Last, Stromausfall und SMApi bleiben offen. Kein Dienstneustart erforderlich.
 
 - Begrenzte echte Host-Abfragen V0.9.10 geprüft: 19 Runden/90 Sekunden, sämtliche Verlauf-/Statistik-/CSV-Prüfungen erfolgreich; maximal rund 0,65/0,70/0,48 s HTTP-Zeit bei rund 1,7 MiB Quelle. Natürliches Advertising während einer Runde beobachtet, gespeicherter Wert zwischen Runden hinzugekommen. Keine Aussage über Großbestand oder echte Speicherung exakt bei aktivem Leser; dafür bisher nur synthetischer Nachweis. Vollständige Ressourcenbegleitmessung nicht gewertet, kurze Ergänzungsrunde separat dokumentiert. Kein Dienstneustart erforderlich.
+
+- V0.9.11 vorbereitet: Gerätezeit zeigt beide vorhandenen Jahreslesarten statt allein der 2000-Variante. Neuere lokale Hersteller-App statisch geprüft: BT06-Uhrsetter zieht 1980 ab, Uhrgetter addiert 1980; dies bestätigt die Referenz, löst aber die Geräte-/Historienabweichung nicht. Keine Uhr- oder Funkänderung. Nächster Hardwarepunkt ist ein frischer rein lesender Vergleich.
 
 ## P0 – Muss
 - Portable Linux-Anwendung nach ESPA-Monitor-Konzept; Start/Stop/Status, optional systemd; PC/Server/Pi, lokale responsive Weboberfläche, offline, gemeinsame API und Windows-kompatible Datenformate. Keine Datenbank.

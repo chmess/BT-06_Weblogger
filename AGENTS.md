@@ -13,6 +13,11 @@ Verbindliche Spezifikation: [PROJEKTBESCHREIBUNG.md](PROJEKTBESCHREIBUNG.md). Pr
 - Testdaten reproduzierbar generieren. Private Zigbee-Geräte können lokale Vorlagen liefern; Kennungen und Parameter bleiben unter `private/`, generierte Daten unter `simulation/`. Keine dieser Dateien veröffentlichen.
 - SMApi-Verträglichkeit berücksichtigen: sparsame Laufzeit, getrennte Umgebung, gemeinsamer Bluetooth-Adapter als zu prüfende Ressource. Keine ungefragte Installation auf SMApi.
 
+## Bestätigte Prioritäten vom 30.11.2026
+- Authentifizierte Proxy-/Endgeräteabnahme entfällt. `/klima/` soll ohne Anmeldung erreichbar sein; Schutz anderer Dashboard-Anwendungen nicht verändern. CSRF-/Origin-Prüfung und Anwendungsgrenzen erhalten.
+- Aktuelle Performance ist vorerst ausreichend; weitere Beschleunigung großer Erstabfragen blockiert V1.0 nicht.
+- Geräteuhr, Funkmodus/Long Range und zuverlässiger automatischer Historienzugriff haben jetzt Vorrang. Keine ungesicherten Uhr-/Funkbefehle senden.
+
 ## Arbeitsregeln
 - Tests nach Änderungsumfang auswählen: standardmäßig nur betroffene Funktionen und Schnittstellen prüfen. Gesamtsuite bei breiten Änderungen, gemeinsamen Kernfunktionen oder vor größeren Freigaben; vollständige Browserprüfung nur bei entsprechend breiten UI-Änderungen. Bestehende Tests behalten, keine unnötigen neuen Tests oder Wiederholungen. Sicherheits- und Datenintegritätsprüfungen nicht auslassen.
 - Linux ist führende Entwicklungsversion; Windows bleibt bis zur funktionierenden Linux-Version zurückgestellt.

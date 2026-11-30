@@ -8,6 +8,8 @@ V0.9.9 ergänzt beschriftete Feuchtegrenzen und farbige Orientierungsbereiche im
 
 V0.9.10 korrigiert die nginx-Beispielgrenze für größere Einstellungsimporte und erklärt Anmelde-, Upload- und Proxyfehler verständlich. Bestehende nginx-Konfigurationen benötigen die gesonderte Anpassung gemäß [Betriebshinweisen](docs/BETRIEB.md).
 
+V0.9.11 zeigt beide ungeprüften Gerätezeit-Lesarten (Jahresbasis 1980/2000). Aktueller Schwerpunkt sind Geräteuhr, Funkmodus und automatischer Historienzugriff; die bisherige Geschwindigkeit ist vorerst akzeptiert. Die vorbereitete nginx-Ausnahme ermöglicht `/klima/` ohne Anmeldung und erhält den Schutz anderer Anwendungen.
+
 Funkparameter, Aufzeichnungsintervall/-einheit, Name, Status, Gerätezeitfelder und Alarmgrenzen wurden am realen BT06 2.05 rein lesend abgefragt. Die neue Oberfläche zeigt nur belegte Werte; die Bedeutung des Funkmoduscodes sowie weitere Parameter bleiben offen. Gezielter Schreibpfad für Name, Sendeleistung/-intervall und Aufzeichnungsintervall implementiert. App-Stopp, Aufzeichnungs-Setter, Save/Abschluss und Rücklesen am realen BT06 geprüft. Nach Save liefert der Logger acht Nullbytes ohne Aufzeichnungsdetails; daraus wird kein aktiver oder gestoppter Aufzeichnungszustand geraten. Frisches Advertising meldet Initialzustand; kein automatischer Aufzeichnungsstart. Manuelle Historie/Nachladen funktionieren; unbeaufsichtigter Zugriff war auch mit längerem Zeitfenster nicht erfolgreich. Die Automatik bleibt ausgeschaltet.
 
 ## Start
@@ -99,7 +101,7 @@ Die Anwendung läuft eigenständig und kann hinter einem vorhandenen Reverse Pro
 ./start.sh --base-path /klima --public-origin http://<DEIN-DASHBOARD-HOST>
 ```
 
-Der authentifizierende Proxy muss Pfad und Host erhalten. [nginx-Beispiel](docs/nginx-location.conf.example). Kein ungeschütztes LAN-Binding. Die konfigurierte Public Origin muss exakt dem Browserzugriff entsprechen. Ein neuer Port 80 oder zusätzlicher Proxy wird nicht gestartet.
+Der vorhandene Proxy muss Pfad und Host erhalten. Benutzerwunsch: `/klima/` ohne Anmeldung; das nginx-Beispiel überschreibt die geerbte Anmeldung nur für diesen Pfad. [nginx-Beispiel](docs/nginx-location.conf.example). Kein ungeschütztes LAN-Binding. Die konfigurierte Public Origin muss exakt dem Browserzugriff entsprechen. Ein neuer Port 80 oder zusätzlicher Proxy wird nicht gestartet.
 
 Für einen **headless** betriebenen Pi erfolgt der Browserzugriff über diesen Proxy, beispielsweise `http://deskpi.fritz.box/klima/`, vom Handy oder anderen Rechner aus. `127.0.0.1` bezeichnet immer das Gerät, auf dem der Browser läuft. Mehrere ausdrücklich erlaubte Dashboard-Adressen sind möglich: `--public-origin http://deskpi.fritz.box --public-origin http://deskpi.local`. Für dauerhaften Betrieb kann der vorhandene systemd verwendet werden; der Dienst soll als normaler Benutzer laufen, Loopback beibehalten und beim Start keine Bluetooth-Verbindung öffnen. Beispiel: [systemd-Dienst](docs/bt06-weblogger.service.example). Installation in Systemverzeichnisse nur bewusst und nach Prüfung der Ziel-Mounts.
 

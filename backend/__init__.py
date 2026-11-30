@@ -1,3 +1,3 @@
 """BT-06 Weblogger."""
 
-VERSION = "0.9.10-dev"
+VERSION = "0.9.11-dev"

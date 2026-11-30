@@ -2,7 +2,7 @@
 
 ## Laufzeit
 
-Ein Python-Prozess mit Standardbibliotheks-HTTP-Server auf `127.0.0.1`. Die Architektur ist für die lokale Anwendung bzw. einen vorgeschalteten authentifizierenden nginx gedacht. Kein eigener LAN-Server in dieser Version. Ein Linux-flock schützt den Programm-/Datenordner vor gleichzeitigem Server- und CLI-Schreibbetrieb. Keine zusätzlichen Hilfsdienste.
+Ein Python-Prozess mit Standardbibliotheks-HTTP-Server auf `127.0.0.1`. Die Architektur ist für die lokale Anwendung bzw. den vorhandenen nginx als vorgeschalteten LAN-Zugang gedacht. Kein eigener LAN-Server in dieser Version. Ein Linux-flock schützt den Programm-/Datenordner vor gleichzeitigem Server- und CLI-Schreibbetrieb. Keine zusätzlichen Hilfsdienste.
 
 - `backend/common/settings.py`: Schema-Prüfung, atomare JSON-Ersetzung, fsync.
 - `backend/common/simulation.py`: reproduzierbarer Testdatengenerator, getrennte Laufverzeichnisse.
@@ -35,7 +35,7 @@ Host-Freigabe gegen DNS-Rebinding, explizite Public Origin für Reverse Proxy, z
 
 Mehrere Public Origins werden über wiederholtes `--public-origin` ausdrücklich freigegeben, z. B. Hostname und private AP-Adresse eines headless Pi. Es gibt keine pauschale Freigabe beliebiger Host-/Origin-Header.
 
-Die Standardbibliothekslösung ist kein ungeschützter Internetserver. Für DeskPi die vorhandene Authentifizierung/Firewall verwenden. nginx darf `/klima/` nur im bereits geschützten Dashboard bereitstellen. Systemdateien werden vom Projekt weder installiert noch verändert.
+Die Standardbibliothekslösung ist kein ungeschützter Internetserver. Benutzerfreigabe vom 30.11.2026: nginx stellt ausschließlich `/klima/` ohne Anmeldung bereit (`auth_basic off` in diesem Location-Block); andere Dashboard-Anwendungen behalten ihren Schutz. Loopback-Bindung, explizite Public Origins und CSRF-Prüfung bleiben erhalten. Systemdateien werden vom Projekt weder installiert noch verändert.
 
 ## Referenzen / Abgrenzung
 

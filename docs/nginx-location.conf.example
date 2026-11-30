@@ -1,7 +1,8 @@
-# In den bereits authentifizierten Dashboard-Serverblock aufnehmen.
-# Nicht als ungeschützten neuen Server verwenden.
+# In den vorhandenen Dashboard-Serverblock aufnehmen.
+# Benutzerwunsch: /klima/ ohne Anmeldung; andere Anwendungen behalten ihren Schutz.
 # App starten mit: ./start.sh --base-path /klima --public-origin http://DEIN-DASHBOARD-HOST
 location /klima/ {
+    auth_basic off;
     proxy_pass http://127.0.0.1:8766;
     proxy_set_header Host $http_host;
     proxy_set_header X-Forwarded-Proto $scheme;

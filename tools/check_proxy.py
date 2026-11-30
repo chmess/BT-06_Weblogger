@@ -56,18 +56,19 @@ http {{
   listen 127.0.0.1:{port};
   auth_basic "Synthetic proxy test";
   auth_basic_user_file {root}/users;
+  location /protected/ {{ proxy_pass http://127.0.0.1:{upstream}/klima/; }}
   {location.replace('client_max_body_size 9m;','client_max_body_size '+limit+';')}
  }}
 }}
 '''
                 path=root/'nginx.conf';path.write_text(config)
                 proxy=subprocess.Popen([nginx,'-p',str(root)+'/', '-c',str(path)],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
-                def request(route,body=None,authenticated=True,csrf=None):
+                def request(route,body=None,authenticated=False,csrf=None,prefix='klima'):
                     connection=http.client.HTTPConnection('127.0.0.1',port,timeout=5)
                     headers={'Authorization':authorization} if authenticated else {}
                     if body is not None:headers.update({'Content-Type':'application/json','Origin':origin,'X-CSRF-Token':csrf or ''})
                     try:
-                        connection.request('POST' if body is not None else 'GET','/klima/api/'+route,body,headers)
+                        connection.request('POST' if body is not None else 'GET','/'+prefix+'/api/'+route,body,headers)
                         response=connection.getresponse();return response.status,response.read()
                     finally:connection.close()
                 try:
@@ -77,9 +78,12 @@ http {{
                         except OSError:
                             if proxy.poll() is not None or time.monotonic()>deadline:raise RuntimeError('Isolierter nginx startet nicht.')
                             time.sleep(.03)
-                    assert status==401,'Authentication missing'
+                    assert status==200,'Weblogger still requires authentication'
+                    assert request('status',prefix='protected')[0]==401,'Sibling route authentication lost'
+                    assert request('status',prefix='protected',authenticated=True)[0]==200
                     status,body=request('session');assert status==200
                     csrf=json.loads(body)['csrf_token']
+                    assert request('settings/preview',b'{}')[0]==403,'CSRF protection lost'
                     status,body=request('settings/download');assert status==200
                     original=json.loads(body);document=json.loads(body);stamp=document['exported_at']
                     criteria={'air_threshold':70,'surface_threshold':80,'hysteresis':2,'minimum_minutes':60,'surface_mode':'none','surface_value':None}
@@ -94,10 +98,11 @@ http {{
                     current=json.loads(body)
                     assert current['settings']==original['settings'] and current['sites']==original['sites'],'Preview persisted data'
                     results.append({'proxy_limit':limit,'preview_status':expected,'payload_bytes':len(payload),
-                                    'anonymous_status':401,'other_route_limit':413,'persistent_settings_unchanged':True})
+                                    'anonymous_status':200,'protected_route_anonymous':401,'csrf_status':403,
+                                    'other_route_limit':413,'persistent_settings_unchanged':True})
                 finally:
                     stop(proxy);proxy.stderr.close()
-            print(json.dumps({'passed':True,'checks':results,'scope':'isolated synthetic authenticated nginx and application; no system configuration or real service changes'}))
+            print(json.dumps({'passed':True,'checks':results,'scope':'isolated synthetic nginx/app; anonymous Weblogger and authenticated sibling; no system configuration or real service changes'}))
         finally:
             stop(app);app.stdout.close();app.stderr.close()
 
