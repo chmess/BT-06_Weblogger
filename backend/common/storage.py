@@ -65,7 +65,7 @@ def read_months(folder, start=None, end=None, fields=FIELDS):
             if reader.fieldnames != fields:
                 raise ValueError(f"CSV-Schemafehler: {path.name}")
             for row in reader:
-                if None in row or any(value is None for value in row.values()):
+                if None in row or None in row.values():
                     raise ValueError(f"Unvollständige CSV-Zeile: {path.name}")
                 stamp = parse_time(row["Zeitstempel"])
                 if (start_dt is None or stamp >= start_dt) and (end_dt is None or stamp <= end_dt):

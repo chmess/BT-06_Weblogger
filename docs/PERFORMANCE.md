@@ -124,3 +124,18 @@ python3 tools/benchmark_http.py --rows 1000000 --output test-results/benchmark-h
 Der Helfer erzeugt ausschließlich künstliche Daten in einem eigenen Verzeichnis unter `test-results/`, startet einen eigenen Server auf einem freien Loopback-Port, begrenzt dessen virtuellen Speicher auf 768 MiB und CPU auf 180 Sekunden und beendet nur diesen eigenen Prozess. Vorheriger Platzcheck, keine Pakete/Systemkonfiguration. Bei ausbleibendem geordnetem Ende beendet er ausschließlich sein selbst erzeugtes Kind zwangsweise. Die temporären Testdaten werden entfernt, der gewählte JSON-Bericht bleibt lokal.
 
 Bei sehr kleinen Datensätzen kann die erste Anfrage vor dem zweiten Start bereits fertig sein; `parallel_overlap_observed` kennzeichnet, ob eine laufende Aufbereitung beobachtet wurde. Der Kleinstmengen-Zweig wurde mit einer Zeile separat erfolgreich geprüft. Die größte Messung wurde nicht wegen dieser reinen Werkzeugkorrektur wiederholt.
+
+## CSV-Zeilenprüfung V0.9.6
+
+Profil einer nativen Host-Diagrammabfrage mit 30.000 künstlichen Zeilen: Die Prüfung auf fehlende Spalten erzeugte 480.000 Generatoraufrufe. Der direkte Mitgliedschaftstest auf `None` in den CSV-Werten vermeidet diese Aufrufe. Zusätzliche Spalten, fehlende Spalten und ungültige Zeitstempel werden weiterhin abgewiesen; leere Messwertfelder bleiben zulässig. Originaldateien und Ausgabeformate bleiben unverändert. Die Zeitstempelverarbeitung wurde nicht umgebaut.
+
+Vergleich am DeskPi am 30.11.2026: je drei serielle Durchläufe mit 50.000 künstlichen nativen Hostzeilen in einer Monatsdatei, warmer Dateibestand, Median einschließlich CSV-Lesen und Ergebnisaufbereitung. Kein HTTP-/BLE-/Proxy- oder Dauerlasttest. Messhelfer: `python3 tools/benchmark_csv_validation.py --output test-results/validation.json` (Vorherlauf mit V0.9.5, Nachherlauf mit V0.9.6).
+
+| Vorgang | Vorher | Nachher | Verkürzung |
+|---|---:|---:|---:|
+| Diagramm | 2,3465 s | 2,2525 s | 4,0 % |
+| Statistik | 3,0628 s | 2,9646 s | 3,2 % |
+| Feuchteauswertung | 1,8500 s | 1,7203 s | 7,0 % |
+| CSV-Vorbereitung samt Prüfsumme | 1,8994 s | 1,8265 s | 3,8 % |
+
+Die SHA256-Signaturen aller vier vollständigen Ergebnisse stimmen vorher/nachher überein. Die kleine Stichprobe belegt keine allgemeine Laufzeitgarantie und ersetzt nicht die noch offene Optimierung großer kalter Abfragen. Kein zusätzlicher Zeitstempelcache oder RAM-Gesamtbestand eingeführt. Vier zusätzliche Integritätsprüfungen decken beide CSV-Leser ab.

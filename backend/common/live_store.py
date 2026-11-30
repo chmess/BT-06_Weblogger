@@ -101,7 +101,7 @@ class LiveStore:
                     reader=csv.DictReader(text,delimiter=';')
                     if reader.fieldnames!=LIVE_FIELDS:raise ValueError('Live-CSV-Schemafehler; Original erhalten.')
                     for row in reader:
-                        if None in row or any(value is None for value in row.values()):raise ValueError('Unvollständige Live-CSV-Zeile; Original erhalten.')
+                        if None in row or None in row.values():raise ValueError('Unvollständige Live-CSV-Zeile; Original erhalten.')
                         stamp=parse_time(row['Zeitstempel'])
                         if (begin is None or stamp>=begin) and (finish is None or stamp<=finish):yield row
 

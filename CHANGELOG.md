@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.9.6-dev · 2026-11-30
+
+- CSV-Zeilenprüfung für Host- und Simulationsdaten vermeidet unnötige Generatoraufrufe. Gleiche Ablehnung fehlender/zusätzlicher Spalten, keine Änderung der Originale oder Ausgabeformate.
+- Drei isolierte Vergleichsläufe je Ablauf mit 50.000 künstlichen Hostzeilen: Median für Diagramm, Statistik, Feuchteauswertung und CSV rund 3–7 % kürzer. Alle vier vollständigen Ergebnissignaturen identisch; kein neuer HTTP-/BLE-/Dauerlastnachweis. Reproduzierbarer Messhelfer und vier zusätzliche Integritätsprüfungen für beide Leser. 27 betroffene Prüfungen bestanden; der durch die Sandbox verdeckte Prozesstest wurde einzeln außerhalb der Sandbox bestätigt.
+- V0.9.5 im laufenden Dienst bestätigt. V0.9.6 kann beim nächsten regulären Neustart aktiviert werden.
+
 ## 0.9.5-dev · 2026-11-28
 
 - Host-CSV-Lesen hält die globale Schreibsperre nur noch zum Erfassen vollständiger Dateipräfixe. Lange Diagramm-/Statistik-/Exportleser lassen neue Hostwerte weiter speichern; diese erscheinen beim nächsten Abruf. Keine Kopie der gesamten CSV im RAM, keine Änderung von Originaldaten.
