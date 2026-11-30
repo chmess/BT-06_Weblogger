@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 from tools.radio_trace import analyze_capture,compare_phases
-from tools import capture_radio
+from tools import capture_radio,capture_connection
 
 SELECTED={'id':'12345678','address':'AA:BB:CC:DD:EE:FF','firmware':'2.05'}
 ADDRESS=bytes.fromhex('ffeeddccbbaa')
@@ -129,3 +129,42 @@ class RadioTraceTests(unittest.TestCase):
 
     def test_collector_refuses_unprivileged_capture(self):
         with patch('sys.argv',['capture_radio.py']),patch('os.geteuid',return_value=1000),self.assertRaises(SystemExit):capture_radio.main()
+
+    def test_connection_capture_submits_only_one_settings_read_and_preserves_failure(self):
+        for state in ('done','error'):
+            with self.subTest(state=state):
+                root=self.root/state;(root/'config').mkdir(parents=True);(root/'private').mkdir()
+                config={'schema_version':1,'enabled':True,'device':{**SELECTED,'name':'Synthetic'},'adapter':'hci0','save_interval_seconds':60}
+                (root/'config/receiver.json').write_text(json.dumps(config));clock=count();posts=[];children=[]
+                def request(req,**kwargs):
+                    if req.full_url.endswith('/live'):data={'config':config,'state':'receiving','error':None}
+                    elif req.full_url.endswith('/session'):data={'csrf_token':'synthetic-token'}
+                    elif req.full_url.endswith('/device-settings/read'):
+                        self.assertEqual(req.data,b'{}');self.assertEqual(req.get_method(),'POST');posts.append(req.full_url);data={'state':'running','started_at':'synthetic-start'}
+                    elif req.full_url.endswith('/sync'):
+                        data={'state':state if posts else 'idle','mode':'settings','started_at':'synthetic-start','phase':'finished','received':8 if state=='done' else 0,'expected':8,
+                              'error':None if state=='done' else 'synthetic timeout','resume_error':None}
+                    else:self.fail('Unexpected API request')
+                    return io.BytesIO(json.dumps(data).encode())
+                class Monitor:
+                    def __init__(child,args,**kwargs):
+                        self.assertEqual(args[0],'/usr/bin/btmon');Path(args[args.index('--write')+1]).write_bytes(trace(event(0),monitor=True))
+                        child.returncode=None;child.signals=[];children.append(child)
+                    def poll(child):return child.returncode
+                    def send_signal(child,value):child.signals.append(value);child.returncode=0
+                    def wait(child,timeout=None):return child.returncode
+                with patch('sys.argv',['capture_connection.py']),patch.object(capture_connection,'ROOT',root),patch('os.geteuid',return_value=0),patch('os.chown'),patch('signal.signal'),patch('time.monotonic',side_effect=lambda:next(clock)),patch('time.sleep'),patch('subprocess.Popen',Monitor),patch('urllib.request.urlopen',side_effect=request),contextlib.redirect_stdout(io.StringIO()):
+                    capture_connection.main()
+                self.assertEqual(len(posts),1);self.assertEqual(len(children),1);self.assertEqual(children[0].signals,[signal.SIGINT])
+                report=json.loads(next((root/'private').glob('connection-*/report.json')).read_text())
+                self.assertEqual(report['read_state'],state);self.assertEqual(report['read_error'],state=='error')
+                self.assertNotIn(SELECTED['address'],json.dumps(report));self.assertNotIn('synthetic-token',json.dumps(report))
+
+    def test_connection_capture_refuses_existing_job_before_starting_monitor(self):
+        (self.root/'config').mkdir();(self.root/'private').mkdir()
+        config={'schema_version':1,'enabled':True,'device':{**SELECTED,'name':'Synthetic'},'adapter':'hci0','save_interval_seconds':60}
+        (self.root/'config/receiver.json').write_text(json.dumps(config))
+        def request(req,**kwargs):return io.BytesIO(json.dumps({'config':config} if req.full_url.endswith('/live') else {'state':'running'}).encode())
+        with patch('sys.argv',['capture_connection.py']),patch.object(capture_connection,'ROOT',self.root),patch('os.geteuid',return_value=0),patch('urllib.request.urlopen',side_effect=request),patch('subprocess.Popen') as start,self.assertRaises(SystemExit):
+            capture_connection.main()
+        start.assert_not_called();self.assertEqual(list((self.root/'private').iterdir()),[])

@@ -98,3 +98,17 @@ sudo /usr/bin/python3 /home/mac/BT-06_Weblogger/tools/capture_radio.py
 Der vorhandene Hostempfang bleibt eingeschaltet. Das Skript zeichnet zuerst 45 Sekunden ohne Tastenaktion auf. Erst wenn es selbst das Signal ausgibt, kurz START und danach kurz STOP drücken, nicht halten. Anschließend laufen weitere 25 Sekunden Aufnahme. Es öffnet ausschließlich den passiven `btmon`-Kanal; kein eigener Scan, keine Verbindung, kein Pairing, keine Gerätebefehle, kein Remount oder Dienstneustart. Root ist nur wegen des HCI-Monitorzugriffs nötig; in der Agentenumgebung wird dessen Öffnen verweigert.
 
 Aufnahmen bleiben in einem neuen Verzeichnis unter `private/radio-*` (0700), Dateien 0600 und nach sudo dem aufrufenden Benutzer zugeordnet. Höchstens 8 MiB je Phase, 64 MiB freie Reserve, Abbruch/Fehler beendet nur eigene Monitorprozesse. Rohmitschnitte umfassen Adapterverkehr und bleiben unveröffentlicht. Der JSON-Bericht filtert anhand der gespeicherten Adresse, Herstellerkennung, Geräte-ID und Firmware; er enthält nur Verbindbarkeits-/PHY-Metadaten, keine Adresse oder Messwerte. Fehlende, beschädigte, fragmentierte oder verlustbehaftete Belege werden nicht als sicherer Nachweis eines Tastenfensters gewertet. Die Aufnahme allein setzt weder Uhr noch Funkmodus und bestätigt keine dauerhafte Bedeutung des Funkcodes.
+
+## Verbindungsversuch mit passivem HCI-Mitschnitt
+
+Nach der ersten ausgewerteten Aufnahme ist dies der nächste Schritt, ohne Tastenaktion:
+
+```sh
+sudo /usr/bin/python3 /home/mac/BT-06_Weblogger/tools/capture_connection.py
+```
+
+Keine Gerätetasten drücken. Nach 20 Sekunden Vorphase startet das Skript genau einen normalen rein lesenden Einstellungsabruf über den vorhandenen Weblogger. Es nutzt dessen CSRF-/Origin-Prüfung und vorhandenen Geräteablauf. Gerät und Adapter müssen zur lokalen gespeicherten Auswahl passen; ein bereits laufender Auftrag sperrt den Start. Der normale Leseablauf pausiert den Hostempfang und nimmt ihn anschließend wieder auf. Ein Verbindungszeitlimit ist ein aufzuzeichnender Befund und führt nicht zu automatischem Wiederholen.
+
+Die passive Aufnahme benötigt Root; alle Gerätekommunikation des Leseauftrags bleibt im bestehenden Appdienst. Höchstens 8 MiB Mitschnitt, 64 MiB Platzreserve, maximal etwa vier Minuten einschließlich Vorphase und Auftragszeitlimit. Keine Setter, kein Pairingauftrag, kein Aufzeichnungsstart/-stopp und kein Dienstneustart. Belege liegen unter `private/connection-*`, Verzeichnis 0700/Dateien 0600 und nach sudo für den aufrufenden Benutzer lesbar. Bericht enthält nur Auftragszustand, Phasen, Zähler und gefilterte Advertising-Metadaten; die HCI-Originalaufnahme bleibt privat. Die Meldung „Aufnahme abgeschlossen“ wäre kein Beweis einer gelungenen Geräteverbindung: `read_state` und `read_error` sind gesondert zu bewerten.
+
+Bei Abbruch beendet das Skript nur seinen eigenen Monitor. Ein bereits gestarteter Leseauftrag im Weblogger endet unabhängig davon über seinen normalen Abschluss beziehungsweise sein vorhandenes Zeitlimit und den Wiederaufnahmeablauf. Es werden keine Dienst- oder Geräte-Notfallbefehle gesendet.

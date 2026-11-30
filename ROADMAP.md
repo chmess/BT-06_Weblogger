@@ -92,6 +92,8 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 
 - V0.9.11 und anmeldefreier echter Webloggerzugang bestätigt. Nächste Funkdiagnose vorbereitet: begrenzte passive HCI-Aufnahme vor/nach kurzem Tastensignal, um tatsächlich verbindbare von nicht verbindbaren Advertising-Berichten zu unterscheiden. Zwölf gezielte Offline-/Ablaufprüfungen bestanden. Echte Aufnahme benötigt Root in der normalen SSH-Sitzung; Agenten-Monitorzugriff wird verweigert. Noch kein neuer Befund zur Verbindbarkeit oder Zuordnung des Funkcodes 0.
 
+- Erste echte passive Funkaufnahme ausgewertet: Baseline ein, nach Tastensignal 37 verbindbare Legacy-Advertising-Berichte; keine Drops/Fragmente. Daher kein ausschließliches Tastenfenster für verbindbare Werbung nachgewiesen. GATT-Aufbau bleibt ungeklärt, Funkcode 0 unzugeordnet. Gezielter passiver Mitschnitt mit genau einem normalen Leseauftrag ohne Tasten ist vorbereitet und per simulierten Abläufen geprüft; Ausführung in normaler SSH-Sitzung mit Root noch erforderlich. Bedienungsanleitungen als späteren P1-Ausbau aufgenommen.
+
 ## P0 – Muss
 - Portable Linux-Anwendung nach ESPA-Monitor-Konzept; Start/Stop/Status, optional systemd; PC/Server/Pi, lokale responsive Weboberfläche, offline, gemeinsame API und Windows-kompatible Datenformate. Keine Datenbank.
 - BLE-Suche, Auswahl, Identifikation, Live-Temperatur und Feuchte, Batterie/RSSI/Firmware/Status soweit verfügbar, Wiederverbindung, Fehlererkennung, komplette Historie, automatische Synchronisation/Nachladen, Speicherbelegung.
@@ -109,6 +111,7 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 - Sicherheit/Stabilität: keine unnötigen Root-Rechte, localhost standardmäßig, abgesicherter optionaler LAN-Zugriff, kontrollierte Geräteschreibbefehle, Neustart/Abbruch-Recovery, BLE-/CSV-Diagnose, Fehleranzeige, Datensicherung, automatisierte Tests, reproduzierbare Skripte, technische Dokumentation.
 
 ## P1 – Wunsch
+- Nutzerergänzung: Bedienungsanleitungen unterstützter Logger im Programm abrufbar, modellbezogen und möglichst offline als lokale PDFs. Dokumentstand/Sprache/Herstellerquelle anzeigen; zusätzliche Modelle erweiterbar. Vor öffentlichem Bündeln Weiterverteilungsrechte klären; lokal hinterlegte Dokumente bleiben unabhängig davon nutzbar.
 - Diagramme: Min/Max/Mittel-Linien, Tag/Nacht, Vergleichsperioden, synchronisierte Diagramme, eigene Farben, PNG, manuelle Ereignisse, Profile.
 - Statistik: Median, Verteilungen, Tag/Nacht/Woche/Monat/Jahr, Messstellenvergleich, regenerierbare Caches.
 - Klimakalender: farbige Tagesbewertung, Monats-/Jahresansicht, Tagesdiagramme und Statistik, Ereignisse, Notizen.

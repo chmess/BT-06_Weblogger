@@ -2,6 +2,10 @@
 
 ## 0.9.11-dev · 2026-11-30
 
+- Nutzerergänzung dauerhaft geplant: modellbezogene Bedienungsanleitungen später im Programm abrufbar, bevorzugt lokal/offline als PDF mit Dokumentstand und Herstellerquelle.
+- Erste echte Funkaufnahme anhand Originalen bestätigt: ein verbindbares Paket ohne Tasten, 37 nach Signal; Legacy ADV_IND, keine Drops/Fragmente. Keine ausschließliche Tastenabhängigkeit der Advertising-Verbindbarkeit nachgewiesen; keine GATT-Aufbauereignisse im bisherigen Mitschnitt.
+- Zusätzlicher begrenzter Diagnosehelfer zeichnet genau einen vorhandenen rein lesenden Einstellungsauftrag ohne Tasten mit passivem HCI-Monitor auf. Zwei gezielte simulierte Ablaufprüfungen bestanden; echte Ausführung steht aus. Keine neue Laufzeitversion oder Neustart erforderlich.
+
 - V0.9.11 und echte anmeldefreie `/klima/`-Route bestätigt (200), übriger Dashboardzugang weiterhin geschützt (401).
 - Passive HCI-Aufnahme und Offline-Auswertung für Verbindbarkeitsvergleich vor/nach Tastensignal vorbereitet. Zwölf gezielte Prüfungen einschließlich nativer Offline-Dekodierung und simuliertem Aufnahmeablauf bestanden. Keine Gerätebefehle, Root nur für den begrenzten Monitor; reale Aufnahme noch ausstehend, Agentenzugriff vom Betriebssystem verweigert. Kein neuer Dienstneustart erforderlich.
 
