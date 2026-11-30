@@ -44,7 +44,7 @@ class HistoryJobs:
 
     def start_task(self, mode, operation):
         """Internal configuration workflow only, never dispatched from /api/sync."""
-        if mode not in ('configuration_prepare', 'configuration_write', 'configuration_verify', 'recording_prepare', 'recording_start', 'recording_verify') or not callable(operation):
+        if mode not in ('clock_prepare', 'clock_write', 'configuration_prepare', 'configuration_write', 'configuration_verify', 'recording_prepare', 'recording_start', 'recording_verify') or not callable(operation):
             raise ValueError('Unbekannter Konfigurationsauftrag.')
         config = self.receiver.status()['config']
         self.receiver.validate(config)
@@ -122,7 +122,7 @@ class HistoryJobs:
                 message = 'Historienlesen beim Beenden abgebrochen; bisherige Daten erhalten.'
             else:
                 message = 'Historienlesen fehlgeschlagen. Bleak/BlueZ prüfen; bisherige Daten erhalten.'
-            if mode == 'configuration_write':
+            if mode in ('configuration_write','clock_write'):
                 message = 'Geräteänderung nicht vollständig bestätigt. Gerätezustand neu lesen; nicht automatisch wiederholen. ' + message
             if mode == 'recording_start':
                 message = 'Aufnahmestart nicht vollständig bestätigt. Nur lesend prüfen; Start nicht wiederholen. ' + message
@@ -146,7 +146,7 @@ class HistoryJobs:
                 completion = deepcopy(self.value)
             if self.events:
                 result=completion.get('result') or {};report=result.get('report') or {}
-                labels={'full':'Vollauslesung','incremental':'Nachladen','settings':'Geräteeinstellungen lesen',
+                labels={'clock_prepare':'Uhrkorrektur vorbereiten','clock_write':'Geräteuhr stellen','full':'Vollauslesung','incremental':'Nachladen','settings':'Geräteeinstellungen lesen',
                         'configuration_prepare':'Änderung vorbereiten','configuration_write':'Geräteparameter ändern',
                         'configuration_verify':'Änderung nachprüfen','recording_prepare':'Aufnahmestart vorbereiten',
                         'recording_start':'Aufnahmestart','recording_verify':'Aufnahme nachprüfen'}

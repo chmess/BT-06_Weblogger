@@ -42,6 +42,7 @@ from backend.common.device_settings import DeviceSettingsStore,memory_estimate
 from backend.common.settings_preview import settings_preview
 from backend.linux.configuration import ConfigurationWorkflow
 from backend.linux.recording import RecordingWorkflow
+from backend.linux.clock import ClockWorkflow
 
 
 class Application:
@@ -79,6 +80,7 @@ class Application:
         self.sync = HistoryJobs(self.receiver, self.history_store, self.device_settings,self.events)
         self.configuration = ConfigurationWorkflow(self.receiver, self.sync, self.device_settings, self.history_store)
         self.recording = RecordingWorkflow(self.receiver,self.sync,self.device_settings,self.history_store,self.configuration)
+        self.clock = ClockWorkflow(self.receiver,self.sync,self.device_settings,self.history_store,self.configuration)
         self.timezones = HistoryTimezones(self.root / "config/history-timezones.json", self.history_store)
         self.auto_sync = AutoSync(self.root / "config/autosync.json", self.receiver, self.sync, self.bluetooth, self.control_lock)
 
@@ -256,6 +258,8 @@ def handler_for(app):
                                     "read_only": True, "selected": device is not None})
                 elif path == "/api/device-settings/configuration":
                     self.send(200, app.configuration.status())
+                elif path == "/api/clock":
+                    self.send(200,app.clock.status())
                 elif path == "/api/recording":
                     self.send(200,app.recording.status())
                 elif path == "/api/time-assignment":
@@ -388,7 +392,7 @@ def handler_for(app):
                     self.send(413, {"error": "JSON-Anfrage außerhalb der erlaubten Größe."})
                     return
                 value = json.loads(self.rfile.read(length))
-                controlled = path in {"/api/ble", "/api/live/start", "/api/live/stop", "/api/sync", "/api/autosync", "/api/device-settings/read", "/api/device-settings/preview", "/api/device-settings/prepare", "/api/device-settings/apply", "/api/device-settings/cancel", "/api/device-settings/verify", "/api/recording/prepare", "/api/recording/start", "/api/recording/cancel", "/api/recording/verify"}
+                controlled = path in {"/api/clock/prepare", "/api/clock/apply", "/api/clock/cancel", "/api/ble", "/api/live/start", "/api/live/stop", "/api/sync", "/api/autosync", "/api/device-settings/read", "/api/device-settings/preview", "/api/device-settings/prepare", "/api/device-settings/apply", "/api/device-settings/cancel", "/api/device-settings/verify", "/api/recording/prepare", "/api/recording/start", "/api/recording/cancel", "/api/recording/verify"}
                 with app.control_lock if controlled else nullcontext():
                     if controlled and path != "/api/autosync" and app.sync.busy():
                         raise BusyError("Historienlesen läuft. Bluetooth-Steuerung nach Abschluss wieder verfügbar.")
@@ -429,6 +433,11 @@ def handler_for(app):
                         if app.bluetooth.status()['state']=='running':
                             raise BusyError('Bluetooth-Diagnose läuft bereits.')
                         self.send(202,app.configuration.verify_last(value))
+                    elif path in ('/api/clock/prepare','/api/clock/apply','/api/clock/cancel'):
+                        if app.bluetooth.status()['state']=='running':
+                            raise BusyError('Bluetooth-Diagnose läuft bereits.')
+                        command={'/api/clock/prepare':app.clock.prepare,'/api/clock/apply':app.clock.apply,'/api/clock/cancel':app.clock.cancel}[path]
+                        self.send(200 if path.endswith('/cancel') else 202,command(value))
                     elif path in ('/api/recording/prepare','/api/recording/start','/api/recording/cancel','/api/recording/verify'):
                         if app.bluetooth.status()['state']=='running':raise BusyError('Bluetooth-Diagnose läuft bereits.')
                         command={'/api/recording/prepare':app.recording.prepare,'/api/recording/start':app.recording.apply,

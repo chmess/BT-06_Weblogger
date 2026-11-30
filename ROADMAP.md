@@ -7,11 +7,11 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 - Bisherige Geschwindigkeit ist vorerst ausreichend. Weitere Erstabfrage-Optimierung ist kein V1.0-Blocker.
 - Vorrang haben Geräteuhr, Funkmodus/Long Range und zuverlässiger automatischer Historienzugriff.
 
-## Aktueller Gerätestand · V0.9.12
-- Freigegebene Änderung Sendeintervall 30 → 1 Sekunde real erfolgreich. Aufzeichnungsintervall bleibt 25 Minuten; Aufzeichnung ist nach dem geschützten Speichern gestoppt. Kein automatischer Neustart.
-- 464 aktuelle Werte vor und nach dem Stopp vollständig gespeichert und Archivintegrität geprüft.
-- Erster Einstellungsabruf nach 30 Sekunden ohne neues Tastensignal erfolgreich (8/8). Kein verlängertes Hostbudget nötig. Nächste Schritte: sichere Uhrkorrektur, anschließend gesondert bestätigter Aufzeichnungsstart und neue Historienbasis; erst danach automatisches Nachladen am laufenden Gerät prüfen.
-- Uhrkorrektur ist vom Nutzer erlaubt, Jahreskodierung bleibt ungeklärt. Long-Range-Code 0 weiterhin unbestätigt. Automatik bleibt bis zum echten Nachladenachweis ausgeschaltet.
+## Aktueller Gerätestand · V0.9.13 vorbereitet
+- Sendeintervall 1 Sekunde; 25 Minuten Aufzeichnungsintervall; Aufzeichnung derzeit gestoppt. 464 aktuelle Werte vollständig archiviert und geprüft. Erster Einstellungsabruf ohne neues Tastensignal erfolgreich.
+- Jahresbasis des Uhrgetters am ausgewählten Gerät über unabhängigen Historienzähler auf 2000 eingegrenzt. Alte Rohdaten und Zeitzuordnungen bleiben unverändert.
+- Geschützter API-Pfad für die ausdrücklich erlaubte Uhrkorrektur implementiert und gezielt geprüft; echte Ausführung nach Dienstneustart ausstehend. Kein neuer Reset, keine Save-/Start-/Stop-Befehle in diesem Pfad. Setter bleibt bis zum tatsächlichen Rücklesen ein kontrollierter Hardwareversuch.
+- Danach: Uhranzeige/Webbedienung fertigstellen, gesondert bestätigter Aufzeichnungsstart und neue Historienbasis, anschließend automatisches Nachladen am laufenden Gerät prüfen. Long-Range-Code 0 bleibt unbestätigt; Automatik bleibt ausgeschaltet.
 
 ## Bestätigte Änderungen / aktueller Stand
 - Windows einschließlich früher Machbarkeitsprüfung zurückgestellt, bis Linux funktioniert.

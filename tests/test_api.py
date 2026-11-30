@@ -577,6 +577,18 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(start.call_args.args[0]["device"]["id"], "12345678")
         self.assertEqual(self.request("/klima/api/live/stop", {})[0], 403)
 
+    def test_clock_routes_keep_csrf_and_dispatch_only_to_clock_workflow(self):
+        status,_,payload=self.request('/klima/api/clock')
+        self.assertEqual(status,200);self.assertIsNone(json.loads(payload)['prepared'])
+        for route,method,body in (('prepare','prepare',{'accept_unread_history_loss':True}),('apply','apply',{'token':'synthetic','confirm_clock_change':True,'confirm_history_loss':True}),('cancel','cancel',{})):
+            with patch.object(self.app.clock,method,return_value={'state':'running'}) as call:
+                self.assertEqual(self.request('/klima/api/clock/'+route,body)[0],403);call.assert_not_called()
+                self.assertEqual(self.request('/klima/api/clock/'+route,body,self.auth())[0],200 if route=='cancel' else 202)
+                call.assert_called_once_with(body)
+                with patch.object(self.app.sync,'busy',return_value=True):
+                    self.assertEqual(self.request('/klima/api/clock/'+route,body,self.auth())[0],409)
+                self.assertEqual(call.call_count,1)
+
 
 if __name__ == "__main__":
     unittest.main()

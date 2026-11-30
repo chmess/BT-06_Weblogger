@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.9.13-dev · 2026-11-30
+
+- Unabhängiger Jahresabgleich aus demselben vollständigen Historienmitschnitt: Unix-Sekundenzähler gegen Kalendergetter bei aktiver Aufzeichnung. Am ausgewählten BT06 passt nur Basis 2000 (962 Sekunden nach letztem Wert bei 1500-Sekunden-Raster); Basis 1980 liegt rund 20 Jahre daneben. Dies belegt den Getterzusammenhang dieses Geräts, noch keinen erfolgreichen Setter oder eine UTC-Zuordnung alter Daten.
+- Geschützter Uhrpfad als API ergänzt: ausgewählter BT06 2.05, geprüfter Vollarchivbeleg, eindeutig gestoppter Logger, frische Einstellungen und Historienprüfung, explizite Zustimmung zu nicht lesbarem Gerätebestand, zehn Minuten gültiges Einmaltoken. Frische synchronisierte Hostzeit in Europe/Berlin, keine freie Zeiteingabe und keine automatischen Wiederholungen. Acht-Byte-Kalenderlayout aus Herstellerreferenz; Jahresbasis aus unabhängigem Gerätebeleg. Kein Save/Finish/Start/Stop.
+- Absicht und Rohbefehle dauerhaft vor dem Schreiben protokollieren; positive Quittung und anschließender Kalender-/Konfigurationsabgleich erforderlich. Mehrdeutige Ortszeit, Zeitumstellung, Hostzeitsprung, geänderter Bestand oder unklare Antwort blockieren bzw. bleiben ausdrücklich unbestätigt.
+- 13 gezielte Uhrtests, zwei API-/CSRF-Prüfungen und drei bestehende Auftragsprüfungen bestanden; JavaScript-Syntax geprüft. Echte Uhränderung steht aus, Aufzeichnung weiterhin gestoppt. Neuer Dienststand muss erst geladen werden. Vollständige Web-Bedienung der Uhr folgt nach Hardwareprüfung; Auftragsmeldungen sind bereits verständlich eingebunden.
+
 ## 0.9.12-dev · 2026-11-30
 
 - Nutzerfreigabe für Sendeintervall 30 → 1 Sekunde, möglichen Gerätehistorienverlust und gestoppte Aufzeichnung übernommen. Vorbereitungs- und Schreibablauf real erfolgreich; vor und nach dem Stopp jeweils vollständiger Bestand mit 464 Werten gesichert. Separater Archivcheck bestätigt Prüfsummen/Sequenzen/Umfänge ohne Befund. Sendeintervall nach Save/Finish bestätigt 1 Sekunde, Aufzeichnungsintervall unverändert 1500 Sekunden, Aufzeichnung per Status als App-Stopp bestätigt.

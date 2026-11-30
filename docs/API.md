@@ -1,4 +1,4 @@
-# HTTP-API · V0.9.12-dev
+# HTTP-API · V0.9.13-dev
 
 Alle Routen relativ zum konfigurierten Basispfad (z. B. `/klima`). JSON, keine CORS-Freigabe. Host muss zu Loopback-Port oder ausdrücklich konfigurierter Proxy-Origin passen. Alle POSTs benötigen `Content-Type: application/json`, passende `Origin` und `X-CSRF-Token` aus der Sitzung. JSON-Limit 16 KiB; nur die Einstellungsimport-Vorschau erlaubt 8 MiB plus 8 KiB Hülle. Fehler: `{ "error": "..." }`.
 
@@ -303,3 +303,13 @@ Host-Diagramme, Statistik, Feuchteauswertung und CSV lesen weiterhin Originalzei
 Neue Zeilen oder Monatsdateien nach diesem Zeitpunkt gehören zum nächsten Abruf. Bestehende Dateipräfixe bleiben bei nativem append-only-Schreiben stabil. Ein begrenzter Binärleser liefert maximal die erfassten Bytes an den UTF-8-/CSV-Parser, unabhängig von späteren Anhängen. Datei ersetzter/verkürzter Größe oder ein unvollständiger erfasster Dateischluss ergeben einen Fehler, keine Reparatur. Geöffnete Lesedateien schließen auch beim Abbruch.
 
 Das ist keine allgemeine Transaktionsgarantie für externe In-place-Änderungen; Originaldateien während einer Abfrage manuell umzuschreiben ist kein unterstützter Schreibpfad. Auch über mehrere Logger wird keine neue globale Dateisystemtransaktion zugesagt. Der Diagrammcache prüft weiterhin Inhalte vor/nach der Berechnung und speichert bei verändertem Bestand keine neue Antwort. Erfolgreich gespeicherte spätere Messwerte gehen dadurch nicht verloren, sondern werden beim nächsten Abruf berücksichtigt. CSV-Downloadvorbereitung bleibt vollständig vor den Erfolgsheadern.
+
+
+## Geräteuhr · V0.9.13
+
+- `GET /api/clock`: vorbereiteter Plan, letzter dauerhafter Uhrbericht, `automatic_retry:false`.
+- `POST /api/clock/prepare`: genau `{"accept_unread_history_loss":true}`. Eindeutig gestoppter ausgewählter BT06 2.05, verifizierter Vollarchivbeleg mit unabhängiger Kalender-/Historienkorrelation und synchronisierte Hostuhr erforderlich. Liest Einstellungen und Gerätespeicherumfang; vorhandene Historie vollständig sichern. Rückgabe des Auftrags; fertiges Ergebnis hat `kind:clock-prepared`, Einmaltoken, Jahresbeleg, Historiennachweis und Zeitzone Europe/Berlin. Keine Uhränderung.
+- `POST /api/clock/apply`: genau `{"token":"…","confirm_clock_change":true,"confirm_history_loss":true}`. Token höchstens zehn Minuten, geräte- und einstellungsgebunden, auch bei Fehler verbraucht. Erneut lesen/sichern, frische Hostzeit kurz vor dem Schreiben bilden, einmaliger fest definierter Uhrsetter und vollständiges Rücklesen. Ergebnis `clock-verified` nur bei erfolgreichem Quittungs-/Zeit-/Konfigurationsabgleich. Aufzeichnung bleibt gestoppt, kein Save/Finish/Start/Stop.
+- `POST /api/clock/cancel`: `{}` verwirft nur den Plan, kein Gerätezugriff.
+
+Die ausdrückliche Verlustzustimmung ist kein allgemeines Umgehen von Fehlern: Nur die exakt belegte Umfangsverweigerung Status 3 mit gleichzeitig eindeutig gestopptem, übereinstimmendem Status und zuvor geprüftem Vollarchiv wird als unbekannter aktueller Bestand akzeptiert. Timeouts, andere Fehler und widersprüchliche Belege sperren. Die neue Uhr verändert keine früheren UTC-/Zeitzonenzuordnungen. Die Webansicht zeigt Auftragsmeldungen, eigene Uhr-Bedienelemente folgen nach realer Prüfung.

@@ -136,3 +136,10 @@ sudo /usr/bin/python3 /home/mac/BT-06_Weblogger/tools/host_connection_timeout.py
 Der Wiederhersteller nutzt den gesicherten Originalwert und verweigert das Überschreiben eines zwischenzeitlich fremd geänderten Werts. Ein fehlgeschlagener Verbindungsversuch bleibt ein gültiger Diagnosebefund; die Wiederherstellung muss separat bestätigt sein (`restored: true`). Ohne die Option bleibt das bisherige Aufnahmeverfahren ohne Hoständerung verfügbar.
 
 Technische Grundlage: [Linux 6.12 Verbindungsereignisse](https://github.com/torvalds/linux/blob/v6.12/net/bluetooth/hci_event.c) verwendet die Host-Autoconnect-Frist auch bei explizitem LE-Aufbau. [Linux Management-Konfiguration](https://github.com/torvalds/linux/blob/master/net/bluetooth/mgmt_config.c) und [BlueZ Management-Protokoll](https://github.com/bluez/bluez/blob/master/doc/mgmt-protocol.rst) beschreiben den Parameter 0x001b sowie Lesen/Setzen der Standardkonfiguration. Daraus folgt keine Aussage über den aktuell auf diesem Adapter eingestellten Wert.
+
+
+## Uhrkorrektur · V0.9.13
+
+Der neue API-Pfad wird nach `sudo systemctl restart bt06-weblogger.service` verfügbar. Die bisherige Nutzerfreigabe für Uhrkorrektur und möglichen Gerätebestandverlust bleibt gültig; vor dem tatsächlichen Senden folgt die technische Vorbereitung über `/api/clock/prepare`. Kein erneuter Paket-/Systemeingriff erforderlich. Die Aufzeichnung bleibt gestoppt.
+
+Die Korrektur verwendet Europe/Berlin und die kurz vor dem Senden gebildete aktuelle Hostzeit. `timedatectl` muss NTP-Synchronisierung bestätigen. Keine eingegebene beliebige Zielzeit, keine automatische Ausführung beim Starten des Dienstes. Der Getter-Jahresbeleg stammt aus dem jeweiligen verifizierten Originalarchiv; bei fehlendem oder widersprüchlichem Beleg kein Schreiben. Der neu implementierte Setter ist noch nicht an echter Hardware ausgeführt. Ein Ablaufbericht mit `uncertain` bedeutet ausdrücklich keine Wiederholung; Originalbeleg und Gerätezustand zuerst lesen. Eigene Web-Bedienelemente folgen nach der Hardwareprüfung.
