@@ -71,6 +71,8 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 
 - V0.9.7 im isolierten echten HTTP-Millionenlauf geprüft: Diagramm rund 44 s, identische Wiederholung 1,2 s, CSV rund 40 s; Spitzen-RSS rund 68 MiB. Vollständige Diagramm-/CSV-Signaturen stimmen mit V0.9.5 überein. Status über die gesamte Erstabfrage stichprobenweise erreichbar (146 erfolgreiche Antworten, Maximum 0,43 s). Messhelfer und Dokumentation ergänzt, kein zusätzlicher Dienstneustart für diesen Prüfschritt. Weiter offen: schnelle große Erstabfragen, Proxy-/BLE-Last, kalter Datenträger, Stromausfall und Dauerbetrieb.
 
+- V0.9.8 vorbereitet: CSV-Kodierung/Budgetprüfung blockweise mit zusätzlichem 64-KiB-Puffer. Im isolierten 50.000-Zeilen-Vergleich rund 8 % kürzere CSV-Vorbereitung, vollständige Bytes unverändert. Zehn gezielte Prüfungen bestanden; Größenlimit, Reserve und Flushfehler vor Downloadbeginn geprüft. Keine neue Million-Zeilen-Messung; Aktivierung beim nächsten regulären Neustart.
+
 ## P0 – Muss
 - Portable Linux-Anwendung nach ESPA-Monitor-Konzept; Start/Stop/Status, optional systemd; PC/Server/Pi, lokale responsive Weboberfläche, offline, gemeinsame API und Windows-kompatible Datenformate. Keine Datenbank.
 - BLE-Suche, Auswahl, Identifikation, Live-Temperatur und Feuchte, Batterie/RSSI/Firmware/Status soweit verfügbar, Wiederverbindung, Fehlererkennung, komplette Historie, automatische Synchronisation/Nachladen, Speicherbelegung.

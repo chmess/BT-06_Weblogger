@@ -1,6 +1,7 @@
 """Prepare complete CSV privately before committing download headers."""
 import codecs
 import csv
+import io
 import shutil
 import tempfile
 from contextlib import contextmanager
@@ -13,8 +14,9 @@ CHUNK_BYTES=64*1024
 class CsvBudgetError(ValueError):pass
 
 
-class CsvSink:
+class CsvSink(io.RawIOBase):
     def __init__(self,stream,folder,maximum,reserve):
+        super().__init__()
         self.stream=stream;self.folder=folder;self.reserve=reserve;self.size=0;self.next_check=0
         self.maximum=min(maximum,max(0,shutil.disk_usage(folder).free-reserve))
         self.write_bytes(codecs.BOM_UTF8)
@@ -30,8 +32,10 @@ class CsvSink:
         if self.stream.write(data)!=len(data):raise OSError('CSV-Vorbereitung unvollständig.')
         self.size=size
 
-    def write(self,text):
-        self.write_bytes(text.encode('utf-8'));return len(text)
+    def writable(self):return True
+
+    def write(self,data):
+        self.write_bytes(data);return len(data)
 
 
 @contextmanager
@@ -47,7 +51,10 @@ def prepared_csv(rows,fields,folder,*,max_bytes=MAX_BYTES,reserve_bytes=RESERVE_
         with tempfile.TemporaryFile(mode='w+b',dir=folder,prefix='.csv-export-') as stream:
             try:
                 sink=CsvSink(stream,folder,max_bytes,reserve_bytes)
-                writer=csv.DictWriter(sink,fields,delimiter=';',lineterminator='\n');writer.writeheader();writer.writerows(iterator)
+                # Encode and budget blocks instead of every individual CSV record.
+                with io.TextIOWrapper(io.BufferedWriter(sink,buffer_size=CHUNK_BYTES),encoding='utf-8',newline='') as text:
+                    writer=csv.DictWriter(text,fields,delimiter=';',lineterminator='\n');writer.writeheader();writer.writerows(iterator)
+                    text.flush()
                 stream.flush();size=stream.tell()
                 if size!=sink.size:raise OSError('CSV-Vorbereitung unvollständig.')
             finally:

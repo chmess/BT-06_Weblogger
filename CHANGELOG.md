@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.9.8-dev · 2026-11-30
+
+- Temporäre CSV-Vorbereitung kodiert und prüft Daten blockweise mit zusätzlichem 64-KiB-Puffer. Vollständig flushen und Größe prüfen, bevor Downloadheader gesendet werden; bestehende Platzreserve, Limit und private Ablage bleiben erhalten.
+- 50.000 künstliche Hostzeilen, je drei serielle Vergleichsläufe: CSV-Vorbereitung samt Prüfsumme im Median 1,3732 statt 1,4871 s (7,7 % kürzer), vollständige CSV-Signatur identisch. Kein neuer Million-Zeilen-/Gesamt-RAM-Nachweis für diese Änderung.
+- Zehn gezielte Funktions-/API-Prüfungen bestanden, einschließlich mehrblockiger Unicode-CSV am Größenlimit und Fehler beim abschließenden Flush. Aktivierung beim nächsten regulären Dienstneustart.
+
 ## 0.9.7-dev · 2026-11-30
 
 - Ergänzende HTTP-Abnahme mit einer Million künstlichen Hostzeilen: erstes Diagramm 43,967 s, Wiederholung etwa 1,2 s, vollständiger CSV-Transfer 39,768 s, Spitzen-RSS 67,64 MiB. Vollständige Diagramm-/CSV-Signaturen und CSV-Länge stimmen mit dem V0.9.5-Bericht überein.
