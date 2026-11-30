@@ -2,6 +2,8 @@
 
 ## 0.9.10-dev · 2026-11-30
 
+- Lokale Installationsnachbesserung: normale SSH-Sitzung muss keinen separaten `/etc`-Mount besitzen. Bereits beschreibbare Ziel-Mounts benötigen kein Remount; read-only Root-Mounts werden nicht automatisch verändert. Sechs simulierte Mount-Fälle geprüft, Systemdatei unverändert. V0.9.10 nach Nutzerneustart im Dienst bestätigt; nginx-Anpassung noch ausstehend.
+
 - nginx-Beispiel erlaubt 9 MiB statt 16 KiB pro Anfrage, passend zur Einstellungsimport-Vorschau (8 MiB plus JSON-Hülle). Die Anwendung begrenzt andere Schreibendpunkte weiter auf 16 KiB.
 - Verständliche Web-Zugangsfehler für HTML-Antworten bei Anmeldung, Upload-Limit, fehlendem Backend oder Timeout; konkrete JSON-Fehler der Anwendung bleiben erhalten. Unerwartete erfolgreiche HTML-Antworten erhalten ebenfalls einen verständlichen Hinweis.
 - Zehn isolierte API-Antwortprüfungen bestanden. Eigener authentifizierter nginx samt temporärer App bestätigt: gültige 29.426-Byte-Importvorschau mit 16k abgewiesen (413), mit 9m erfolgreich (200); Login und Anwendungslimits bleiben wirksam, keine dauerhafte Änderung durch Vorschau.
