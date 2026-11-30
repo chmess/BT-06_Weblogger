@@ -68,7 +68,7 @@ def main():
             if not match:raise RuntimeError('Keine gültige Testserveradresse.')
             port=int(match[1])
             def get(path,stream_csv=False):
-                connection=http.client.HTTPConnection('127.0.0.1',port,timeout=180);tick=time.perf_counter()
+                connection=http.client.HTTPConnection('127.0.0.1',port,timeout=5 if path=='status' else 180);tick=time.perf_counter()
                 try:
                     connection.request('GET','/klima/api/'+path);response=connection.getresponse();announced=int(response.getheader('Content-Length'))
                     if response.status!=200:raise RuntimeError(f'HTTP {response.status}: '+response.read(500).decode(errors='replace'))
@@ -84,8 +84,9 @@ def main():
                     if len(body)!=announced:raise RuntimeError('Unvollständige JSON-Antwort.')
                     return time.perf_counter()-tick,body
                 finally:connection.close()
-            get('status');path='history?source=live&logger='+logger;status_times=[]
+            get('status');path='history?source=live&logger='+logger;status_times=[];status_samples=[]
             with ThreadPoolExecutor(max_workers=2) as pool:
+                cold_started=time.monotonic()
                 a=pool.submit(get,path)
                 deadline=time.monotonic()+10;overlap_observed=False
                 while True:
@@ -95,8 +96,14 @@ def main():
                     if time.monotonic()>deadline:raise RuntimeError('Keine aktive Aufbereitung beobachtet.')
                     time.sleep(.05)
                 b=pool.submit(get,path)
-                for _ in range(8):
-                    seconds,_=get('status');status_times.append(seconds);time.sleep(.1)
+                deadline=cold_started+180
+                while not a.done():
+                    if time.monotonic()>deadline:raise RuntimeError('Diagrammaufbereitung überschreitet das Zeitbudget.')
+                    offset=time.monotonic()-cold_started
+                    seconds,body=get('status');status_times.append(seconds)
+                    status_samples.append({'offset_seconds':round(offset,3),'latency_ms':round(seconds*1000,3),
+                                           'cache_computing':json.loads(body)['chart_cache']['computing']})
+                    time.sleep(.25)
                 cold,first=a.result(timeout=180);queued,second=b.result(timeout=180)
             if first!=second:raise RuntimeError('Parallele Antworten unterscheiden sich.')
             data=json.loads(first)
@@ -108,18 +115,22 @@ def main():
                 repeats.append(round(seconds*1000,3))
             _,body=get('status');cache=json.loads(body)['chart_cache']
             if cache['misses']!=1 or cache['hits']!=4:raise RuntimeError('Parallele Abfrage wurde nicht korrekt wiederverwendet.')
-            chart_memory=memory(process.pid);print(json.dumps({'phase':'chart','cold_seconds':round(cold,3),'queued_seconds':round(queued,3),'repeat_ms':repeats,'status_max_ms':round(max(status_times)*1000,3)}),flush=True)
+            chart_memory=memory(process.pid);print(json.dumps({'phase':'chart','cold_seconds':round(cold,3),'queued_seconds':round(queued,3),'repeat_ms':repeats,
+                'status_samples':len(status_times),'status_max_ms':round(max(status_times)*1000,3) if status_times else None}),flush=True)
             exported=get('export?source=live&logger='+logger,True)
             if exported['sha256']!=expected.hexdigest() or exported['bytes']!=expected_size:raise RuntimeError('CSV weicht von synthetischen Originalbytes ab.')
             final_memory=memory(process.pid)
             report={'version':json.loads(get('status')[1])['version'],'platform':platform.machine(),'python':platform.python_version(),
                     'rows':args.rows,'monthly_files':len(files),'generate_seconds':round(generated,3),'cold_http_seconds':round(cold,3),'queued_same_http_seconds':round(queued,3),
                     'warm_http_ms':repeats,'parallel_overlap_observed':overlap_observed,'status_during_cold_ms':[round(value*1000,3) for value in status_times],
+                    'status_during_cold_samples':status_samples,'status_probe_pause_seconds':.25,
                     'chart_points':len(data['points']),'chart_response_sha256':hashlib.sha256(first).hexdigest(),'cache':cache,
                     'after_chart_memory':chart_memory,'after_csv_memory':final_memory,'csv':exported,
                     'scope':'isolated native-format synthetic monthly CSV; loopback HTTP; existing home filesystem; warm cache; no BLE/proxy/endurance'}
             if args.output:args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(json.dumps(report,indent=2)+'\n')
-            print(json.dumps(report),flush=True)
+            # Keep terminal output compact; detailed samples stay in the JSON file.
+            print(json.dumps({key:value for key,value in report.items()
+                              if key not in ('status_during_cold_ms','status_during_cold_samples')}),flush=True)
         finally:
             if process.poll() is None:process.terminate()
             try:process.wait(timeout=15)

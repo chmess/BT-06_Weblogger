@@ -154,3 +154,26 @@ Vergleich am DeskPi am 30.11.2026 mit denselben 50.000 künstlichen Hostzeilen u
 | CSV-Vorbereitung samt Prüfsumme | 1,8510 s | 1,5286 s | 17,4 % |
 
 Alle vier vollständigen Ergebnissignaturen stimmen überein. Warmer Dateibestand und kleine Stichprobe; keine neue Million-Zeilen-/HTTP-Lastmessung und keine Aussage über BLE, SMApi oder Dauerbetrieb. Ein versuchsweiser Umbau der Diagramm-Extremsuche wurde wegen geringen Vorteils nicht übernommen. Die Diagrammberechnung bleibt unverändert.
+
+## Erneute HTTP-Millionenprüfung V0.9.7 · 30.11.2026
+
+Erneuter isolierter Lauf auf dem DeskPi mit einer Million künstlichen nativen Hostzeilen in 23 Monatsdateien. Der Messhelfer prüft den Status nun über die gesamte Erstabfrage: 0,25 Sekunden Pause zwischen abgeschlossenen Stichproben, jeweils maximal fünf Sekunden Socket-Inaktivität für Statusantworten. Startzeit und Latenz jeder Stichprobe stehen im lokalen JSON-Bericht. Bei sehr kurzen Abfragen sind null Stichproben zulässig; das bedeutet keinen Nachweis der Erreichbarkeit unter Last. Die vollständigen Stichproben werden nicht mehr ins SSH-Terminal ausgegeben.
+
+| Vorgang / Messgröße | Ergebnis |
+|---|---:|
+| Diagramm, erste HTTP-Anfrage | 43,967 s |
+| Gleichzeitig angefragtes identisches Diagramm | 45,106 s |
+| Drei identische Wiederholungen | 1.200,157 / 1.210,660 / 1.201,445 ms |
+| Statusstichproben während der Erstabfrage | 146 |
+| Erste / letzte Statusstichprobe ab Anfragestart | 0,064 / 43,781 s |
+| Statuslatenz Median / 95. Perzentil / Maximum | 38,295 / 110,051 / 432,469 ms |
+| Vollständiger CSV-Transfer samt Client-Prüfsumme | 39,768 s |
+| CSV-Antwortbeginn nach vollständiger Vorbereitung | 38,436 s |
+| CSV-Länge einschließlich BOM | 153.888.554 Bytes |
+| Prozess-Spitzen-RSS über sämtliche Phasen | 67,64 MiB |
+
+Das 95. Perzentil verwendet den aufgerundeten Rang. Die 146 Statusantworten waren erfolgreich und decken auch die CPU-intensive Diagrammphase ab; dies ist eine Stichprobenmessung, keine garantierte maximale Latenz im Dauerbetrieb. Ein Cache-Build, vier Treffer, keine instabilen Eingaben; 1.396 Grafikpunkte. Die vollständigen SHA256-Signaturen von Diagrammantwort und CSV stimmen sowohl mit den synthetischen Originalen (CSV) als auch mit dem gespeicherten V0.9.5-Millionenbericht überein. Beide CSV-Längen sind gleich. Allein die Mess- und Dokumentationswerkzeuge wurden in diesem Schritt geändert, keine neue Laufzeitversion.
+
+V0.9.5 lag im früheren Lauf bei rund 53 Sekunden für das erste Diagramm und 49 Sekunden für den CSV-Transfer. Die neuen Werte sind eine weitere Einzelmessung mit verändertem Status-Abtastverfahren und möglicher Nebenlast; daraus folgt keine allgemeine Geschwindigkeitsgarantie. Große Erstabfragen bleiben für interaktive Nutzung langsam.
+
+Zusätzlich wurde der Ein-Zeilen-Zweig erfolgreich geprüft: kein künstlich erzwungener Parallelitätsnachweis, keine Statusstichprobe, bytegenauer 313-Byte-CSV-Download. Temporäre Datensätze und eigene Testprozesse sind beendet/entfernt; Berichte bleiben lokal unter `test-results/`. Echter Logger und laufender Dienst wurden nicht verändert. Weiter offen: Proxy, reale BLE-Last, kalte Datenträgerzugriffe, Stromausfall und Dauerbetrieb; keine SMApi-Abnahme.

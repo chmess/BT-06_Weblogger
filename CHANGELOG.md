@@ -2,6 +2,9 @@
 
 ## 0.9.7-dev · 2026-11-30
 
+- Ergänzende HTTP-Abnahme mit einer Million künstlichen Hostzeilen: erstes Diagramm 43,967 s, Wiederholung etwa 1,2 s, vollständiger CSV-Transfer 39,768 s, Spitzen-RSS 67,64 MiB. Vollständige Diagramm-/CSV-Signaturen und CSV-Länge stimmen mit dem V0.9.5-Bericht überein.
+- Messhelfer prüft Status jetzt über die gesamte Erstabfrage: 146 erfolgreiche Stichproben bis 43,781 s, maximal 432,469 ms Antwortzeit. Begrenzter Status-Timeout, kompakte Terminalausgabe; Kleinstmengenfall ebenfalls geprüft. Keine neue Programmversion oder Geräteänderung für diesen Prüfschritt.
+
 - Gemeinsamer schlanker CSV-Leser für Host- und Simulationsdaten: Kopfzeile und Spaltenanzahl vor der Dictionary-Erzeugung prüfen, statt Zusatzverwaltung je Zeile. Streaming, Host-Lesestand, Fehlertexte und Originaldaten bleiben erhalten.
 - Vergleich mit dem unveränderten V0.9.6-Leser, je drei Durchläufe mit 50.000 künstlichen Hostzeilen: Diagramm 14,2 %, Statistik 11,1 %, Feuchteauswertung 17,0 % und CSV-Vorbereitung 17,4 % kürzer. Vollständige Ergebnissignaturen identisch; kein neuer Million-Zeilen-/BLE-/Dauerlastnachweis.
 - 41 betroffene Funktions-/API-Prüfungen bestanden, einschließlich zusätzlicher Integritätsfälle für gequotete mehrzeilige CSV-Texte, Leerzeilen sowie fehlende/falsche Kopfzeilen. Aktivierung gemeinsam mit V0.9.6 beim nächsten regulären Dienstneustart möglich.
