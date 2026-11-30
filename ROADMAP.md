@@ -8,9 +8,10 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 - Vorrang haben Geräteuhr, Funkmodus/Long Range und zuverlässiger automatischer Historienzugriff.
 
 ## Aktueller Gerätestand · V0.9.12
-- Verlängerte Hostfrist an echter Hardware geprüft: beide Versuche ohne erfolgreichen Abruf, Originalwert jeweils bestätigt wiederhergestellt. Weitere bloße Timeout-Verlängerungen sind nicht der nächste Schritt.
-- Mit Tastensignal acht Einstellungsabfragen und vollständiger aktueller Historienabruf erfolgreich; 462 Werte separat auf Archivintegrität geprüft. Keine Loggeränderungen.
-- Geräteuhr läuft weiter, Datum bleibt versetzt. Jahresbasis und sichere Uhrkorrektur sowie Bedeutung des aktuellen Funkcodes bleiben offen. Automatischer Historienzugriff weiterhin nicht freigegeben.
+- Freigegebene Änderung Sendeintervall 30 → 1 Sekunde real erfolgreich. Aufzeichnungsintervall bleibt 25 Minuten; Aufzeichnung ist nach dem geschützten Speichern gestoppt. Kein automatischer Neustart.
+- 464 aktuelle Werte vor und nach dem Stopp vollständig gespeichert und Archivintegrität geprüft.
+- Erster Einstellungsabruf nach 30 Sekunden ohne neues Tastensignal erfolgreich (8/8). Kein verlängertes Hostbudget nötig. Nächste Schritte: sichere Uhrkorrektur, anschließend gesondert bestätigter Aufzeichnungsstart und neue Historienbasis; erst danach automatisches Nachladen am laufenden Gerät prüfen.
+- Uhrkorrektur ist vom Nutzer erlaubt, Jahreskodierung bleibt ungeklärt. Long-Range-Code 0 weiterhin unbestätigt. Automatik bleibt bis zum echten Nachladenachweis ausgeschaltet.
 
 ## Bestätigte Änderungen / aktueller Stand
 - Windows einschließlich früher Machbarkeitsprüfung zurückgestellt, bis Linux funktioniert.

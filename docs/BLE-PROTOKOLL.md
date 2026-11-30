@@ -170,3 +170,10 @@ Mit kurzem START/STOP gelangen anschließend erneut alle acht Einstellungsabfrag
 Die lokal vorhandene aktuelle Hersteller-App wurde zusätzlich entlang Getter-Callback und Konfigurationsansicht ausgewertet: Der erste Antwortwert des Funkmodusgetters gelangt unverändert zum Schalter; die Ansicht schaltet bei Wert 2 ein und andernfalls aus. Das belegt die Appdarstellung, aber nicht die Firmwarebedeutung aller übrigen Werte. Insbesondere wird der gelesene Code 0 nicht automatisch zu einem verifizierten Long-Range-Aus. Statische Auszüge bleiben privat.
 
 Das [BT06-Handbuch V1.4](https://d.tzonedigital.com/f/d/BT%20Series/User%20Manual/BT06-User%27s%20Manual%20V1.4.pdf) unterscheidet zwei Wirkungen: kurzer START wechselt im Long-Range-Betrieb vorübergehend in Standardmodus; kurzer STOP verkürzt vorübergehend das Sendeintervall auf 0,5 Sekunden. Der erfolgreiche kombinierte Tastentest trennt diese beiden Ursachen nicht. Keine ungesicherte Funkumstellung aus diesem Befund ableiten.
+
+
+## Sendeintervallversuch mit ausdrücklicher Freigabe · 30.11.2026
+
+Der bereits unterstützte Parameterblock 4335 wurde über den geschützten Ablauf von 30 auf 1 Sekunde geändert; Leistungscode blieb erhalten. Jeweils vollständige Historie vor und nach Loggerstopp gespeichert, Parameterzwischenprüfung und finales Rücklesen nach Save/Finish erfolgreich. Aufzeichnung anschließend App-Stopp, 25-Minuten-Aufzeichnungsintervall unverändert. Kein Uhr- oder Funkmodussetter.
+
+Ein normaler Einstellungsabruf nach 30 Sekunden Wartezeit ohne neues Tastensignal gelang mit allen acht Antworten und ohne temporäre Hostfriständerung. Dies stützt die Vermutung, dass häufigere Aussendungen den Verbindungsaufbau erleichtern. Es isoliert weder alle Nebeneffekte des Speicherns noch den Einfluss des nun gestoppten Aufzeichnungszustands. Long Range und automatische Historienabfrage bei laufender Aufzeichnung bleiben gesondert zu prüfen.

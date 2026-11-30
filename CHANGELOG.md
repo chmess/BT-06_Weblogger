@@ -2,6 +2,9 @@
 
 ## 0.9.12-dev · 2026-11-30
 
+- Nutzerfreigabe für Sendeintervall 30 → 1 Sekunde, möglichen Gerätehistorienverlust und gestoppte Aufzeichnung übernommen. Vorbereitungs- und Schreibablauf real erfolgreich; vor und nach dem Stopp jeweils vollständiger Bestand mit 464 Werten gesichert. Separater Archivcheck bestätigt Prüfsummen/Sequenzen/Umfänge ohne Befund. Sendeintervall nach Save/Finish bestätigt 1 Sekunde, Aufzeichnungsintervall unverändert 1500 Sekunden, Aufzeichnung per Status als App-Stopp bestätigt.
+- Nach 30 Sekunden Wartezeit erster gezielter Einstellungsabruf ohne neues Tastensignal erfolgreich: 8/8 Antworten, keine Lese-/Wiederaufnahmefehler. Keine temporäre Hostfriständerung für diesen Versuch. Das ist noch keine automatische Historien- oder Dauerbetriebsabnahme; Automatik bleibt aus. Geräteuhr weiterhin nicht geändert, Korrektur ausdrücklich freigegeben, Firmwarekodierung noch zu klären.
+
 - Zwei echte Versuche mit temporärer Hostfrist fehlgeschlagen; jeweils 20.000 → 60.000 → 20.000 ms mit bestätigter Rückstellung. Längeres Hostbudget ist keine bestätigte Lösung. Ein Mitschnitt enthält einen abgebrochenen HCI-Aufbau, der andere keinen Create-Connection-Befehl.
 - Anschließend mit Tastensignal acht von acht Einstellungsabfragen erfolgreich gespeichert. Aktueller Bestand vollständig ausgelesen: 462 von 462 Werten, 25-Minuten-Raster, vollständiger Transfer und separate Archivprüfung ohne Befund; Hostempfang jeweils fehlerfrei wieder aufgenommen. Bisherige Originale erhalten.
 - Zwei heutige Uhrantworten schreiten über rund 93 Minuten gleichmäßig mit der Hostzeit fort. Kalender bleibt versetzt und Jahresbasis ungeprüft; keine Uhrkorrektur oder Funkänderung. Hersteller-App behandelt Funkcode 2 als eingeschalteten Schalter; aktueller Code 0 wird weiterhin nicht als verifiziertes Long-Range-Aus interpretiert.
