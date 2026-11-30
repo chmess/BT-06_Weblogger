@@ -81,6 +81,8 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 
 - Kurze echte Betriebsbeobachtung V0.9.10 abgeschlossen: 120 Sekunden/25 Proben ohne gemeldete Fehler oder Neustart, rund 33,4 MiB RAM und 1 % eines CPU-Kerns. Laufender Advertising-Empfang beobachtet (Dienstzähler +3 Aussendungen/+2 gespeicherte Werte, alle Proben frisch). Wiederverwendbarer rein lesender Helfer ergänzt. Keine Aussage über Langzeitstabilität oder Empfang unter Großabfragen; kombinierte echte BLE-/Proxy-Last, Stromausfall und SMApi bleiben offen. Kein Dienstneustart erforderlich.
 
+- Begrenzte echte Host-Abfragen V0.9.10 geprüft: 19 Runden/90 Sekunden, sämtliche Verlauf-/Statistik-/CSV-Prüfungen erfolgreich; maximal rund 0,65/0,70/0,48 s HTTP-Zeit bei rund 1,7 MiB Quelle. Natürliches Advertising während einer Runde beobachtet, gespeicherter Wert zwischen Runden hinzugekommen. Keine Aussage über Großbestand oder echte Speicherung exakt bei aktivem Leser; dafür bisher nur synthetischer Nachweis. Vollständige Ressourcenbegleitmessung nicht gewertet, kurze Ergänzungsrunde separat dokumentiert. Kein Dienstneustart erforderlich.
+
 ## P0 – Muss
 - Portable Linux-Anwendung nach ESPA-Monitor-Konzept; Start/Stop/Status, optional systemd; PC/Server/Pi, lokale responsive Weboberfläche, offline, gemeinsame API und Windows-kompatible Datenformate. Keine Datenbank.
 - BLE-Suche, Auswahl, Identifikation, Live-Temperatur und Feuchte, Batterie/RSSI/Firmware/Status soweit verfügbar, Wiederverbindung, Fehlererkennung, komplette Historie, automatische Synchronisation/Nachladen, Speicherbelegung.

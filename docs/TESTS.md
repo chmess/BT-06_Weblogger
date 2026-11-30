@@ -381,3 +381,9 @@ Prüfpunkte: Speicherungen enden bereits während aktiver CSV-Leser, genau eine 
 ### Lesende Dienstbeobachtung
 
 `tools/observe_service.py` wurde mit künstlichen erfolgreichen JSON- und unerwarteten HTML-Antworten ohne Netzwerk geprüft: korrektes Erfolgs-/Fehlerergebnis und Exitcode, Bericht bleibt verfügbar. Ein weiterer Fehlerfall bestätigt, dass freie Anwendungsmeldungen nur als Kennzeichen und ohne ihren Inhalt gespeichert werden. Anschließend 120 Sekunden lesende Beobachtung des echten V0.9.10-Dienstes mit 25 HTTP-/Prozessstichproben erfolgreich. Konkrete Messwerte und Grenzen stehen in `docs/PERFORMANCE.md`. Keine erneute gesamte Testsuite oder Hardwaresteuerung für diesen zusätzlichen Diagnosehelfer.
+
+### Begrenzte Abfragen auf vorhandenen echten Hostdaten
+
+`python3 tools/check_live_queries.py --url http://127.0.0.1:8766/klima/ --seconds 90 --interval 10 --output test-results/live-queries.json` liest ausschließlich einen eindeutig vorhandenen Hostlogger. Optional `--host` für den konfigurierten Dashboard-Host. Loopback-only, höchstens 4 MiB Quelle/16 MiB Antwort, maximal 300 Sekunden und mindestens drei Sekunden Pause; größere oder mehrdeutige Bestände werden abgewiesen. Kein zusätzlicher Scanner, keine künstlichen Messwerte oder Änderungen an Dateien/Diensten.
+
+Der Helfer prüft Verlauf-/Statistik-/Exportanzahlen unter natürlichen Appends und vergleicht jeden vollständigen Export mit dem entsprechenden Originalpräfix im gleichen CSV-Format. Empfangs-/Speicherzähler und Frische werden je Runde gesondert erfasst; ein erfolgreicher Exportvergleich behauptet keinen frischen Empfang. Reale Abnahme am 30.11.2026: 19 Runden über 90 Sekunden plus eine gezielte Ergänzungsrunde, alle Exportvergleiche erfolgreich. Ressourcenmessung und Grenzen siehe `docs/PERFORMANCE.md`; unvollständige Begleitmessung ausdrücklich nicht gewertet.

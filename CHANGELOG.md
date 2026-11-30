@@ -2,6 +2,9 @@
 
 ## 0.9.10-dev · 2026-11-30
 
+- Begrenzte Leseprüfung am echten kleinen Hostbestand: 19 Runden über 90 Sekunden für Verlauf, Statistik und CSV, alle Originalpräfix-Vergleiche erfolgreich. Bestand 11.227 → 11.228 Werte; Empfangszähler stieg innerhalb einer Runde, Speicherung zwischen Runden. Eigener Loopback-Helfer mit Größen-/Zeitbudget ergänzt.
+- Unvollständige Ressourcenbegleitmessung nicht gewertet; kurze ergänzende Abfragerunde mit verifiziertem Prozess und fehlerfreiem Dienst dokumentiert. Kein neuer Laufzeitcode oder Neustart erforderlich; echte Proxy-/Großbestands-/Dauerlastabnahme bleibt offen.
+
 - Neuer begrenzter, rein lesender Beobachtungshelfer für Status/Empfänger und optional verifizierte Prozessressourcen. Künstliche JSON-/HTML-Antwortfälle geprüft. Echte 120-Sekunden-Beobachtung: 25 Proben ohne Fehler/Neustart, etwa 33,4 MiB RSS, +12 KiB RSS, 1,0 % eines CPU-Kerns. Dienstzähler +3 Aussendungen/+2 gespeicherte Werte, alle Proben frisch. Keine BLE-/Dienst-/Konfigurationsänderung; kein Dauerbetriebs- oder Lastnachweis.
 
 - Nach Nutzerinstallation enthält die echte nginx-Konfiguration 9m; Weblogger V0.9.10 fehlerfrei erreichbar, anonymer Dashboardzugriff weiter 401. Authentifizierter echter Proxy-/Lasttest bleibt offen.
