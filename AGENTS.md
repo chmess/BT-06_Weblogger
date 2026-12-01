@@ -14,6 +14,7 @@ Verbindliche Spezifikation: [PROJEKTBESCHREIBUNG.md](PROJEKTBESCHREIBUNG.md). Pr
 - SMApi-Verträglichkeit berücksichtigen: sparsame Laufzeit, getrennte Umgebung, gemeinsamer Bluetooth-Adapter als zu prüfende Ressource. Keine ungefragte Installation auf SMApi.
 
 ## Bestätigte Prioritäten vom 30.11.2026
+- Am 01.12.2026 ausdrücklich angeforderter Aufzeichnungsstart erfolgreich ausgeführt: genau ein START, 25-Minuten-Intervall, danach GATT-Status 16 und frisches Advertising „zeichnet auf“ bestätigt. Aufnahme läuft; keinen weiteren Start zu Testzwecken senden. Geräteuhr zuvor erfolgreich korrigiert, alte Hostarchive erhalten.
 - Nutzer hat den vorgeschlagenen Versuch mit Sendeintervall 30 → 1 Sekunde einschließlich möglicher Gerätehistorienlöschung und anschließend gestoppter Aufzeichnung ausdrücklich freigegeben. Geschützten Vorbereitungs-/Schreibablauf verwenden, vorhandene Hostarchive erhalten. Uhrkorrektur ebenfalls erlaubt, sobald Verfahren und Kodierung belegt sind; keine erneute pauschale Freigabe nötig. Ein späterer Aufzeichnungsneustart ist dadurch nicht automatisch autorisiert.
 - Authentifizierte Proxy-/Endgeräteabnahme entfällt. `/klima/` soll ohne Anmeldung erreichbar sein; Schutz anderer Dashboard-Anwendungen nicht verändern. CSRF-/Origin-Prüfung und Anwendungsgrenzen erhalten.
 - Aktuelle Performance ist vorerst ausreichend; weitere Beschleunigung großer Erstabfragen blockiert V1.0 nicht.

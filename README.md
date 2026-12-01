@@ -8,7 +8,8 @@ V0.9.9 ergänzt beschriftete Feuchtegrenzen und farbige Orientierungsbereiche im
 
 V0.9.10 korrigiert die nginx-Beispielgrenze für größere Einstellungsimporte und erklärt Anmelde-, Upload- und Proxyfehler verständlich. Bestehende nginx-Konfigurationen benötigen die gesonderte Anpassung gemäß [Betriebshinweisen](docs/BETRIEB.md).
 
-V0.9.17 vorbereitet: verständliche Anzeige der bestätigten Uhrkorrektur und geschützte Aufnahmestartvorbereitung für den beobachteten Initialzustand. Geräteuhr mit V0.9.16 real gesetzt und verifiziert; Liveempfang frisch, Advertising gestoppt, kein Aufzeichnungsstart. 464 ursprüngliche Historienwerte gesichert. Nach Dienstneustart folgt erst die technische Startvorbereitung, dann eine gesonderte Nutzerbestätigung. Neue Historienbasis und automatische Nachladeprüfung bleiben offen.
+V0.9.17 läuft: Geräteuhr real korrigiert und zurückgelesen, Uhranzeige zeigt den bestätigten Bericht. Neue Aufzeichnung ausdrücklich gestartet und über GATT sowie frische Funkpakete bestätigt: 25 Minuten Aufzeichnungsintervall, 1 Sekunde Sendeintervall. Frühere Hostarchive erhalten, Liveempfang frisch. Neue Historienbasis, Zeitkorrelation und automatische Nachladeprüfung stehen noch aus; Historienautomatik bleibt vorerst ausgeschaltet.
+
 
 
 
