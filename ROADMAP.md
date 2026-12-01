@@ -7,11 +7,11 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 - Bisherige Geschwindigkeit ist vorerst ausreichend. Weitere Erstabfrage-Optimierung ist kein V1.0-Blocker.
 - Vorrang haben Geräteuhr, Funkmodus/Long Range und zuverlässiger automatischer Historienzugriff.
 
-## Aktueller Gerätestand · V0.9.14 vorbereitet
-- Nach Batteriewechsel wieder frischer Empfang. Sendeintervall weiterhin 1 Sekunde, Aufzeichnungsintervall 25 Minuten; Advertising gestoppt, Detailstatus exakt 0 ohne weitere Details. Alte 464 Werte archiviert und geprüft.
-- V0.9.13 läuft, sein Uhrpfad sperrt diesen neuen Initialstatus. V0.9.14 ergänzt dafür eine eng begrenzte, zusätzlich an frisches inaktives Advertising gebundene Prüfung. Originalantworten bleiben auch bei gesperrtem Ablauf erhalten. Gezielte Tests und Offline-Abgleich des echten Belegs bestanden.
-- Nächster Schritt nach Dienstneustart: bereits freigegebene Uhrkorrektur vorbereiten und einmalig ausführen/rücklesen. Kein tatsächlicher Uhrsetter bisher, kein automatischer Aufzeichnungsstart.
-- Danach: Uhranzeige/Webbedienung fertigstellen, gesondert bestätigter Aufzeichnungsstart und neue Historienbasis, anschließend automatisches Nachladen am laufenden Gerät prüfen. Long-Range-Code 0 bleibt unbestätigt; Automatik bleibt ausgeschaltet. Batteriebeobachtung privat dokumentiert, keine ungesicherte Leerspannung als Alarmschwelle übernommen.
+## Aktueller Gerätestand · V0.9.15 vorbereitet
+- Nach Batteriewechsel wieder frischer Empfang. Sendeintervall 1 Sekunde, Aufzeichnungsintervall 25 Minuten; Advertising gestoppt, Detailstatus 0 ohne weitere Details. Alte 464 Werte archiviert und geprüft.
+- V0.9.14 läuft; Uhrvorbereitung erfolgreich. Echter einmaliger Setter wurde quittiert, änderte den rückgelesenen Kalender jedoch nicht. Journal uncertain, keine Wiederholung/kein Save durch diesen Versuch.
+- Äußerer Hersteller-App-Ablauf belegt zusätzlich Save → Finish nach dem Uhrsetter. V0.9.15 ergänzt diese Reihenfolge mit vollständiger Zwischenprüfung, Historienschutz und striktem finalem Kalenderabgleich. 17 gezielte Tests bestanden; neuer vollständiger Geräteversuch nach Dienstneustart und frischer Vorbereitung ausstehend.
+- Danach: Uhranzeige/Webbedienung fertigstellen, gesondert bestätigter Aufzeichnungsstart und neue Historienbasis, anschließend automatisches Nachladen am laufenden Gerät prüfen. Long-Range-Code 0 bleibt unbestätigt; Automatik ausgeschaltet. Batteriebeobachtung privat dokumentiert, keine ungesicherte Leerspannung als Alarmschwelle übernommen.
 
 ## Bestätigte Änderungen / aktueller Stand
 - Windows einschließlich früher Machbarkeitsprüfung zurückgestellt, bis Linux funktioniert.

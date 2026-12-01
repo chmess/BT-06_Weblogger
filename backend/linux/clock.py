@@ -8,7 +8,8 @@ from copy import deepcopy
 from datetime import datetime,timezone
 
 from backend.common.bt06_gatt import ProtocolError,ReadCommand,read_request
-from backend.common.clock_control import clock_basis,clock_frame,verify_clock
+from backend.common.clock_control import clock_basis,clock_frame,clock_visibility,verify_clock
+from backend.common.settings_commands import SAVE,FINISH
 from backend.common.device_settings import decode_settings
 from backend.common.recording_store import decode_inventory
 from .configuration import ChangeJournal,binding,complete,same_configuration
@@ -121,7 +122,8 @@ class ClockWorkflow:
                 protected=await self.protect(actual,client,progress,before,advertised=advertised)
             public={'kind':'clock-prepared','token':secrets.token_urlsafe(32),'year_basis':proof,
                     'timezone':'Europe/Berlin','clock_before':values,'history':protected,
-                    'will_restart':False,'notice':'Einmaliger Uhr-Schreibversuch mit frischer Hostzeit. Keine Save-/Start-/Stop-Befehle; Rohantwort danach prüfen. Setter noch nicht am Gerät verifiziert.'}
+                    'will_restart':False,'will_save':True,'may_clear_history':True,
+                    'notice':'Frische Hostzeit schreiben, Zwischenstand prüfen, Save/Finish und finales Rücklesen. Speichern kann Gerätehistorie löschen. Kein Start-/Stop-Befehl.'}
             with self.lock:self.pending={'binding':selected,'device_id':actual['device']['id'],'capture':saved['capture'],
                                         'deadline':time.monotonic()+600,'public':public,'payloads':before['payloads']}
             return deepcopy(public)
@@ -155,17 +157,28 @@ class ClockWorkflow:
                     frame,target=clock_frame(instant,proof['year_base'])
                     journal.save(year_basis=proof,history_protection=protected,target_utc=instant.isoformat(),target_local=target.isoformat())
                     progress('writing_clock');await self.configuration.send(client,frame,'clock',journal)
-                    # Clock first in retrieve_settings; the complete eight-query
-                    # round must also finish within this bounded verification.
+                    progress('verifying_clock');staged=await retrieve_settings(config,progress,client=client)
+                    staged_saved=self.settings.save(config['device']['id'],staged)
+                    journal.save(staged_settings_capture=staged_saved['capture'])
+                    self.stopped(staged,self.advertising(advertised));same_configuration(before['payloads'],staged['payloads'])
+                    if abs((datetime.now(timezone.utc)-instant).total_seconds()-(time.monotonic()-start))>1:
+                        raise ProtocolError('Hostuhr während Zwischenprüfung gesprungen; kein Save.')
+                    visibility=clock_visibility(before,staged,proof['year_base'],target,time.monotonic()-start)
+                    journal.save(precommit_visibility=visibility)
+                    progress('committing_settings')
+                    await self.configuration.send(client,SAVE,'save',journal)
+                    await self.configuration.send(client,FINISH,'finish',journal)
                     progress('verifying_clock');after=await retrieve_settings(config,progress,client=client)
                     elapsed=time.monotonic()-start
                     saved=self.settings.save(config['device']['id'],after)
                     journal.save(readback_settings_capture=saved['capture'])
                     if abs((datetime.now(timezone.utc)-instant).total_seconds()-elapsed)>1:raise ProtocolError('Hostuhr während des Vorgangs gesprungen; keine Wiederholung.')
-                    self.stopped(after,self.advertising(advertised));same_configuration(before['payloads'],after['payloads'])
+                    actual=(complete(after,after_commit=True) if after['payloads'].get('log_status')==bytes(8)
+                            else self.stopped(after,self.advertising(advertised)))
+                    same_configuration(before['payloads'],after['payloads'])
                     calendar=verify_clock(after['payloads']['device_clock'],proof['year_base'],target,elapsed)
                     journal.save(status='verified',settings_capture=saved['capture'],verified_calendar=calendar,
-                                 recording_state_verified=after['payloads']['log_status']!=bytes.fromhex('16000200')+bytes(26),
+                                 recording_state_verified=actual.get('recording_code') in (1,2,4,5),
                                  inactive_advertising_verified=advertised.get('fresh') is True and advertised.get('recording') in ('initialisiert','gestoppt'),
                                  initialization_status_accepted=after['payloads']['log_status']==bytes.fromhex('16000200')+bytes(26),
                                  notice='Uhr-Rohfelder rückgelesen. Neue Historienzeitkorrelation separat prüfen; kein Aufzeichnungsstart.')

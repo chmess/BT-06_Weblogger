@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.9.15-dev · 2026-12-01
+
+- Erster echter Uhrversuch mit V0.9.14: eine positive Setterquittung, vollständiges Rücklesen zeigt weiterhin den alten fortlaufenden Kalender. Journal korrekt uncertain, keine automatische Wiederholung und kein Save gesendet. Liveempfang ohne Wiederaufnahmefehler fortgesetzt; Originale gespeichert.
+- Äußeren Hersteller-App-Ablauf zusätzlich ausgewertet: `BT06ConfigActivity$15.onSetDateTime` ruft nach erfolgreichem Setter bei unverändertem Zugangsschlüssel `SetSaveChanged` auf; dessen SDK-Callback sendet Finish. Dieser notwendige Speicherschritt fehlte im bisherigen Uhrpfad.
+- Neuer manueller Ablauf: frische Vorbereitung, Uhrsetter, vollständiger Zwischenbeleg mit unveränderten Fremdfeldern und zulässigem Alt-/Zielkalender, danach genau einmal Save und Finish, anschließend endgültiges Rücklesen. Unerwarteter dritter Kalender, Hostzeitsprung oder Zustandssprung verhindern Save. Jede Fehlquittung stoppt ohne Wiederholung. Save kann Gerätehistorie löschen; vorhandene Bestätigungs-/Archivschutzregeln gelten weiterhin.
+- Nach Commit wird die belegte Nullzusammenfassung akzeptiert, ohne einen gestoppten GATT-Zustand zu behaupten. Uhrbestätigung erfordert weiter passenden Zielkalender und alle übrigen Parameter; Webmeldung unterscheidet unbestätigten Aufzeichnungszustand.
+- 17 gezielte Uhrtests einschließlich Reihenfolge, Altwert bis Save, finalem Zielwert, Nullzusammenfassung, Fehlern bei Setter/Save/Finish und unerwarteten Zwischenständen bestanden; JavaScript-Syntax geprüft. Neues vollständiges Verfahren noch nicht am echten Gerät ausgeführt. Aktivierung nach Dienstneustart; ursprüngliche Freigabe für Uhrkorrektur und möglichen Gerätehistorienverlust bleibt gültig.
+
 ## 0.9.14-dev · 2026-12-01
 
 - Nach Batteriewechsel echten Initialzustand erfasst: exakt 30-Byte-Status 16000200 mit ausschließlich folgenden Nullbytes, Advertising gestoppt. Allgemeine Status-0-Schreibfreigabe bleibt gesperrt. Nur Uhrpfad akzeptiert diesen konkreten Beleg mit zusätzlich passendem, höchstens 90 Sekunden altem Advertising des ausgewählten Geräts; aktive/veraltete/fremde oder widersprüchliche Pakete sperren. Archiv- und Umfangsschutz unverändert.

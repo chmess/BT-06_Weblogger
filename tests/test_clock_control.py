@@ -4,17 +4,18 @@ import json
 import tempfile
 import unittest
 from contextlib import asynccontextmanager
+from copy import deepcopy
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock,Mock,patch
 
 from backend.common.bt06_gatt import ProtocolError,ReadCommand,read_request
-from backend.common.clock_control import clock_basis,clock_frame,verify_clock
+from backend.common.clock_control import clock_basis,clock_frame,clock_visibility,verify_clock
 from backend.common.device_settings import DeviceSettingsStore
 from backend.common.history_capture import decode_capture
 from backend.common.history_store import HistoryStore
-from backend.common.settings_commands import configuration_reply
+from backend.common.settings_commands import SAVE,FINISH,configuration_reply
 from backend.linux.clock import ClockWorkflow,host_time_ready
 from history_fixture import capture
 from settings_fixture import observation
@@ -102,8 +103,8 @@ class ClockTests(unittest.TestCase):
         return ClockWorkflow(self.receiver,self.jobs,self.settings,self.store,self.configuration)
 
     def test_single_clock_write_readback_journal_and_consumed_token(self):
-        for mismatch,initial in ((False,False),(True,False),(False,True)):
-            with self.subTest(mismatch=mismatch,initial=initial):
+        for mismatch,initial,summary in ((False,False,False),(True,False,False),(False,True,False),(False,False,True)):
+            with self.subTest(mismatch=mismatch,initial=initial,summary=summary):
                 workflow=self.workflow();before=stopped();instant=datetime(2026,1,2,12,34,56,tzinfo=timezone.utc)
                 frame,target=clock_frame(instant,2000);after=stopped(frame[4:10] if not mismatch else bytes([25,1,2,13,34,56]))
                 if initial:
@@ -114,12 +115,18 @@ class ClockTests(unittest.TestCase):
                                 row['DatenHex']=(b'\x26\x4c\x01\x01'+sample['payloads']['log_status']+b'#').hex()
                     self.receiver.status=lambda:{'config':config(False),'latest':{'device_id':'12345678','firmware':'2.05','recording':'gestoppt'},'age_seconds':1}
 
+                if summary:
+                    after['payloads']['log_status']=bytes(8)
+                    for row in after['capture']:
+                        if row['Richtung']=='RX' and row['DatenHex'].startswith('264c01'):
+                            row['DatenHex']=(b'\x26\x4c\x01\x01'+bytes(8)+b'#').hex()
+                sent=[]
                 async def send(client,raw,phase,journal):
-                    self.assertEqual(raw,frame);self.assertEqual(phase,'clock')
+                    sent.append((phase,raw));self.assertEqual(raw,{'clock':frame,'save':SAVE,'finish':FINISH}[phase])
                     journal.save(status='writing',may_have_changed=True);journal.note(phase,'TX',raw)
-                    journal.note(phase,'RX',bytes.fromhex('2643510123'))
+                    journal.note(phase,'RX',b'&'+raw[2:4]+b'\x01#')
                 self.configuration.send.side_effect=send
-                with patch('backend.linux.clock.host_time_ready'),patch('backend.linux.clock.retrieve_settings',new=AsyncMock(side_effect=[before,before,after])),patch.object(workflow,'protect',new=AsyncMock(return_value={'count':0})),patch('backend.linux.clock.datetime',wraps=datetime) as date:
+                with patch('backend.linux.clock.host_time_ready'),patch('backend.linux.clock.retrieve_settings',new=AsyncMock(side_effect=[before,before,before,after])),patch.object(workflow,'protect',new=AsyncMock(return_value={'count':0})),patch('backend.linux.clock.datetime',wraps=datetime) as date:
                     date.now.return_value=instant
                     prepared=asyncio.run(workflow.prepare({'accept_unread_history_loss':True})(config(False),lambda *a,**k:None))
                     request={'token':prepared['token'],'confirm_clock_change':True,'confirm_history_loss':True}
@@ -127,13 +134,15 @@ class ClockTests(unittest.TestCase):
                     if mismatch:
                         with self.assertRaises(ProtocolError):asyncio.run(operation(config(False),lambda *a,**k:None))
                     else:self.assertEqual(asyncio.run(operation(config(False),lambda *a,**k:None))['kind'],'clock-verified')
-                    self.assertEqual(self.configuration.send.await_count,1)
+                    self.assertEqual(self.configuration.send.await_count,3)
+                    self.assertEqual([phase for phase,raw in sent],['clock','save','finish'])
                     with self.assertRaises(ValueError):workflow.apply(request)
                     journal=json.loads((workflow.root/'latest.json').read_text())
                     self.assertEqual(journal['status'],'uncertain' if mismatch else 'verified')
                     self.assertTrue(journal['readback_settings_capture'])
                     self.assertTrue(journal['before_settings_capture'])
                     if initial:self.assertTrue(journal['initialization_status_accepted']);self.assertFalse(journal['recording_state_verified'])
+                    if summary:self.assertFalse(journal['recording_state_verified'])
 
     def test_recording_or_foreign_selection_blocks_preparation(self):
         workflow=self.workflow()
@@ -215,6 +224,44 @@ class ClockTests(unittest.TestCase):
             latest={**identity,'device_id':'87654321'} if changed else dict(identity)
             self.receiver.status=lambda:{'config':config(False),'latest':latest,'age_seconds':age}
             self.assertEqual(workflow.advertising(identity)['fresh'],age==0 and not changed)
+
+    def test_clock_staging_accepts_only_progressing_old_or_target_time(self):
+        before=stopped();staged=deepcopy(before)
+        frame,target=clock_frame(datetime(2026,1,2,12,34,56,tzinfo=timezone.utc),2000)
+        self.assertEqual(clock_visibility(before,staged,2000,target,1),'old_until_save')
+        staged['payloads']['device_clock']=frame[4:10]
+        self.assertEqual(clock_visibility(before,staged,2000,target,1),'target_visible')
+        staged['payloads']['device_clock']=bytes([25,1,1,1,1,1])
+        with self.assertRaises(ProtocolError):clock_visibility(before,staged,2000,target,1)
+        with self.assertRaises(ProtocolError):clock_visibility(before,before,2000,target,11)
+
+    def test_clock_commit_failures_never_advance_or_repeat(self):
+        for failure in ('clock','save','finish','foreign_setting','foreign_clock'):
+            with self.subTest(failure=failure):
+                workflow=self.workflow();before=stopped();stage=deepcopy(before);sent=[]
+                if failure=='foreign_setting':
+                    stage['payloads']['broadcast_settings']=bytes([6,126,0])
+                    for row in stage['capture']:
+                        if row['Richtung']=='RX' and row['DatenHex'].startswith('267235'):
+                            row['DatenHex']=(b'\x26\x72\x35\x01'+stage['payloads']['broadcast_settings']+b'#').hex()
+                if failure=='foreign_clock':
+                    stage['payloads']['device_clock']=bytes([25,1,1,1,1,1])
+                    for row in stage['capture']:
+                        if row['Richtung']=='RX' and row['DatenHex'].startswith('267251'):
+                            row['DatenHex']=(b'\x26\x72\x51\x01'+stage['payloads']['device_clock']+b'#').hex()
+                async def send(client,raw,phase,journal):
+                    sent.append(phase);journal.save(status='writing',may_have_changed=True)
+                    journal.note(phase,'TX',raw)
+                    if phase==failure:raise ProtocolError('synthetic acknowledgement failure')
+                self.configuration.send.side_effect=send
+                with patch('backend.linux.clock.host_time_ready'),patch('backend.linux.clock.retrieve_settings',new=AsyncMock(side_effect=[before,before,stage])),patch.object(workflow,'protect',new=AsyncMock(return_value={'count':0})):
+                    prepared=asyncio.run(workflow.prepare({'accept_unread_history_loss':True})(config(False),lambda *a,**k:None))
+                    request={'token':prepared['token'],'confirm_clock_change':True,'confirm_history_loss':True}
+                    with self.assertRaises(ProtocolError):asyncio.run(workflow.apply(request)(config(False),lambda *a,**k:None))
+                    expected={'clock':['clock'],'save':['clock','save'],'finish':['clock','save','finish'],'foreign_setting':['clock'],'foreign_clock':['clock']}[failure]
+                    self.assertEqual(sent,expected)
+                    with self.assertRaises(ValueError):workflow.apply(request)
+                    self.assertEqual(json.loads((workflow.root/'latest.json').read_text())['status'],'uncertain')
 
 
 if __name__=='__main__':unittest.main()

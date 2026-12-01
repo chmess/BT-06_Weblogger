@@ -1,4 +1,4 @@
-# HTTP-API · V0.9.14-dev
+# HTTP-API · V0.9.15-dev
 
 Alle Routen relativ zum konfigurierten Basispfad (z. B. `/klima`). JSON, keine CORS-Freigabe. Host muss zu Loopback-Port oder ausdrücklich konfigurierter Proxy-Origin passen. Alle POSTs benötigen `Content-Type: application/json`, passende `Origin` und `X-CSRF-Token` aus der Sitzung. JSON-Limit 16 KiB; nur die Einstellungsimport-Vorschau erlaubt 8 MiB plus 8 KiB Hülle. Fehler: `{ "error": "..." }`.
 
@@ -305,11 +305,11 @@ Neue Zeilen oder Monatsdateien nach diesem Zeitpunkt gehören zum nächsten Abru
 Das ist keine allgemeine Transaktionsgarantie für externe In-place-Änderungen; Originaldateien während einer Abfrage manuell umzuschreiben ist kein unterstützter Schreibpfad. Auch über mehrere Logger wird keine neue globale Dateisystemtransaktion zugesagt. Der Diagrammcache prüft weiterhin Inhalte vor/nach der Berechnung und speichert bei verändertem Bestand keine neue Antwort. Erfolgreich gespeicherte spätere Messwerte gehen dadurch nicht verloren, sondern werden beim nächsten Abruf berücksichtigt. CSV-Downloadvorbereitung bleibt vollständig vor den Erfolgsheadern.
 
 
-## Geräteuhr · V0.9.13
+## Geräteuhr · V0.9.15
 
 - `GET /api/clock`: vorbereiteter Plan, letzter dauerhafter Uhrbericht, `automatic_retry:false`.
 - `POST /api/clock/prepare`: genau `{"accept_unread_history_loss":true}`. Eindeutig gestoppter ausgewählter BT06 2.05, verifizierter Vollarchivbeleg mit unabhängiger Kalender-/Historienkorrelation und synchronisierte Hostuhr erforderlich. Liest Einstellungen und Gerätespeicherumfang; vorhandene Historie vollständig sichern. Rückgabe des Auftrags; fertiges Ergebnis hat `kind:clock-prepared`, Einmaltoken, Jahresbeleg, Historiennachweis und Zeitzone Europe/Berlin. Keine Uhränderung.
-- `POST /api/clock/apply`: genau `{"token":"…","confirm_clock_change":true,"confirm_history_loss":true}`. Token höchstens zehn Minuten, geräte- und einstellungsgebunden, auch bei Fehler verbraucht. Erneut lesen/sichern, frische Hostzeit kurz vor dem Schreiben bilden, einmaliger fest definierter Uhrsetter und vollständiges Rücklesen. Ergebnis `clock-verified` nur bei erfolgreichem Quittungs-/Zeit-/Konfigurationsabgleich. Aufzeichnung bleibt gestoppt, kein Save/Finish/Start/Stop.
+- `POST /api/clock/apply`: genau `{"token":"…","confirm_clock_change":true,"confirm_history_loss":true}`. Token höchstens zehn Minuten, geräte- und einstellungsgebunden, auch bei Fehler verbraucht. Erneut lesen/sichern, frische Hostzeit kurz vor dem Schreiben bilden, einmaliger fest definierter Uhrsetter, vollständige Zwischenprüfung, Save/Finish und endgültiges Rücklesen. Ergebnis `clock-verified` nur bei erfolgreichem Quittungs-/Zeit-/Konfigurationsabgleich. Kein Start-/Stop-Befehl. Save kann Gerätehistorie löschen; Bestätigung und Historienschutz gelten dafür ausdrücklich.
 - `POST /api/clock/cancel`: `{}` verwirft nur den Plan, kein Gerätezugriff.
 
 Die ausdrückliche Verlustzustimmung ist kein allgemeines Umgehen von Fehlern: Nur die exakt belegte Umfangsverweigerung Status 3 mit gleichzeitig eindeutig gestopptem, übereinstimmendem Status und zuvor geprüftem Vollarchiv wird als unbekannter aktueller Bestand akzeptiert. Timeouts, andere Fehler und widersprüchliche Belege sperren. Die neue Uhr verändert keine früheren UTC-/Zeitzonenzuordnungen. Die Webansicht zeigt Auftragsmeldungen, eigene Uhr-Bedienelemente folgen nach realer Prüfung.
@@ -320,3 +320,10 @@ Die ausdrückliche Verlustzustimmung ist kein allgemeines Umgehen von Fehlern: N
 Nur der Uhrpfad akzeptiert zusätzlich den exakten 30-Byte-Block `16000200` plus 26 Nullbytes. Erforderlich sind alle acht erfolgreich dekodierten Abfragen sowie übereinstimmendes Advertising von Service-Geräteidentifikation und Hostempfang: gleiche ausgewählte Kennung/Firmware, Status initialisiert oder gestoppt, Empfangsalter maximal 90 Sekunden. Vor dem Schreiben und nach dem Rücklesen Aktualität erneut prüfen. Andere unbekannte Codes, acht Nullbytes, aktive oder widersprüchliche Angaben bleiben gesperrt. Die allgemeine Konfigurations-/Aufnahmestartfreigabe wird nicht erweitert.
 
 Bei Erfolg zeigt `initialization_status_accepted:true` diese Ausnahme an; `recording_state_verified:false` beansprucht keinen verifizierten GATT-Stopp. `inactive_advertising_verified` weist den separaten Advertising-Beleg aus. Der bestehende Archiv-/Umfangsschutz und die ausdrücklichen Bestätigungsfelder gelten weiterhin. Frische Einstellungsbelege vor einer Zustandsprüfung sowie Rücklesebelege vor dem Erfolgsvergleich bleiben dauerhaft gespeichert; Journalfelder `before_settings_capture` und `readback_settings_capture` referenzieren sie beim Schreibauftrag.
+
+
+### Uhr speichern · V0.9.15
+
+Vorbereiteter Plan ergänzt `will_save:true` und `may_clear_history:true`. Bestehende Anfragefelder und Bestätigungen bleiben gleich; eine alte Vorbereitung wird durch Dienstneustart nicht übernommen. Nach der Setterquittung alle acht Getter lesen und speichern, Fremdfelder unverändert und inaktiven Zustand verlangen. Als Uhrzwischenstand sind nur die entsprechend der Hostzeit fortlaufende bisherige Uhr oder der frische Zielkalender zulässig; ein dritter Kalender verhindert Save. `precommit_visibility` ist `old_until_save` oder `target_visible`, `staged_settings_capture` referenziert den Originalbeleg.
+
+Danach Save und Finish jeweils genau einmal mit eindeutiger Quittung. Erst endgültiger passender Kalender plus unveränderte Parameter erlaubt `clock-verified`. Acht Nullbytes als bekannte Statuszusammenfassung nach Save dürfen nicht als Stoppnachweis ausgegeben werden: `recording_state_verified:false`; Aufzeichnungszustand separat lesen. Der zuletzt beobachtete Advertisingzustand ist kein nachträglicher GATT-Stoppnachweis. Jeder Fehler verbraucht das Token und lässt den Journalstatus uncertain, sobald ein Schreibversuch begonnen hat. Kein automatischer Neuversuch, kein Save allein zur Wiederaufnahme eines alten fehlgeschlagenen Auftrags.

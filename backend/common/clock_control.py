@@ -63,3 +63,22 @@ def verify_clock(payload,year_base,target,elapsed):
     difference=(actual-target.replace(tzinfo=None)).total_seconds()
     if not -1<=difference<=elapsed+2:raise ProtocolError('Uhr-Rücklesung widerspricht dem gesetzten Kalender; nicht wiederholen.')
     return actual.isoformat()
+
+
+def clock_visibility(before,staged,year_base,target,elapsed):
+    """Only a progressing old clock or the requested clock may precede Save."""
+    if not 0<=elapsed<=10:raise ProtocolError('Uhr-Zwischenprüfung zu spät; kein Save.')
+    try:
+        verify_clock(staged['payloads']['device_clock'],year_base,target,elapsed)
+        return 'target_visible'
+    except ProtocolError:
+        def clock_time(observation):
+            rows=[row for row in observation['capture'] if row['Richtung']=='RX' and row['DatenHex'].startswith('26725101')]
+            if len(rows)!=1:raise ProtocolError('Uhr-Zwischenbeleg nicht eindeutig; kein Save.')
+            return parse_time(rows[0]['Hostzeit'])
+        host_delta=(clock_time(staged)-clock_time(before)).total_seconds()
+        old=device_clock(before['payloads']['device_clock'],year_base=year_base)
+        current=device_clock(staged['payloads']['device_clock'],year_base=year_base)
+        if not 0<=host_delta<=120 or not -1<=(current-old).total_seconds()<=host_delta+2:
+            raise ProtocolError('Uhr-Zwischenstand entspricht weder Alt- noch Zielzeit; kein Save.')
+        return 'old_until_save'
