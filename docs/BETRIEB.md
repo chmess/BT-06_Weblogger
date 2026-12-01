@@ -158,3 +158,6 @@ Ein positives Setter-ACK reicht nicht aus. Bei jeder fehlenden oder widersprüch
 ## Getrennte Jahreskodierung · V0.9.16
 
 Der V0.9.15-Geräteversuch wurde gespeichert, liegt beim Jahr aber 20 Jahre zurück. Sein Bericht bleibt uncertain und wird nicht automatisch fortgesetzt. Nach `sudo systemctl restart bt06-weblogger.service` folgt eine neue Vorbereitung für die bereits freigegebene Korrektur. Der Encoder verwendet jetzt die separate Herstellerbasis 1980; die anschließende Getterprüfung verwendet den gerätegebundenen Archivbeleg 2000. Das neue vollständige Verfahren ist noch nicht am echten Gerät ausgeführt. Hostarchive und frühere Zeitzuordnungen bleiben erhalten; kein automatischer Aufzeichnungsstart.
+
+
+Der neue vollständige V0.9.16-Uhrablauf wurde am Gerät erfolgreich ausgeführt und zurückgelesen; Bericht verified. Aktuell kein weiterer Uhrversuch oder Dienstneustart nötig. Liveempfang ist wieder frisch, Advertising gestoppt, keine Aufzeichnung gestartet. Vor einem späteren Start technische Vorbereitung und gesonderte Nutzerbestätigung verwenden; alte Historienzeitzuordnungen nicht aus der neuen Uhr ableiten.

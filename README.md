@@ -8,7 +8,8 @@ V0.9.9 ergänzt beschriftete Feuchtegrenzen und farbige Orientierungsbereiche im
 
 V0.9.10 korrigiert die nginx-Beispielgrenze für größere Einstellungsimporte und erklärt Anmelde-, Upload- und Proxyfehler verständlich. Bestehende nginx-Konfigurationen benötigen die gesonderte Anpassung gemäß [Betriebshinweisen](docs/BETRIEB.md).
 
-V0.9.16 trennt die unterschiedlichen Jahresbasen des Uhrsetters (1980, Herstellerreferenz) und des Getters (2000, Gerätebeleg). Beim echten V0.9.15-Speicherversuch wurden Monat/Tag/Uhrzeit übernommen, das Jahr blieb 20 Jahre versetzt; die Prüfung meldete korrekt keinen Erfolg. Die korrigierte vollständige Geräteprüfung steht nach Neustart aus. Empfang läuft, 464 ursprüngliche Historienwerte sind gesichert; kein Aufzeichnungsstart. Automatisches Nachladen und Uhr-Webbedienung bleiben offen.
+V0.9.16 läuft: Geräteuhr mit Hersteller-Schreibbasis 1980, Save/Finish und unabhängiger Getterbasis 2000 erfolgreich auf aktuelle deutsche Ortszeit gesetzt und zurückgelesen. Liveempfang frisch, Advertising gestoppt; kein Aufzeichnungsstart. 464 ursprüngliche Historienwerte sind gesichert. Uhranzeige/Webbedienung sowie neue Historienbasis und automatische Nachladeprüfung nach gesondert bestätigtem Start bleiben offen.
+
 
 
 

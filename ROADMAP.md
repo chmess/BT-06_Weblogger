@@ -7,11 +7,11 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 - Bisherige Geschwindigkeit ist vorerst ausreichend. Weitere Erstabfrage-Optimierung ist kein V1.0-Blocker.
 - Vorrang haben Geräteuhr, Funkmodus/Long Range und zuverlässiger automatischer Historienzugriff.
 
-## Aktueller Gerätestand · V0.9.16 vorbereitet
-- Nach Batteriewechsel wieder frischer Empfang. Sendeintervall 1 Sekunde, Aufzeichnungsintervall 25 Minuten; Advertising gestoppt, Detailstatus 0 ohne weitere Details. Alte 464 Werte archiviert und geprüft; kein Aufzeichnungsstart.
-- V0.9.15 läuft. Frisch vorbereiteter Uhr-/Save-/Finish-Versuch positiv quittiert; Kalenderänderung sichtbar, Jahr jedoch 20 Jahre versetzt. Prüfung korrekt uncertain, keine Wiederholung und keine erfolgreiche Uhrkorrektur behauptet.
-- Ursache: Getterbasis 2000 wurde fälschlich auch beim Schreiben verwendet. V0.9.16 trennt belegte Setterbasis 1980 vom gerätegebundenen Getteroffset 2000. Unabhängige Schreib-/Antwortreferenzen in 17 gezielten Tests bestanden. Neuer Geräteversuch nach Dienstneustart und frischer Vorbereitung offen.
-- Danach: Uhranzeige/Webbedienung fertigstellen, gesondert bestätigter Aufzeichnungsstart und neue Historienbasis, anschließend automatisches Nachladen am laufenden Gerät prüfen. Long-Range-Code 0 bleibt unbestätigt; Automatik ausgeschaltet. Batteriebeobachtung privat dokumentiert, keine ungesicherte Leerspannung als Alarmschwelle übernommen.
+## Aktueller Gerätestand · V0.9.16 läuft
+- Geräteuhr erfolgreich auf aktuelle deutsche Ortszeit korrigiert und vollständig zurückgelesen. Uhrsetter → Save → Finish jeweils genau einmal quittiert, Journal verified. Unterschiedliche Jahreskodierung real bestätigt: Setter 1980, Getter 2000. Kein weiterer Uhrversuch erforderlich.
+- Frischer Liveempfang ohne Wiederaufnahmefehler, Advertising gestoppt; GATT-Detailstatus 0 separat als Initialzustand behandelt. Kein Aufzeichnungsstart. Sendeintervall 1 Sekunde, Aufzeichnungsintervall 25 Minuten; alte 464 Werte archiviert und geprüft.
+- Als Nächstes: verständliche Uhranzeige/Webbedienung und technische Startvorbereitung für den Initialzustand. Erst nach gesondert bestätigtem Aufzeichnungsstart eine neue vollständige Historienbasis anlegen und automatisches Nachladen am laufenden Gerät prüfen.
+- Bisherige Historienzeitzuordnungen bleiben unverändert. Long-Range-Code 0 bleibt unbestätigt, Automatik ausgeschaltet. Batteriebeobachtung privat dokumentiert; keine ungesicherte Leerspannung als Alarmschwelle übernommen.
 
 ## Bestätigte Änderungen / aktueller Stand
 - Windows einschließlich früher Machbarkeitsprüfung zurückgestellt, bis Linux funktioniert.
