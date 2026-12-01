@@ -7,11 +7,11 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 - Bisherige Geschwindigkeit ist vorerst ausreichend. Weitere Erstabfrage-Optimierung ist kein V1.0-Blocker.
 - Vorrang haben Geräteuhr, Funkmodus/Long Range und zuverlässiger automatischer Historienzugriff.
 
-## Aktueller Gerätestand · V0.9.16 läuft
-- Geräteuhr erfolgreich auf aktuelle deutsche Ortszeit korrigiert und vollständig zurückgelesen. Uhrsetter → Save → Finish jeweils genau einmal quittiert, Journal verified. Unterschiedliche Jahreskodierung real bestätigt: Setter 1980, Getter 2000. Kein weiterer Uhrversuch erforderlich.
-- Frischer Liveempfang ohne Wiederaufnahmefehler, Advertising gestoppt; GATT-Detailstatus 0 separat als Initialzustand behandelt. Kein Aufzeichnungsstart. Sendeintervall 1 Sekunde, Aufzeichnungsintervall 25 Minuten; alte 464 Werte archiviert und geprüft.
-- Als Nächstes: verständliche Uhranzeige/Webbedienung und technische Startvorbereitung für den Initialzustand. Erst nach gesondert bestätigtem Aufzeichnungsstart eine neue vollständige Historienbasis anlegen und automatisches Nachladen am laufenden Gerät prüfen.
-- Bisherige Historienzeitzuordnungen bleiben unverändert. Long-Range-Code 0 bleibt unbestätigt, Automatik ausgeschaltet. Batteriebeobachtung privat dokumentiert; keine ungesicherte Leerspannung als Alarmschwelle übernommen.
+## Aktueller Gerätestand · V0.9.17 vorbereitet
+- Geräteuhr erfolgreich korrigiert und zurückgelesen; V0.9.16 läuft. Frischer Liveempfang, Advertising gestoppt; kein Aufzeichnungsstart. 1 Sekunde Sendeintervall und 25 Minuten Aufzeichnungsintervall, alte 464 Werte archiviert.
+- V0.9.17 zeigt den verifizierten Uhrbericht verständlich und unterstützt den exakten Initialstatus nun auch im geschützten Startablauf. 32 betroffene Tests und fokussierte Anzeigeprüfung bestanden. Kein erneuter Uhrsetzversuch nötig.
+- Nach Dienstneustart: rein lesende Startvorbereitung am Gerät. Erst danach konkrete Nutzerbestätigung für die neue Aufzeichnung einholen. Einmaltoken/Historienschutz und gegebenenfalls zusätzliche Bestätigung für nicht lesbaren Gerätebestand bleiben Pflicht.
+- Nach tatsächlichem Start: aktive Aufnahme nachweisen, neue vollständige Historienbasis anlegen und automatisches Nachladen prüfen. Long-Range-Code 0 unbestätigt, Automatik ausgeschaltet. Alte Historienzeitzuordnungen und private Batteriebeobachtung bleiben unverändert.
 
 ## Bestätigte Änderungen / aktueller Stand
 - Windows einschließlich früher Machbarkeitsprüfung zurückgestellt, bis Linux funktioniert.

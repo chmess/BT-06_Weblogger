@@ -161,3 +161,10 @@ Der V0.9.15-Geräteversuch wurde gespeichert, liegt beim Jahr aber 20 Jahre zur�
 
 
 Der neue vollständige V0.9.16-Uhrablauf wurde am Gerät erfolgreich ausgeführt und zurückgelesen; Bericht verified. Aktuell kein weiterer Uhrversuch oder Dienstneustart nötig. Liveempfang ist wieder frisch, Advertising gestoppt, keine Aufzeichnung gestartet. Vor einem späteren Start technische Vorbereitung und gesonderte Nutzerbestätigung verwenden; alte Historienzeitzuordnungen nicht aus der neuen Uhr ableiten.
+
+
+## Neue Startvorbereitung · V0.9.17
+
+Nach `sudo systemctl restart bt06-weblogger.service` kann die rein lesende technische Startvorbereitung auch den exakt beobachteten Initialzustand mit frischem inaktivem Advertising behandeln. Der Neustart selbst startet keine Aufnahme. Der Benutzer bestätigt erst den fertigen neuen Startplan; bisherige Freigaben zur Uhrkorrektur oder Datenlöschung ersetzen diese Startbestätigung nicht. Eine bestehende Aufnahme oder veralteter/abweichender Zustand sperrt weiterhin.
+
+Die Uhranzeige benennt den Zeitstand der letzten gespeicherten Abfrage und die letzte bestätigte Korrektur. Das ist keine live laufende Geräteuhranzeige und keine nachträgliche Freigabe historischer Zeitzuordnungen. Bei fehlendem passenden Bericht bleiben die ungeprüften Lesarten sichtbar. Neues Uhrschreiben ist für diese Anzeige nicht erforderlich.

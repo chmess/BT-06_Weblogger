@@ -10,7 +10,7 @@ from datetime import datetime,timezone
 from backend.common.bt06_gatt import ProtocolError,ReadCommand,read_request
 from backend.common.clock_control import clock_basis,clock_frame,clock_visibility,verify_clock
 from backend.common.settings_commands import SAVE,FINISH
-from backend.common.device_settings import decode_settings
+from backend.common.initial_state import INITIAL_STATUS,initial_state_values,selected_advertising
 from backend.common.recording_store import decode_inventory
 from .configuration import ChangeJournal,binding,complete,same_configuration
 from .history_inventory import inventory
@@ -46,26 +46,15 @@ class ClockWorkflow:
         return self.status()
 
     def advertising(self,identity):
-        status=self.receiver.status();latest=status.get('latest') or {};age=status.get('age_seconds')
-        selected=status['config'].get('device') or {}
-        fresh=(isinstance(age,(int,float)) and 0<=age<=90
-               and latest.get('device_id')==identity.get('device_id')==selected.get('id')
-               and latest.get('firmware')==identity.get('firmware')==selected.get('firmware')
-               and latest.get('recording')==identity.get('recording'))
-        return {**identity,'fresh':fresh}
+        return selected_advertising(self.receiver.status(),identity)
 
     @staticmethod
     def stopped(observation,advertised=None):
         # SDK Initialize is a broad fallback. Accept only the observed exact
         # zero-detail envelope, corroborated by the selected advertiser. Do not
-        # add code 0 to the general configuration/recording write allowlist.
-        if observation['payloads'].get('log_status')==bytes.fromhex('16000200')+bytes(26):
-            decoded=decode_settings(observation['payloads'])
-            if observation['read_errors'] or decoded['decode_errors'] or len(observation['payloads'])!=8:
-                raise ProtocolError('Initialzustand nicht vollständig gelesen; Uhrschreiben gesperrt.')
-            if not advertised or advertised.get('fresh') is not True or advertised.get('recording') not in ('initialisiert','gestoppt'):
-                raise ProtocolError('Initialstatus ohne bestätigtes inaktives Advertising; Uhrschreiben gesperrt.')
-            return decoded['values']
+        # add code 0 to the general configuration write allowlist.
+        if observation['payloads'].get('log_status')==INITIAL_STATUS:
+            return initial_state_values(observation,advertised)
         values=complete(observation)
         if values.get('recording_code') not in (1,2,4,5):raise ProtocolError('Uhränderung benötigt einen eindeutig gestoppten Logger.')
         return values
@@ -180,7 +169,7 @@ class ClockWorkflow:
                     journal.save(status='verified',settings_capture=saved['capture'],verified_calendar=calendar,
                                  recording_state_verified=actual.get('recording_code') in (1,2,4,5),
                                  inactive_advertising_verified=advertised.get('fresh') is True and advertised.get('recording') in ('initialisiert','gestoppt'),
-                                 initialization_status_accepted=after['payloads']['log_status']==bytes.fromhex('16000200')+bytes(26),
+                                 initialization_status_accepted=after['payloads']['log_status']==INITIAL_STATUS,
                                  notice='Uhr-Rohfelder rückgelesen. Neue Historienzeitkorrelation separat prüfen; kein Aufzeichnungsstart.')
                     return {'kind':'clock-verified','report':deepcopy(journal.report),'settings':saved}
             except BaseException:

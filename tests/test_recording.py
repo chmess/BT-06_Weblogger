@@ -6,7 +6,7 @@ from datetime import datetime,timezone
 from pathlib import Path
 from unittest.mock import patch
 
-from backend.common.bt06_gatt import ReadCommand,read_request
+from backend.common.bt06_gatt import ProtocolError,ReadCommand,read_request
 from backend.common.settings_commands import START,STOP,SAVE,FINISH
 from backend.common.recording_store import RecordingProofStore,decode_inventory
 from backend.linux.recording import RecordingWorkflow
@@ -185,6 +185,50 @@ class RecordingTests(ConfigurationFixture):
         self.assertEqual(self.jobs.status()['state'],'done',self.jobs.status())
         self.assertEqual(self.recording.status()['last_start']['verification_source'],'fresh_advertising_transition')
         self.assertEqual(self.connections,count);self.assertEqual(self.starts,[START])
+
+    def initial_device(self,age=1):
+        from backend.common.initial_state import INITIAL_STATUS
+        self.empty_device();self.payloads['log_status']=INITIAL_STATUS
+        data=bytearray(self.target.details['props']['ManufacturerData'][0xff23]);data[12]=3
+        self.target.details['props']['ManufacturerData'][0xff23]=bytes(data)
+        self.receiver.status=lambda:{'config':self.receiver.config,'age_seconds':age,'fresh':age<=90,
+            'latest':{'device_id':'12345678','firmware':'2.05','recording':'gestoppt','received_at':datetime.now(timezone.utc).isoformat()}}
+
+    def test_exact_initial_status_with_empty_proof_prepares_and_starts_once(self):
+        self.initial_device();prepared=self.prepare_start()
+        self.assertEqual(prepared['protection']['count'],0);self.assertEqual(self.starts,[])
+        self.start(prepared)
+        self.assertEqual(self.jobs.status()['result']['kind'],'recording-started',self.jobs.status())
+        self.assertEqual(self.starts,[START])
+
+    def test_initial_scope_refusal_needs_archive_and_extra_confirmation(self):
+        self.initial_device();self.history.publish('12345678',**decode_capture(capture()))
+        self.inventory_reply_status=3;self.inventory_error_payload=b''
+        self.recording.prepare({'allow_unread_history_loss':True});self.jobs.worker.join(5)
+        self.assertEqual(self.jobs.status()['state'],'done',self.jobs.status())
+        prepared=self.recording.status()['prepared'];self.assertIsNone(prepared['protection']['count'])
+        with self.assertRaises(ValueError):self.start(prepared)
+        self.assertEqual(self.starts,[])
+        self.recording.apply({'token':prepared['token'],'confirm_history_loss':True,'confirm_start':True,'confirm_unread_history_loss':True})
+        self.jobs.worker.join(5);self.assertEqual(self.jobs.status()['state'],'done',self.jobs.status())
+        self.assertEqual(self.starts,[START])
+
+    def test_stale_or_other_initial_status_never_authorizes_start(self):
+        self.initial_device(age=91);self.recording.prepare({});self.jobs.worker.join(5)
+        self.assertEqual(self.jobs.status()['state'],'error');self.assertEqual(self.starts,[])
+        self.initial_device();raw=bytearray(self.payloads['log_status']);raw[-1]=1;self.payloads['log_status']=bytes(raw)
+        self.recording.prepare({});self.jobs.worker.join(5)
+        self.assertEqual(self.jobs.status()['state'],'error');self.assertEqual(self.starts,[])
+
+    def test_initial_status_after_ack_stays_pending_and_verification_is_read_only(self):
+        from backend.common.initial_state import INITIAL_STATUS
+        self.initial_device();prepared=self.prepare_start();self.start_status=INITIAL_STATUS
+        self.start(prepared);self.assertEqual(self.jobs.status()['result']['kind'],'recording-start-pending',self.jobs.status())
+        self.recording.verify({});self.jobs.worker.join(5)
+        self.assertEqual(self.jobs.status()['result']['kind'],'recording-start-pending',self.jobs.status())
+        self.assertEqual(self.starts,[START])
+        with self.assertRaises(ProtocolError):
+            self.recording.observed_after_start({'payloads':self.payloads,'read_errors':{'device_clock':{'status':3}}})
 
 
 if __name__=='__main__':unittest.main()

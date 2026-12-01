@@ -1,4 +1,4 @@
-# HTTP-API · V0.9.16-dev
+# HTTP-API · V0.9.17-dev
 
 Alle Routen relativ zum konfigurierten Basispfad (z. B. `/klima`). JSON, keine CORS-Freigabe. Host muss zu Loopback-Port oder ausdrücklich konfigurierter Proxy-Origin passen. Alle POSTs benötigen `Content-Type: application/json`, passende `Origin` und `X-CSRF-Token` aus der Sitzung. JSON-Limit 16 KiB; nur die Einstellungsimport-Vorschau erlaubt 8 MiB plus 8 KiB Hülle. Fehler: `{ "error": "..." }`.
 
@@ -317,7 +317,7 @@ Die ausdrückliche Verlustzustimmung ist kein allgemeines Umgehen von Fehlern: N
 
 ### Initialstatus nach Batteriewechsel · V0.9.14
 
-Nur der Uhrpfad akzeptiert zusätzlich den exakten 30-Byte-Block `16000200` plus 26 Nullbytes. Erforderlich sind alle acht erfolgreich dekodierten Abfragen sowie übereinstimmendes Advertising von Service-Geräteidentifikation und Hostempfang: gleiche ausgewählte Kennung/Firmware, Status initialisiert oder gestoppt, Empfangsalter maximal 90 Sekunden. Vor dem Schreiben und nach dem Rücklesen Aktualität erneut prüfen. Andere unbekannte Codes, acht Nullbytes, aktive oder widersprüchliche Angaben bleiben gesperrt. Die allgemeine Konfigurations-/Aufnahmestartfreigabe wird nicht erweitert.
+Nur der Uhrpfad akzeptiert zusätzlich den exakten 30-Byte-Block `16000200` plus 26 Nullbytes. Erforderlich sind alle acht erfolgreich dekodierten Abfragen sowie übereinstimmendes Advertising von Service-Geräteidentifikation und Hostempfang: gleiche ausgewählte Kennung/Firmware, Status initialisiert oder gestoppt, Empfangsalter maximal 90 Sekunden. Vor dem Schreiben und nach dem Rücklesen Aktualität erneut prüfen. Andere unbekannte Codes, acht Nullbytes, aktive oder widersprüchliche Angaben bleiben gesperrt. Die allgemeine Konfigurationsfreigabe bleibt unverändert; den eng begrenzten Aufnahmestart behandelt die Erweiterung V0.9.17.
 
 Bei Erfolg zeigt `initialization_status_accepted:true` diese Ausnahme an; `recording_state_verified:false` beansprucht keinen verifizierten GATT-Stopp. `inactive_advertising_verified` weist den separaten Advertising-Beleg aus. Der bestehende Archiv-/Umfangsschutz und die ausdrücklichen Bestätigungsfelder gelten weiterhin. Frische Einstellungsbelege vor einer Zustandsprüfung sowie Rücklesebelege vor dem Erfolgsvergleich bleiben dauerhaft gespeichert; Journalfelder `before_settings_capture` und `readback_settings_capture` referenzieren sie beim Schreibauftrag.
 
@@ -332,3 +332,14 @@ Danach Save und Finish jeweils genau einmal mit eindeutiger Quittung. Erst endg�
 ### Unterschiedliche Kalenderoffsets · V0.9.16
 
 `year_basis.year_base` bezeichnet ausschließlich den unabhängig aus dem Archiv belegten Getteroffset. Der neue separate Plan-/Journalwert `setter_year_base:1980` stammt aus der Hersteller-SetDateTime-Kodierung. Am aktuellen Gerät wird daher z. B. das synthetische Kalenderjahr 2024 als Schreibbyte 44 kodiert und als Getterbyte 24 geprüft. Getteroffset 2000 darf nicht in den Setterencoder gelangen; dieser weist andere Basen ausdrücklich zurück. Keine frei wählbare Jahresbasis oder Zielzeit in der Anfrage. Neue Vorbereitung nach Dienstneustart erforderlich, alter uncertain-Auftrag bleibt unverändert erhalten.
+
+
+## Startvorbereitung bei Initialstatus · V0.9.17
+
+Die vorhandenen Recording-Routen und Anfrageformen bleiben unverändert. Zusätzlich zum bisherigen Stopp-/Nullzusammenfassungsfall wird der exakte Detailblock `16000200` plus 26 Nullbytes akzeptiert, wenn alle acht Einstellungen gültig und die gewählte Gerätekennung/Firmware von Serviceidentifikation und höchstens 90 Sekunden altem inaktivem Host-Advertising übereinstimmend bestätigt sind. Vor dem Start Aktualität erneut prüfen. Kein pauschales Zulassen von Code 0 in der allgemeinen Konfiguration.
+
+Bei bestätigten leeren Zehnbyte-Metadaten gilt der bisherige leere Umfangsbeleg. Bei exakt passender Umfangsverweigerung Status 3 kann `allow_unread_history_loss:true` nun auch diesen nach Batteriewechsel beobachteten Zustand mit Advertising gestoppt abdecken. Gesicherter verifizierter Altbestand und unveränderter Rohstatus sind erforderlich. Der Bestand bleibt ausdrücklich unbekannt, wird nicht als leer ausgegeben. `/api/recording/start` verlangt zusätzlich zu `confirm_start:true` und `confirm_history_loss:true` weiterhin `confirm_unread_history_loss:true`.
+
+Initialstatus nach positivem Start-ACK bedeutet `recording-start-pending`, niemals aktive Aufnahme. `/api/recording/verify` darf ausschließlich lesen; ein aktiver Getter oder frischer passender Funkübergang bleibt erforderlich. Die technische Vorbereitung sendet keinen Start und die Software startet nicht automatisch nach Dienstneustart.
+
+Die Uhr-Webanzeige liest zusätzlich `/api/clock`, bindet bestätigte Berichte an Gerätekennung/Firmware und passenden Beobachtungszeitraum und benennt die Bestätigung als vergangenes Ereignis. Ein späterer Abfragestand ist keine neue automatische Uhrkalibrierung; frühere Historienzeitzuordnungen bleiben unberührt.

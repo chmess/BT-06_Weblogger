@@ -14,3 +14,16 @@ assert.ok(rows.every(row=>row[1].includes('ungeprüft')));assert.equal(JSON.stri
 assert.equal(vm.runInContext('deviceClockRows({}).filter(row=>row[1]!=null).length',context),0);
 assert.equal(vm.runInContext("deviceClockRows({clock_calendar_1980:'2007-02-03T04:05:06'}).filter(row=>row[1]!=null).length",context),1);
 console.log('4 clock display checks passed: both years, unverified, immutable input, missing candidates.');
+
+context.saved={device_id:'12345678',firmware:'2.05',observed_at:'2027-02-03T03:05:08+00:00'};
+context.clock={last_change:{status:'verified',device_id:'12345678',setter_year_base:1980,year_basis:{year_base:2000},target_utc:'2027-02-03T03:05:06+00:00',verified_calendar:'2027-02-03T04:05:06'}};
+const proofRows=JSON.parse(vm.runInContext('JSON.stringify(deviceClockRows(fixture,deviceClockProof(saved,clock)))',context));
+assert.ok(proofRows[0][1].includes('2027-02-03 04:05:06'));assert.ok(proofRows[1][0].includes('Letzte bestätigte'));
+assert.ok(proofRows.every(row=>!row[1].includes('ungeprüft')));
+for(const change of [{device_id:'87654321'},{status:'uncertain'},{setter_year_base:2000},{target_utc:'invalid'}]){
+  context.changed={last_change:{...context.clock.last_change,...change}};
+  assert.equal(vm.runInContext('deviceClockProof(saved,changed)',context),null);
+}
+context.older={...context.saved,observed_at:'2027-02-03T03:04:00+00:00'};
+assert.equal(vm.runInContext('deviceClockProof(older,clock)',context),null);
+console.log('Verified clock display checked: selected device, independent bases, historical confirmation, stale/mismatched/uncertain proof rejected.');

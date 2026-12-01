@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.9.17-dev · 2026-12-01
+
+- Uhranzeige nutzt den zum ausgewählten Gerät gehörenden verifizierten Bericht: Gerätezeit als Stand der Abfrage plus letzte bestätigte Uhrkorrektur. Keine Aussage über Livefortschritt oder rückwirkende Historienzeitzuordnung. Fehlende, unklare, fremde oder zeitlich unpassende Berichte behalten die bisherige ungeprüfte Darstellung. Ausfall der zusätzlichen Uhrstatusabfrage verhindert nicht die Einstellungsanzeige.
+- Exakten Initialstatus-Wächter für Uhr und Aufnahmestart gemeinsam verwenden. Startvorbereitung unterstützt jetzt den beobachteten Null-Detailstatus ausschließlich mit passender ausgewählter Identität/Firmware und höchstens 90 Sekunden altem inaktivem Advertising. Aktueller Umfangsschutz bleibt verbindlich; bekannte Umfangsverweigerung nur mit gesichertem Archiv und ausdrücklicher zusätzlicher Verlustbestätigung.
+- Keine automatische Aufnahme: Vorbereitung bleibt rein lesend, Start verlangt eigenes Einmaltoken und ausdrückliche Bestätigung. Initialstatus nach Start-ACK bleibt pending; nur aktive Statusantwort oder verifizierter frischer Funkübergang beweist Aufnahme. Wiederholungen bleiben gesperrt.
+- 32 gezielte Aufnahme-/Uhrtests bestanden; vier neue Startfälle für Initialstatus/Umfangsverweigerung/stale oder veränderte Belege/pending nach ACK. JavaScript-Syntax, gezielte Anzeigeprüfung und echter gespeicherter Uhrbericht ohne Gerätezugriff geprüft. Kein realer Start gesendet. Technische Gerätevorbereitung nach Dienstneustart offen.
+
 ## 0.9.16-dev · 2026-12-01
 
 - Korrigierter vollständiger Uhrablauf am echten BT06 erfolgreich: frische Vorbereitung, Getterbasis 2000/Setterbasis 1980 geprüft, genau ein Uhrsetter, Save und Finish jeweils positiv quittiert. Vollständiges endgültiges Rücklesen bestätigt den Zielkalender der aktuellen deutschen Ortszeit; Journal verified, keine Lese-/Wiederaufnahmefehler. Initialstatus weiterhin separat gekennzeichnet, kein GATT-Stoppnachweis erfunden. Frischer Liveempfang meldet gestoppt; kein Aufzeichnungsstart. Alte 464 Werte bleiben archiviert, bisherige Historienzeitzuordnungen unverändert. Kein weiterer Neustart für diese Dokumentation nötig.

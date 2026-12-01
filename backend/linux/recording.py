@@ -10,7 +10,8 @@ from copy import deepcopy
 from datetime import datetime,timezone
 
 from backend.common.bt06_gatt import ProtocolError,ReadCommand,read_request
-from backend.common.device_settings import settings_capture
+from backend.common.device_settings import settings_capture,decode_settings
+from backend.common.initial_state import INITIAL_STATUS,initial_state_values,selected_advertising
 from backend.common.recording_store import RecordingProofStore
 from backend.common.settings import atomic_json
 from backend.common.settings_commands import START,configuration_reply
@@ -54,7 +55,8 @@ class RecordingWorkflow:
 
     @staticmethod
     def startable(observation,advertised,count):
-        values=complete(observation,after_commit=True)
+        values=(initial_state_values(observation,advertised) if observation['payloads'].get('log_status')==INITIAL_STATUS
+                else complete(observation,after_commit=True))
         if values['recording_code']==16 or advertised.get('recording')=='zeichnet auf':
             raise ProtocolError('Logger zeichnet bereits auf; kein erneuter Start.')
         if advertised.get('recording') not in ('initialisiert','gestoppt'):
@@ -62,6 +64,15 @@ class RecordingWorkflow:
         if values.get('status_variant')=='zero_summary' and count:
             raise ProtocolError('Status ohne Details bei vorhandenem Bestand; Start gesperrt.')
         return values
+
+    @staticmethod
+    def observed_after_start(observation):
+        if observation['payloads'].get('log_status')==INITIAL_STATUS:
+            decoded=decode_settings(observation['payloads'])
+            if observation['read_errors'] or decoded['decode_errors'] or len(observation['payloads'])!=8:
+                raise ProtocolError('Aufzeichnungsprüfung unvollständig; Start nicht wiederholen.')
+            return decoded['values']  # Initial status never proves recording.
+        return complete(observation,after_commit=True)
 
     def saved_payloads(self,capture,device_id,digest=None):
         if not isinstance(capture,str) or not re.fullmatch(r'[0-9a-f]{32}\.csv',capture):raise ValueError('Ungültiger Einstellungsbeleg.')
@@ -71,17 +82,18 @@ class RecordingWorkflow:
         if errors:raise ValueError('Einstellungsbeleg unvollständig.')
         return values
 
-    async def protect(self,config,client,progress,payloads,allow_unread_loss=False):
+    async def protect(self,config,client,progress,payloads,allow_unread_loss=False,advertised=None):
         failures=[]
         def failure(rows,error):failures.append(self.proofs.diagnostic(config['device']['id'],rows,error))
         try:
             observation=await inventory(client,progress,on_failure=failure)
         except ProtocolError:
-            if not allow_unread_loss or not failures or payloads['log_status']!=bytes(8):raise
+            if not allow_unread_loss or not failures or payloads['log_status'] not in (bytes(8),INITIAL_STATUS):raise
+            if payloads['log_status']==INITIAL_STATUS:initial_state_values({'payloads':payloads,'read_errors':{}},advertised)
             diagnostic=failures[-1]
             rows=self.proofs.read_diagnostic(diagnostic['id'],config['device']['id'])
             if (len(rows)!=4 or rows[0]['DatenHex']!=read_request(ReadCommand.LOG_STATUS).hex()
-                    or rows[1]['DatenHex']!=(bytes.fromhex('264c0101')+bytes(8)+b'#').hex()
+                    or rows[1]['DatenHex']!=(bytes.fromhex('264c0101')+payloads['log_status']+b'#').hex()
                     or rows[2]['DatenHex']!=read_request(ReadCommand.SELECT_ALL_HISTORY).hex()
                     or rows[3]['DatenHex']!='266c000323'):raise
             candidates=[item for item in self.history_store.snapshots() if item['logger']=='bt06-'+config['device']['id'] and item.get('full_read_verified')]
@@ -115,19 +127,19 @@ class RecordingWorkflow:
             if binding(config)!=selected:raise ProtocolError('Geräteauswahl geändert; erneut vorbereiten.')
             with self.lock:self.pending=None
             advertised={}
-            async with ConfigurationWorkflow.session(config,progress,identity_callback=advertised.update) as client:
+            async with ConfigurationWorkflow.session(config,progress,identity_callback=lambda identity:advertised.update(selected_advertising(self.receiver.status(),identity))) as client:
                 observation=await retrieve_settings(config,progress,client=client)
                 saved=self.settings_store.save(config['device']['id'],observation)
-                self.startable(observation,advertised,0)
-                if allow_unread and advertised['recording']!='initialisiert':raise ProtocolError('Ausnahme nur im Initialzustand zulässig.')
-                protection=await self.protect(config,client,progress,observation['payloads'],allow_unread)
-                values=self.startable(observation,advertised,protection['count'])
+                self.startable(observation,selected_advertising(self.receiver.status(),advertised),0)
+                if allow_unread and advertised['recording']!='initialisiert' and observation['payloads']['log_status']!=INITIAL_STATUS:raise ProtocolError('Ausnahme nur im Initialzustand zulässig.')
+                protection=await self.protect(config,client,progress,observation['payloads'],allow_unread,selected_advertising(self.receiver.status(),advertised))
+                values=self.startable(observation,selected_advertising(self.receiver.status(),advertised),protection['count'])
             public={'kind':'recording-prepared','token':secrets.token_urlsafe(32),'device_id':config['device']['id'],
                     'interval_seconds':values['record_interval_seconds'],'temperature_unit':values['temperature_unit'],
                     'protection':protection,'advertising_before':advertised['recording'],
                     'allow_unread_history_loss':allow_unread,
                     'notice':('Gerätebestand nicht auslesbar. Eventuell noch ungesicherte Gerätedaten dürfen beim bestätigten Start verloren gehen. ' if protection.get('unread_history_loss_accepted') else 'Aktueller Gesamtbestand wird vor Start erneut geprüft und gesichert. ')+
-                             'Intervall und Geräteuhr werden nicht geändert; Gerätezeit bleibt ungeprüft.'}
+                             'Intervall und Geräteuhr werden nicht geändert; frühere Historienzeitzuordnungen bleiben unverändert.'}
             with self.lock:
                 self.pending={'public':public,'binding':selected,'deadline':time.monotonic()+600,'capture':saved['capture'],
                               'payloads':observation['payloads'],'state':(values.get('recording_code'),values.get('status_variant')),'allow_unread':allow_unread}
@@ -157,14 +169,14 @@ class RecordingWorkflow:
             try:
                 journal.save(action='recording_start',target_binding=list(context['binding']),interval_seconds=context['public']['interval_seconds'])
                 advertised={}
-                async with ConfigurationWorkflow.session(config,progress,identity_callback=advertised.update) as client:
+                async with ConfigurationWorkflow.session(config,progress,identity_callback=lambda identity:advertised.update(selected_advertising(self.receiver.status(),identity))) as client:
                     before=await retrieve_settings(config,progress,client=client)
                     saved=self.settings_store.save(config['device']['id'],before)
                     same_configuration(context['payloads'],before['payloads'])
-                    self.startable(before,advertised,0)
-                    if context['allow_unread'] and advertised['recording']!='initialisiert':raise ProtocolError('Initialzustand geändert.')
-                    protection=await self.protect(config,client,progress,before['payloads'],context['allow_unread'])
-                    values=self.startable(before,advertised,protection['count'])
+                    self.startable(before,selected_advertising(self.receiver.status(),advertised),0)
+                    if context['allow_unread'] and advertised['recording']!='initialisiert' and before['payloads']['log_status']!=INITIAL_STATUS:raise ProtocolError('Initialzustand geändert.')
+                    protection=await self.protect(config,client,progress,before['payloads'],context['allow_unread'],selected_advertising(self.receiver.status(),advertised))
+                    values=self.startable(before,selected_advertising(self.receiver.status(),advertised),protection['count'])
                     if (values.get('recording_code'),values.get('status_variant'))!=context['state'] or protection['metadata_hex']!=context['public']['protection']['metadata_hex']:
                         raise ProtocolError('Zustand oder Historienumfang geändert; Start erneut vorbereiten.')
                     journal.save(settings_before_capture=saved['capture'],settings_before_sha256=saved['capture_sha256'],
@@ -179,7 +191,7 @@ class RecordingWorkflow:
                     after=await retrieve_settings(config,progress,client=client)
                     observed=self.settings_store.save(config['device']['id'],after)
                     journal.save(settings_after_capture=observed['capture'])
-                    actual=complete(after,after_commit=True)
+                    actual=self.observed_after_start(after)
                     same_configuration(before['payloads'],after['payloads'])
                     active=actual.get('recording_code')==16
                     journal.save(status='recording' if active else 'start_pending',
@@ -241,7 +253,7 @@ class RecordingWorkflow:
                 async with ConfigurationWorkflow.session(actual_config,progress) as client:
                     observation=await retrieve_settings(actual_config,progress,client=client)
                     saved=self.settings_store.save(report['device_id'],observation)
-                    actual=complete(observation,after_commit=True);same_configuration(before,observation['payloads'])
+                    actual=self.observed_after_start(observation);same_configuration(before,observation['payloads'])
                     active=actual.get('recording_code')==16;source='gatt_status' if active else None
                     report['settings_after_capture']=saved['capture']
             if json.loads(path.read_text())['id']!=report['id']:raise ProtocolError('Startauftrag inzwischen ersetzt.')

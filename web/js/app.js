@@ -609,18 +609,27 @@ async function refreshSync() {
   if(!busy&&syncPolling){clearInterval(syncPolling);syncPolling=null;}
   if(previous==='running'&&!busy){await refreshLive();await refreshSnapshots();await refreshBluetooth();await refreshAutoSync();await refreshDeviceSettings();await renderCards();}
 }
-function deviceClockRows(values) {
+function deviceClockProof(data,clock) {
+  const report=clock?.last_change,base=report?.year_basis?.year_base;
+  if(!data||data.firmware!=='2.05'||report?.status!=='verified'||report.device_id!==data.device_id||![1980,2000].includes(base)||report.setter_year_base!==1980)return null;
+  const target=Date.parse(report.target_utc),observed=Date.parse(data.observed_at);
+  if(!Number.isFinite(target)||!Number.isFinite(observed)||observed<target||typeof report.verified_calendar!=='string'||!Number.isFinite(Date.parse(report.verified_calendar+'Z')))return null;
+  return report;
+}
+function deviceClockRows(values,proof=null) {
+  const calendar=proof&&values['clock_calendar_'+proof.year_basis.year_base];
+  if(calendar)return [['Gerätezeit · Stand der Abfrage',calendar.replace('T',' ')+' · deutsche Ortszeit'],['Letzte bestätigte Uhrkorrektur',proof.verified_calendar.replace('T',' ')+' · Europe/Berlin']];
   return [['Gerätekalender · Jahresbasis 1980',values.clock_calendar_1980?values.clock_calendar_1980.replace('T',' ')+' · Herstellerreferenz, ungeprüft':null],
     ['Gerätekalender · Jahresbasis 2000',values.clock_calendar_2000?values.clock_calendar_2000.replace('T',' ')+' · bisherige Historienlesart, ungeprüft':null]];
 }
 async function refreshDeviceSettings() {
-  const target=$('#device-settings-values');target.replaceChildren();let result;try{result=await api('device-settings');}catch(error){updateDeviceDraft(null);$('#device-settings-status').textContent=error.message;return;}const data=result.settings;
+  const target=$('#device-settings-values');target.replaceChildren();let result,clock=null;try{const replies=await Promise.allSettled([api('device-settings'),api('clock')]);if(replies[0].status!=='fulfilled')throw replies[0].reason;result=replies[0].value;if(replies[1].status==='fulfilled')clock=replies[1].value;}catch(error){updateDeviceDraft(null);$('#device-settings-status').textContent=error.message;return;}const data=result.settings;
   const memory=result.memory_estimate;$('#device-memory-estimate').textContent=memory?`Rechnerische Speicherdauer: ca. ${number(memory.nominal_days,1)} Tage bei ${memory.capacity_records.toLocaleString('de-DE')} Werten (Herstellerangabe). Tatsächlich freie Restdauer unbekannt.`:'';
   updateDeviceDraft(data);await refreshConfiguration();await refreshRecording();
   if(!data){$('#device-settings-status').textContent=result.selected?'Für dieses Gerät noch keine gespeicherte Einstellungsabfrage.':'Zuerst einen verifizierten BT06 auswählen.';return;}
-  const v=data.values;
-  $('#device-settings-status').textContent=`Nur gelesen · Stand ${date(data.observed_at)} · Firmware ${data.firmware} · Gerätezeit ungeprüft`;
-  const pairs=[['Gerätename',v.name],['Aufzeichnung',v.recording],['Aufzeichnungsintervall',v.record_interval_seconds==null?null:`${v.record_interval_seconds} s`],['Temperatureinheit',v.temperature_unit?`°${v.temperature_unit}`:null],['Sendeintervall',v.broadcast_interval_seconds==null?null:`${number(v.broadcast_interval_seconds,1)} s`],['Sendeleistung',v.transmit_power_dbm==null?null:`${v.transmit_power_dbm} dBm`],['Funkmoduscode',v.transmit_rate_code==null?null:`${v.transmit_rate_code} · Bedeutung noch nicht bestätigt`],...deviceClockRows(v)];
+  const v=data.values,clockProof=deviceClockProof(data,clock);
+  $('#device-settings-status').textContent=`Nur gelesen · Stand ${date(data.observed_at)} · Firmware ${data.firmware} · ${clockProof?'Letzte Uhrkorrektur bestätigt · Zeitstand aus dieser Abfrage':'Gerätezeit ungeprüft'}`;
+  const pairs=[['Gerätename',v.name],['Aufzeichnung',v.recording],['Aufzeichnungsintervall',v.record_interval_seconds==null?null:`${v.record_interval_seconds} s`],['Temperatureinheit',v.temperature_unit?`°${v.temperature_unit}`:null],['Sendeintervall',v.broadcast_interval_seconds==null?null:`${number(v.broadcast_interval_seconds,1)} s`],['Sendeleistung',v.transmit_power_dbm==null?null:`${v.transmit_power_dbm} dBm`],['Funkmoduscode',v.transmit_rate_code==null?null:`${v.transmit_rate_code} · Bedeutung noch nicht bestätigt`],...deviceClockRows(v,clockProof)];
   for(const [key,alarm,unit] of [['Temperaturalarm',v.temperature_alarm,v.temperature_unit?`°${v.temperature_unit}`:'Einheit unbekannt'],['Feuchtealarm',v.humidity_alarm,'% rF']]){
     if(alarm)pairs.push([key,`Untergrenze ${number(alarm.low.limit)} ${unit} (${alarm.low.enabled?'ein':'aus'}) · Obergrenze ${number(alarm.high.limit)} ${unit} (${alarm.high.enabled?'ein':'aus'})`]);
   }
