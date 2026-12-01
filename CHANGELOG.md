@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.9.16-dev · 2026-12-01
+
+- Neuer echter V0.9.15-Versuch mit frischer Vorbereitung: Uhrsetter, Save und Finish jeweils positiv quittiert. Vor Save alte fortlaufende Uhr, danach Zielmonat/-tag/-uhrzeit übernommen, Jahresbyte jedoch um 20 kleiner als gesendet. Endprüfung korrekt uncertain, keine Wiederholung; Ausgangs-, Zwischen- und Endbelege gespeichert, Liveempfang ohne Wiederaufnahmefehler.
+- Ursache eingegrenzt: Setter und Getter verwenden unterschiedliche Kalenderoffsets. Hersteller-SetDateTime kodiert Jahr minus 1980; das Gerät liefert den Kalendergetter gemäß unabhängigem Historienabgleich mit Basis 2000. Die bisherige Verwendung des Getteroffsets für den Setter war falsch. Neuer Encoder erlaubt ausschließlich die belegte Setterbasis 1980; Getterprüfung bleibt getrennt an den Archivbeleg gebunden. Plan/Journal ergänzen setter_year_base.
+- Testantworten vom Sendepayload entkoppelt: unabhängige feste Referenzwerte für Schreibjahr und Getterjahr, explizite Zurückweisung des um 20 Jahre versetzten Rücklesejahrs. Alle 17 gezielten Uhrtests bestanden. Keine weiteren echten Schreibbefehle in diesem Versuch; neue vollständige Korrektur erst nach Neustart und frischer Vorbereitung.
+
 ## 0.9.15-dev · 2026-12-01
 
 - Erster echter Uhrversuch mit V0.9.14: eine positive Setterquittung, vollständiges Rücklesen zeigt weiterhin den alten fortlaufenden Kalender. Journal korrekt uncertain, keine automatische Wiederholung und kein Save gesendet. Liveempfang ohne Wiederaufnahmefehler fortgesetzt; Originale gespeichert.

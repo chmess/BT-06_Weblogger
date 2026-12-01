@@ -1,4 +1,4 @@
-# HTTP-API · V0.9.15-dev
+# HTTP-API · V0.9.16-dev
 
 Alle Routen relativ zum konfigurierten Basispfad (z. B. `/klima`). JSON, keine CORS-Freigabe. Host muss zu Loopback-Port oder ausdrücklich konfigurierter Proxy-Origin passen. Alle POSTs benötigen `Content-Type: application/json`, passende `Origin` und `X-CSRF-Token` aus der Sitzung. JSON-Limit 16 KiB; nur die Einstellungsimport-Vorschau erlaubt 8 MiB plus 8 KiB Hülle. Fehler: `{ "error": "..." }`.
 
@@ -305,7 +305,7 @@ Neue Zeilen oder Monatsdateien nach diesem Zeitpunkt gehören zum nächsten Abru
 Das ist keine allgemeine Transaktionsgarantie für externe In-place-Änderungen; Originaldateien während einer Abfrage manuell umzuschreiben ist kein unterstützter Schreibpfad. Auch über mehrere Logger wird keine neue globale Dateisystemtransaktion zugesagt. Der Diagrammcache prüft weiterhin Inhalte vor/nach der Berechnung und speichert bei verändertem Bestand keine neue Antwort. Erfolgreich gespeicherte spätere Messwerte gehen dadurch nicht verloren, sondern werden beim nächsten Abruf berücksichtigt. CSV-Downloadvorbereitung bleibt vollständig vor den Erfolgsheadern.
 
 
-## Geräteuhr · V0.9.15
+## Geräteuhr · V0.9.16
 
 - `GET /api/clock`: vorbereiteter Plan, letzter dauerhafter Uhrbericht, `automatic_retry:false`.
 - `POST /api/clock/prepare`: genau `{"accept_unread_history_loss":true}`. Eindeutig gestoppter ausgewählter BT06 2.05, verifizierter Vollarchivbeleg mit unabhängiger Kalender-/Historienkorrelation und synchronisierte Hostuhr erforderlich. Liest Einstellungen und Gerätespeicherumfang; vorhandene Historie vollständig sichern. Rückgabe des Auftrags; fertiges Ergebnis hat `kind:clock-prepared`, Einmaltoken, Jahresbeleg, Historiennachweis und Zeitzone Europe/Berlin. Keine Uhränderung.
@@ -327,3 +327,8 @@ Bei Erfolg zeigt `initialization_status_accepted:true` diese Ausnahme an; `recor
 Vorbereiteter Plan ergänzt `will_save:true` und `may_clear_history:true`. Bestehende Anfragefelder und Bestätigungen bleiben gleich; eine alte Vorbereitung wird durch Dienstneustart nicht übernommen. Nach der Setterquittung alle acht Getter lesen und speichern, Fremdfelder unverändert und inaktiven Zustand verlangen. Als Uhrzwischenstand sind nur die entsprechend der Hostzeit fortlaufende bisherige Uhr oder der frische Zielkalender zulässig; ein dritter Kalender verhindert Save. `precommit_visibility` ist `old_until_save` oder `target_visible`, `staged_settings_capture` referenziert den Originalbeleg.
 
 Danach Save und Finish jeweils genau einmal mit eindeutiger Quittung. Erst endgültiger passender Kalender plus unveränderte Parameter erlaubt `clock-verified`. Acht Nullbytes als bekannte Statuszusammenfassung nach Save dürfen nicht als Stoppnachweis ausgegeben werden: `recording_state_verified:false`; Aufzeichnungszustand separat lesen. Der zuletzt beobachtete Advertisingzustand ist kein nachträglicher GATT-Stoppnachweis. Jeder Fehler verbraucht das Token und lässt den Journalstatus uncertain, sobald ein Schreibversuch begonnen hat. Kein automatischer Neuversuch, kein Save allein zur Wiederaufnahme eines alten fehlgeschlagenen Auftrags.
+
+
+### Unterschiedliche Kalenderoffsets · V0.9.16
+
+`year_basis.year_base` bezeichnet ausschließlich den unabhängig aus dem Archiv belegten Getteroffset. Der neue separate Plan-/Journalwert `setter_year_base:1980` stammt aus der Hersteller-SetDateTime-Kodierung. Am aktuellen Gerät wird daher z. B. das synthetische Kalenderjahr 2024 als Schreibbyte 44 kodiert und als Getterbyte 24 geprüft. Getteroffset 2000 darf nicht in den Setterencoder gelangen; dieser weist andere Basen ausdrücklich zurück. Keine frei wählbare Jahresbasis oder Zielzeit in der Anfrage. Neue Vorbereitung nach Dienstneustart erforderlich, alter uncertain-Auftrag bleibt unverändert erhalten.

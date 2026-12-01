@@ -43,8 +43,11 @@ def clock_basis(store,logger,snapshot):
             'candidate_deltas_seconds':deltas,'scope':'selected-device historical getter correlation; not setter verification'}
 
 
-def clock_frame(instant,year_base):
-    if year_base not in (1980,2000) or type(year_base) is not int:raise ProtocolError('Jahresbasis fehlt.')
+def clock_frame(instant,setter_year_base):
+    # Manufacturer SetDateTime uses 1980. This is independent of the getter
+    # correlation; hardware converts write year 26 into getter year 6.
+    if type(setter_year_base) is not int or setter_year_base!=1980:
+        raise ProtocolError('Uhrsetter benötigt Herstellerbasis 1980, unabhängig vom Getter.')
     if not isinstance(instant,datetime) or instant.tzinfo is None or instant.utcoffset() is None:
         raise ProtocolError('Hostzeit benötigt einen UTC-Offset.')
     local=instant.astimezone(ZoneInfo('Europe/Berlin')).replace(microsecond=0)
@@ -52,8 +55,8 @@ def clock_frame(instant,year_base):
     if local.replace(fold=0).utcoffset()!=local.replace(fold=1).utcoffset():raise ProtocolError('Mehrdeutige deutsche Ortszeit; Uhr nicht setzen.')
     if any((local.astimezone(timezone.utc)+timedelta(seconds=s)).astimezone(local.tzinfo).utcoffset()!=local.utcoffset() for s in (-60,60)):
         raise ProtocolError('Zeitumstellung unmittelbar bevorstehend; Uhr nicht setzen.')
-    if not 0<=local.year-year_base<=99:raise ProtocolError('Jahr außerhalb des belegten Kalenderbereichs.')
-    payload=bytes([local.year-year_base,local.month,local.day,local.hour,local.minute,local.second,0,0])
+    if not 0<=local.year-setter_year_base<=99:raise ProtocolError('Jahr außerhalb des belegten Kalenderbereichs.')
+    payload=bytes([local.year-setter_year_base,local.month,local.day,local.hour,local.minute,local.second,0,0])
     return b'\x2a\x0b\x43\x51'+payload+b'#',local
 
 

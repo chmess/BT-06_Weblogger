@@ -153,3 +153,8 @@ V0.9.14 behandelt den konkret nach Batteriewechsel beobachteten Initialstatus zu
 Nach `sudo systemctl restart bt06-weblogger.service` ist eine frische Vorbereitung nötig. Der frühere uncertain-Auftrag wird nicht weitergesendet. Die bestehende Freigabe für Uhrkorrektur und möglichen Gerätehistorienverlust gilt auch für den belegten Speicherschritt. Ablauf: aktuellen Zustand/Archiv sichern, frische Uhr schreiben, Zwischenstand/Fremdparameter prüfen, Save/Finish, endgültig zurücklesen. Save kann die Gerätehistorie löschen; die alten Hostarchive bleiben erhalten. Kein automatischer Start oder Stopp der Aufzeichnung.
 
 Ein positives Setter-ACK reicht nicht aus. Bei jeder fehlenden oder widersprüchlichen Antwort endet der Versuch ohne Wiederholung; auch nach positivem Save muss der Zielkalender passen. Bei Status ohne Aufzeichnungsdetails wird nur die bestätigte Uhr ausgewiesen, der Aufzeichnungszustand bleibt offen. Der neue Gesamtablauf ist noch nicht am Gerät ausgeführt.
+
+
+## Getrennte Jahreskodierung · V0.9.16
+
+Der V0.9.15-Geräteversuch wurde gespeichert, liegt beim Jahr aber 20 Jahre zurück. Sein Bericht bleibt uncertain und wird nicht automatisch fortgesetzt. Nach `sudo systemctl restart bt06-weblogger.service` folgt eine neue Vorbereitung für die bereits freigegebene Korrektur. Der Encoder verwendet jetzt die separate Herstellerbasis 1980; die anschließende Getterprüfung verwendet den gerätegebundenen Archivbeleg 2000. Das neue vollständige Verfahren ist noch nicht am echten Gerät ausgeführt. Hostarchive und frühere Zeitzuordnungen bleiben erhalten; kein automatischer Aufzeichnungsstart.

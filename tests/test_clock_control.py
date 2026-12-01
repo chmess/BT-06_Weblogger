@@ -54,7 +54,7 @@ class ClockTests(unittest.TestCase):
         return self.store.publish('12345678',**decode_capture(rows))
 
     def test_unique_year_basis_from_independent_history_counter(self):
-        for base in (1980,2000):
+        for base in (1980,1980):
             with self.subTest(base=base):
                 meta=self.publish(history_rows(base));proof=clock_basis(self.store,meta['logger'],meta['id'])
                 self.assertEqual(proof['year_base'],base);self.assertEqual(proof['candidate_deltas_seconds'][str(base)],60)
@@ -75,20 +75,21 @@ class ClockTests(unittest.TestCase):
         path.write_text(path.read_text()+'x')
         with self.assertRaises(ValueError):clock_basis(self.store,meta['logger'],meta['id'])
 
-    def test_fixed_clock_frame_berlin_calendar_leap_day_and_round_trip(self):
-        frame,target=clock_frame(datetime(2024,2,29,0,2,3,tzinfo=timezone.utc),2000)
-        self.assertEqual(frame,bytes.fromhex('2a0b435118021d010203000023'))
+    def test_fixed_clock_write_and_independent_getter_use_distinct_year_bases(self):
+        frame,target=clock_frame(datetime(2024,2,29,0,2,3,tzinfo=timezone.utc),1980)
+        self.assertEqual(frame,bytes.fromhex('2a0b43512c021d010203000023'))
         configuration_reply(frame,bytes.fromhex('2643510123'))
         for reply in ('2643350123','2643510323','264351010023'):
             with self.assertRaises(ProtocolError):configuration_reply(frame,bytes.fromhex(reply))
-        self.assertEqual(verify_clock(frame[4:10],2000,target,1),'2024-02-29T01:02:03')
-        for raw,elapsed in ((bytes([24,2,28,1,2,3]),1),(frame[4:10],11),(frame[4:10],-1)):
+        self.assertEqual(verify_clock(bytes.fromhex('18021d010203'),2000,target,1),'2024-02-29T01:02:03')
+        for raw,elapsed in ((bytes([4,2,29,1,2,3]),1),(bytes([24,2,28,1,2,3]),1),(bytes.fromhex('18021d010203'),11),(bytes.fromhex('18021d010203'),-1)):
             with self.assertRaises(ProtocolError):verify_clock(raw,2000,target,elapsed)
 
     def test_ambiguous_naive_or_out_of_range_time_blocks_frame(self):
         for instant in (datetime(2026,1,1),datetime(2026,10,25,0,30,tzinfo=timezone.utc),datetime(2100,1,1,tzinfo=timezone.utc),datetime(2026,3,29,0,59,30,tzinfo=timezone.utc)):
-            with self.assertRaises(ProtocolError):clock_frame(instant,2000)
-        with self.assertRaises(ProtocolError):clock_frame(datetime.now(timezone.utc),True)
+            with self.assertRaises(ProtocolError):clock_frame(instant,1980)
+        for wrong_base in (True,2000):
+            with self.assertRaises(ProtocolError):clock_frame(datetime.now(timezone.utc),wrong_base)
 
     def workflow(self):
         self.publish(history_rows())
@@ -106,7 +107,7 @@ class ClockTests(unittest.TestCase):
         for mismatch,initial,summary in ((False,False,False),(True,False,False),(False,True,False),(False,False,True)):
             with self.subTest(mismatch=mismatch,initial=initial,summary=summary):
                 workflow=self.workflow();before=stopped();instant=datetime(2026,1,2,12,34,56,tzinfo=timezone.utc)
-                frame,target=clock_frame(instant,2000);after=stopped(frame[4:10] if not mismatch else bytes([25,1,2,13,34,56]))
+                frame,target=clock_frame(instant,1980);after=stopped(bytes([26,1,2,13,34,56]) if not mismatch else bytes([25,1,2,13,34,56]))
                 if initial:
                     for sample in (before,after):
                         sample['payloads']['log_status']=bytes.fromhex('16000200')+bytes(26)
@@ -141,6 +142,9 @@ class ClockTests(unittest.TestCase):
                     self.assertEqual(journal['status'],'uncertain' if mismatch else 'verified')
                     self.assertTrue(journal['readback_settings_capture'])
                     self.assertTrue(journal['before_settings_capture'])
+                    self.assertEqual(prepared['setter_year_base'],1980)
+                    self.assertEqual(journal['setter_year_base'],1980)
+                    self.assertEqual(journal['year_basis']['year_base'],2000)
                     if initial:self.assertTrue(journal['initialization_status_accepted']);self.assertFalse(journal['recording_state_verified'])
                     if summary:self.assertFalse(journal['recording_state_verified'])
 
@@ -227,9 +231,9 @@ class ClockTests(unittest.TestCase):
 
     def test_clock_staging_accepts_only_progressing_old_or_target_time(self):
         before=stopped();staged=deepcopy(before)
-        frame,target=clock_frame(datetime(2026,1,2,12,34,56,tzinfo=timezone.utc),2000)
+        frame,target=clock_frame(datetime(2026,1,2,12,34,56,tzinfo=timezone.utc),1980)
         self.assertEqual(clock_visibility(before,staged,2000,target,1),'old_until_save')
-        staged['payloads']['device_clock']=frame[4:10]
+        staged['payloads']['device_clock']=bytes([26,1,2,13,34,56])
         self.assertEqual(clock_visibility(before,staged,2000,target,1),'target_visible')
         staged['payloads']['device_clock']=bytes([25,1,1,1,1,1])
         with self.assertRaises(ProtocolError):clock_visibility(before,staged,2000,target,1)

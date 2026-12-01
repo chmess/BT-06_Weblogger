@@ -121,7 +121,7 @@ class ClockWorkflow:
                 values=self.stopped(before,advertised)
                 protected=await self.protect(actual,client,progress,before,advertised=advertised)
             public={'kind':'clock-prepared','token':secrets.token_urlsafe(32),'year_basis':proof,
-                    'timezone':'Europe/Berlin','clock_before':values,'history':protected,
+                    'timezone':'Europe/Berlin','setter_year_base':1980,'clock_before':values,'history':protected,
                     'will_restart':False,'will_save':True,'may_clear_history':True,
                     'notice':'Frische Hostzeit schreiben, Zwischenstand prüfen, Save/Finish und finales Rücklesen. Speichern kann Gerätehistorie löschen. Kein Start-/Stop-Befehl.'}
             with self.lock:self.pending={'binding':selected,'device_id':actual['device']['id'],'capture':saved['capture'],
@@ -154,8 +154,8 @@ class ClockWorkflow:
                     protected=await self.protect(config,client,progress,before,journal,advertised)
                     self.stopped(before,self.advertising(advertised))
                     host_time_ready();instant=datetime.now(timezone.utc);start=time.monotonic()
-                    frame,target=clock_frame(instant,proof['year_base'])
-                    journal.save(year_basis=proof,history_protection=protected,target_utc=instant.isoformat(),target_local=target.isoformat())
+                    frame,target=clock_frame(instant,1980)
+                    journal.save(year_basis=proof,setter_year_base=1980,history_protection=protected,target_utc=instant.isoformat(),target_local=target.isoformat())
                     progress('writing_clock');await self.configuration.send(client,frame,'clock',journal)
                     progress('verifying_clock');staged=await retrieve_settings(config,progress,client=client)
                     staged_saved=self.settings.save(config['device']['id'],staged)
