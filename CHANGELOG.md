@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.9.14-dev · 2026-12-01
+
+- Nach Batteriewechsel echten Initialzustand erfasst: exakt 30-Byte-Status 16000200 mit ausschließlich folgenden Nullbytes, Advertising gestoppt. Allgemeine Status-0-Schreibfreigabe bleibt gesperrt. Nur Uhrpfad akzeptiert diesen konkreten Beleg mit zusätzlich passendem, höchstens 90 Sekunden altem Advertising des ausgewählten Geräts; aktive/veraltete/fremde oder widersprüchliche Pakete sperren. Archiv- und Umfangsschutz unverändert.
+- Herstellerreferenz behandelt nicht zugeordnete Detailcodes pauschal als Initialize. Die neue Ausnahme übernimmt diesen breiten Fallback ausdrücklich nicht; andere unbekannte Codes oder Nullstatusvarianten bleiben gesperrt.
+- Einstellungs-Rohbelege auch vor einer möglicherweise sperrenden Zustandsprüfung speichern; Rücklesebeleg nach Uhrversuch auch vor dem Erfolgsabgleich sichern und im Journal referenzieren. Ein Initialstatus wird nicht als verifizierter GATT-Stopp ausgegeben; frisches inaktives Advertising separat kennzeichnen.
+- 15 gezielte Uhrtests bestanden, darunter kompletter simulierter Initialstatusablauf, Sperren bei veraltetem/aktivem/fremdem Advertising und erhaltene Rohbelege bei Fehlprüfung. Gesicherten echten Status zusätzlich rein lesend mit frischem Advertising gegen neuen Wächter geprüft. Kein echter Uhrsetter gesendet; Dienstneustart zur Aktivierung nötig.
+
 ## 0.9.13-dev · 2026-11-30
 
 - Unabhängiger Jahresabgleich aus demselben vollständigen Historienmitschnitt: Unix-Sekundenzähler gegen Kalendergetter bei aktiver Aufzeichnung. Am ausgewählten BT06 passt nur Basis 2000 (962 Sekunden nach letztem Wert bei 1500-Sekunden-Raster); Basis 1980 liegt rund 20 Jahre daneben. Dies belegt den Getterzusammenhang dieses Geräts, noch keinen erfolgreichen Setter oder eine UTC-Zuordnung alter Daten.

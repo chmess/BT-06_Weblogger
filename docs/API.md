@@ -1,4 +1,4 @@
-# HTTP-API · V0.9.13-dev
+# HTTP-API · V0.9.14-dev
 
 Alle Routen relativ zum konfigurierten Basispfad (z. B. `/klima`). JSON, keine CORS-Freigabe. Host muss zu Loopback-Port oder ausdrücklich konfigurierter Proxy-Origin passen. Alle POSTs benötigen `Content-Type: application/json`, passende `Origin` und `X-CSRF-Token` aus der Sitzung. JSON-Limit 16 KiB; nur die Einstellungsimport-Vorschau erlaubt 8 MiB plus 8 KiB Hülle. Fehler: `{ "error": "..." }`.
 
@@ -313,3 +313,10 @@ Das ist keine allgemeine Transaktionsgarantie für externe In-place-Änderungen;
 - `POST /api/clock/cancel`: `{}` verwirft nur den Plan, kein Gerätezugriff.
 
 Die ausdrückliche Verlustzustimmung ist kein allgemeines Umgehen von Fehlern: Nur die exakt belegte Umfangsverweigerung Status 3 mit gleichzeitig eindeutig gestopptem, übereinstimmendem Status und zuvor geprüftem Vollarchiv wird als unbekannter aktueller Bestand akzeptiert. Timeouts, andere Fehler und widersprüchliche Belege sperren. Die neue Uhr verändert keine früheren UTC-/Zeitzonenzuordnungen. Die Webansicht zeigt Auftragsmeldungen, eigene Uhr-Bedienelemente folgen nach realer Prüfung.
+
+
+### Initialstatus nach Batteriewechsel · V0.9.14
+
+Nur der Uhrpfad akzeptiert zusätzlich den exakten 30-Byte-Block `16000200` plus 26 Nullbytes. Erforderlich sind alle acht erfolgreich dekodierten Abfragen sowie übereinstimmendes Advertising von Service-Geräteidentifikation und Hostempfang: gleiche ausgewählte Kennung/Firmware, Status initialisiert oder gestoppt, Empfangsalter maximal 90 Sekunden. Vor dem Schreiben und nach dem Rücklesen Aktualität erneut prüfen. Andere unbekannte Codes, acht Nullbytes, aktive oder widersprüchliche Angaben bleiben gesperrt. Die allgemeine Konfigurations-/Aufnahmestartfreigabe wird nicht erweitert.
+
+Bei Erfolg zeigt `initialization_status_accepted:true` diese Ausnahme an; `recording_state_verified:false` beansprucht keinen verifizierten GATT-Stopp. `inactive_advertising_verified` weist den separaten Advertising-Beleg aus. Der bestehende Archiv-/Umfangsschutz und die ausdrücklichen Bestätigungsfelder gelten weiterhin. Frische Einstellungsbelege vor einer Zustandsprüfung sowie Rücklesebelege vor dem Erfolgsvergleich bleiben dauerhaft gespeichert; Journalfelder `before_settings_capture` und `readback_settings_capture` referenzieren sie beim Schreibauftrag.

@@ -94,16 +94,26 @@ class ClockTests(unittest.TestCase):
         self.jobs=SimpleNamespace(start_task=lambda mode,operation:operation)
         self.receiver=SimpleNamespace(status=lambda:{'config':config(False)})
         @asynccontextmanager
-        async def session(*args,**kwargs):yield object()
+        async def session(*args,**kwargs):
+            if kwargs.get('identity_callback'):kwargs['identity_callback']({'device_id':'12345678','firmware':'2.05','recording':'gestoppt'})
+            yield object()
         self.configuration=SimpleNamespace(session=session,full_history=AsyncMock(),send=AsyncMock())
         self.settings=DeviceSettingsStore(self.root/'data/device-settings')
         return ClockWorkflow(self.receiver,self.jobs,self.settings,self.store,self.configuration)
 
     def test_single_clock_write_readback_journal_and_consumed_token(self):
-        for mismatch in (False,True):
-            with self.subTest(mismatch=mismatch):
+        for mismatch,initial in ((False,False),(True,False),(False,True)):
+            with self.subTest(mismatch=mismatch,initial=initial):
                 workflow=self.workflow();before=stopped();instant=datetime(2026,1,2,12,34,56,tzinfo=timezone.utc)
                 frame,target=clock_frame(instant,2000);after=stopped(frame[4:10] if not mismatch else bytes([25,1,2,13,34,56]))
+                if initial:
+                    for sample in (before,after):
+                        sample['payloads']['log_status']=bytes.fromhex('16000200')+bytes(26)
+                        for row in sample['capture']:
+                            if row['Richtung']=='RX' and row['DatenHex'].startswith('264c01'):
+                                row['DatenHex']=(b'\x26\x4c\x01\x01'+sample['payloads']['log_status']+b'#').hex()
+                    self.receiver.status=lambda:{'config':config(False),'latest':{'device_id':'12345678','firmware':'2.05','recording':'gestoppt'},'age_seconds':1}
+
                 async def send(client,raw,phase,journal):
                     self.assertEqual(raw,frame);self.assertEqual(phase,'clock')
                     journal.save(status='writing',may_have_changed=True);journal.note(phase,'TX',raw)
@@ -121,12 +131,16 @@ class ClockTests(unittest.TestCase):
                     with self.assertRaises(ValueError):workflow.apply(request)
                     journal=json.loads((workflow.root/'latest.json').read_text())
                     self.assertEqual(journal['status'],'uncertain' if mismatch else 'verified')
+                    self.assertTrue(journal['readback_settings_capture'])
+                    self.assertTrue(journal['before_settings_capture'])
+                    if initial:self.assertTrue(journal['initialization_status_accepted']);self.assertFalse(journal['recording_state_verified'])
 
     def test_recording_or_foreign_selection_blocks_preparation(self):
         workflow=self.workflow()
         with patch('backend.linux.clock.host_time_ready'),patch('backend.linux.clock.retrieve_settings',new=AsyncMock(return_value=observation())):
             operation=workflow.prepare({'accept_unread_history_loss':True})
             with self.assertRaises(ProtocolError):asyncio.run(operation(config(False),lambda *a,**k:None))
+            self.assertEqual(self.settings.latest('12345678')['values']['recording_code'],16)
             foreign=config(False);foreign['adapter']='hci1'
             with self.assertRaises(ProtocolError):asyncio.run(operation(foreign,lambda *a,**k:None))
         self.configuration.send.assert_not_called()
@@ -184,6 +198,23 @@ class ClockTests(unittest.TestCase):
             jobs.start_task(mode,operation);jobs.worker.join(3)
             self.assertEqual(jobs.status()['state'],'done');self.assertIsNone(jobs.status()['error'])
         self.assertEqual(events.emit.call_count,2)
+
+    def test_exact_initial_status_needs_fresh_inactive_advertising(self):
+        sample=stopped();sample['payloads']['log_status']=bytes.fromhex('16000200')+bytes(26)
+        inactive={'recording':'gestoppt','fresh':True}
+        self.assertEqual(ClockWorkflow.stopped(sample,inactive)['recording_code'],0)
+        for advertised in (None,{'recording':'gestoppt','fresh':False},{'recording':'zeichnet auf','fresh':True}):
+            with self.assertRaises(ProtocolError):ClockWorkflow.stopped(sample,advertised)
+        for raw in (bytes.fromhex('16000263')+bytes(26),bytes.fromhex('16000200')+bytes(25)+b'\x01',bytes(8)):
+            sample['payloads']['log_status']=raw
+            with self.assertRaises(ProtocolError):ClockWorkflow.stopped(sample,inactive)
+
+    def test_initial_advertising_is_bound_to_fresh_selected_identity(self):
+        workflow=self.workflow();identity={'device_id':'12345678','firmware':'2.05','recording':'gestoppt'}
+        for age,changed in ((0,False),(91,False),(0,True)):
+            latest={**identity,'device_id':'87654321'} if changed else dict(identity)
+            self.receiver.status=lambda:{'config':config(False),'latest':latest,'age_seconds':age}
+            self.assertEqual(workflow.advertising(identity)['fresh'],age==0 and not changed)
 
 
 if __name__=='__main__':unittest.main()

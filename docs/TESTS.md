@@ -435,3 +435,10 @@ Nach Abschluss 30 Sekunden ohne neues Tastensignal gewartet, anschließend genau
 Zwei gezielte API-Prüfungen bestätigen neue Routen, CSRF/Origin/Host und Auftragssperre, drei bestehende Auftragsprüfungen bestätigen Betrieb/Abbruch/Wiederaufnahme. JavaScript-Syntax bestanden; UI lediglich um Auftragsbezeichnungen ergänzt, keine vollständige Browserwiederholung. Keine Gesamtsuite erforderlich für diesen begrenzten Pfad.
 
 Realer, rein lesender Abgleich des archivierten Originalmitschnitts: 464 vollständig dekodierte Werte, aktiver Status, 1500-Sekunden-Raster; Getterbasis 2000 passt mit 962 Sekunden zum letzten unabhängigen Geräte-Sekundenzähler. Basis 1980 widerspricht diesem Zeitkontext um rund 20 Jahre. NTP-Synchronisierung des Hosts rein lesend bestätigt. Noch kein echter Uhrsetter ausgeführt; kein Erfolg am Gerät behauptet.
+
+
+## V0.9.14 · Initialstatus nach Batteriewechsel
+
+15 gezielte Uhrtests bestanden. Zwei neue Fälle prüfen den exakten Initialstatus mit passendem frischem inaktivem Advertising und sperren andere Codes, veränderte Detailbytes, Nullzusammenfassung, aktive/veraltete oder fremde Pakete. Bestehender kompletter Schreibablauftest um Initialstatus erweitert: genau ein fest definierter Uhrsetter, erfolgreiches Rücklesen, Initialstatus separat gekennzeichnet und kein verifizierter GATT-Stopp behauptet. Originale vor und nach dem Schreiben im Journal nachgewiesen; Fehlprüfung bewahrt den Rücklesebeleg und bleibt uncertain. Gesperrte laufende Aufzeichnung bleibt gesperrt, ihr Einstellungsbeleg wird jetzt dennoch gespeichert. Zwei betroffene Tests nach zusätzlichen Belegassertionen nochmals bestanden, keine Gesamtsuite oder Browserwiederholung.
+
+Realer Beleg: nach Batterietausch acht Getter erfolgreich dauerhaft gespeichert, GATT-Detailstatus 0 mit sonst leeren Details; Advertising meldet gestoppt. Der neue Wächter akzeptiert diesen gesicherten Originalbeleg mit zusätzlich rein lesend abgefragtem frischem Livezustand. Das ist keine echte Ausführung des neuen Uhrpfads oder Setters. Die bisherigen Uhrvorbereitungen wurden vor jedem Schreibbefehl gesperrt; keine Uhr geändert.
