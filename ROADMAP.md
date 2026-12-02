@@ -7,11 +7,11 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 - Bisherige Geschwindigkeit ist vorerst ausreichend. Weitere Erstabfrage-Optimierung ist kein V1.0-Blocker.
 - Vorrang haben Geräteuhr, Funkmodus/Long Range und zuverlässiger automatischer Historienzugriff.
 
-## Aktueller Gerätestand · V0.9.18 vorbereitet
-- Aufzeichnung läuft seit bestätigtem Einmalstart mit 25 Minuten Intervall, Sendeintervall 1 Sekunde, Uhr korrigiert. Neue Vollbasis mit 20 Werten gesichert und separat auf Integrität geprüft; erste Messzeit passt bis auf etwa drei Sekunden zum Start in deutscher Ortszeit. Frühere Archive bleiben erhalten.
-- V0.9.17 läuft. Mehrere erhaltene Aufzeichnungszyklen sperren die bisherige automatische Basiswahl. V0.9.18 ergänzt eine ausdrückliche Zyklusauswahl mit eindeutigem Präfixnachweis sowie einen einmaligen Test des automatischen Lesepfads ohne Zeitplanaktivierung.
-- 30 gezielte Tests plus Auswahl-Bedienprüfung bestanden. Nach Dienstneustart neue Basis auswählen und einmaligen automatischen Zugriff am echten Gerät prüfen; danach tatsächliches Anhängen neuer Werte nachweisen und erst anschließend wiederkehrende Automatik aktivieren.
-- Kein weiterer Start, Stopp oder Uhrschreibversuch dafür nötig. Long-Range-Code 0 bleibt unbestätigt; Historienautomatik aktuell aus. Keine rückwirkenden Änderungen alter Zeitzuordnungen und keine erfundene Batterieleergrenze.
+## Aktueller Gerätestand · V0.9.18 läuft
+- Geräteuhr korrigiert, Aufnahme mit 25 Minuten Intervall aktiv; Sendeintervall 1 Sekunde. Historienbasis ausdrücklich auf neuen Zyklus gesetzt. Echter automatischer Nachladepfad ergänzt 24 neue Werte zu insgesamt 44, inklusive 16 geprüften Überlappungswerten. Vorheriges Präfix unverändert, Archivintegrität ohne Befund, Basis folgt eindeutig der Fortsetzung.
+- Wiederkehrendes Nachladen nach ausdrücklicher Nutzerfreigabe alle 30 Minuten aktiviert und gerätegebunden gespeichert. Keine Lese-/Wiederaufnahmefehler beim Test; frischer Liveempfang und aktive Aufnahme bestätigt. Kein weiterer Neustart nötig.
+- Als Nächstes: ersten tatsächlich zeitplangesteuerten Lauf prüfen, anschließend längeren Betrieb und Wiederanlauf beobachten. Ein einzelner automatischer Test beweist noch keinen dauerhaften Zeitplanbetrieb.
+- Long-Range-Code 0 bleibt unbestätigt. Keine weiteren Start-/Uhrsetzversuche dafür nötig. Alte Archive und Zeitzuordnungen bleiben erhalten; keine erfundene Batterieleergrenze.
 
 ## Bestätigte Änderungen / aktueller Stand
 - Windows einschließlich früher Machbarkeitsprüfung zurückgestellt, bis Linux funktioniert.

@@ -8,7 +8,8 @@ V0.9.9 ergänzt beschriftete Feuchtegrenzen und farbige Orientierungsbereiche im
 
 V0.9.10 korrigiert die nginx-Beispielgrenze für größere Einstellungsimporte und erklärt Anmelde-, Upload- und Proxyfehler verständlich. Bestehende nginx-Konfigurationen benötigen die gesonderte Anpassung gemäß [Betriebshinweisen](docs/BETRIEB.md).
 
-V0.9.18 vorbereitet: ausdrückliche Auswahl des Aufzeichnungszyklus zum Nachladen und einmaliger Test des automatischen Lesepfads. Aufnahme läuft mit 25 Minuten Intervall und korrigierter Uhr; neue Vollbasis mit 20 Werten vollständig gesichert und geprüft, erste Messzeit passt zum bestätigten Start. Alte Archive erhalten. Nach Dienstneustart neue Basis wählen und Zugriff prüfen; wiederkehrende Historienautomatik bleibt vorerst aus.
+V0.9.18 läuft: automatische inkrementelle Auslesung am echten Gerät erfolgreich, 24 neue Werte zu insgesamt 44 ergänzt und geprüft. Neuer Aufzeichnungszyklus ausdrücklich gewählt, frühere Archive erhalten. Nach Nutzerfreigabe Nachladen alle 30 Minuten eingeschaltet und gespeichert; erster zeitplangesteuerter Lauf noch zu prüfen. Geräteuhr korrigiert, Aufzeichnung weiter im 25-Minuten-Intervall, Liveempfang frisch.
+
 
 
 

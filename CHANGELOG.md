@@ -2,6 +2,9 @@
 
 ## 0.9.18-dev · 2026-12-02
 
+- V0.9.18 läuft. Neue geprüfte 20-Werte-Basis ausdrücklich gewählt; echter einmaliger automatischer Lesepfad ohne Tasten erfolgreich: 24 neue Werte plus 16 bestätigte Überlappungswerte empfangen, 44 im Gesamtstand, range. Ursprüngliches 20-Werte-Präfix unverändert, separate Archivdiagnose ohne Befund, Auswahl folgt eindeutig dem neuen Stand. Keine Lese-/Wiederaufnahmefehler, frisches Advertising zeichnet weiterhin auf.
+- Nutzer aktiviert anschließend ausdrücklich wiederkehrendes Nachladen alle 30 Minuten. Gerätebindung, Auswahl und Intervall dauerhaft gespeichert/zurückgelesen; nächster Versuch geplant, keine Speicherfehler. Erster tatsächlicher Zeitplanlauf und längerer Betrieb noch nicht nachgewiesen. Geräteaufzeichnung weiter 25 Minuten; keine Start-/Stop-/Uhr-/Save-Befehle in diesem Ablauf. Kein Dienstneustart erforderlich.
+
 - Neue laufende Aufzeichnung vollständig rein lesend gesichert: 20/20 Werte im 1500-Sekunden-Raster, Archivdiagnose ohne Befund. Erster Gerätekalenderwert passt mit etwa drei Sekunden Abstand zum bestätigten Start bei programmierter deutscher Ortszeit; Getter-/Historienkorrelation separat erfolgreich. Keine alten Zeitzuordnungen geändert, keine neue UTC-Zuordnung behauptet.
 - Echte Automatikvorbereitung zeigt mehrere erhaltene Aufzeichnungszyklen; bisherige automatische Basiswahl sperrt deshalb korrekt. Neue explizite Zyklusauswahl für Nachladen ergänzt, ohne Archive zu löschen oder zu verändern. Auswahl folgt ausschließlich eindeutigen exakten Präfixfortsetzungen; widersprüchliche Verzweigungen bleiben gesperrt. Zustand atomar als separater Metadatenindex gespeichert, Import-/Messdaten bleiben unverändert.
 - Geschützte API und kleine Webauswahl mit Basisstatus ergänzt. Einmaliger Test nutzt den echten automatischen inkrementellen Lesepfad, aktiviert keinen Zeitplan und sendet keine Logger-Schreibbefehle. Historienautomatik bleibt ausgeschaltet.
