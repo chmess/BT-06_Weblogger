@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const nodes=new Map();
+const select={options:[],value:'',replaceChildren(){this.options=[];},append(...items){this.options.push(...items);}};
+nodes.set('#sync-basis',select);
+const context=vm.createContext({document:{querySelector:key=>{if(!nodes.has(key))nodes.set(key,{});return nodes.get(key);},createElement:()=>({})}});
+const source=await readFile(new URL('../web/js/app.js',import.meta.url),'utf8');
+vm.runInContext(source.replace(/\nguard\(main\)\(\);\s*$/,'\n'),context);
+vm.runInContext("state.live={config:{device:{id:'12345678'}}};state.sync={state:'idle'}",context);
+const option=(id,members=[id])=>({id,member_ids:members,count:20,first_device_calendar:'2027-01-01T00:00:00',last_device_calendar:'2027-01-01T07:55:00'});
+context.fixture={available:true,selected_snapshot:'a',options:[option('a'),option('b')]};
+vm.runInContext('renderSyncBasis(fixture)',context);assert.equal(select.value,'a');assert.equal(nodes.get('#autosync-test').disabled,false);
+select.value='b';vm.runInContext('renderSyncBasis(fixture)',context);assert.equal(select.value,'b');
+context.fixture.options=[option('c',['a','c']),option('b')];vm.runInContext('renderSyncBasis(fixture,true)',context);assert.equal(select.value,'c');
+context.fixture.available=false;vm.runInContext('renderSyncBasis(fixture)',context);assert.equal(nodes.get('#autosync-test').disabled,true);
+vm.runInContext("state.sync={state:'running'};renderSyncBasis(fixture)",context);assert.equal(select.disabled,true);assert.equal(nodes.get('#sync-basis-save').disabled,true);
+console.log('Basis display checked: selected cycle, unsaved choice preserved, unique extension, unavailable/busy controls.');

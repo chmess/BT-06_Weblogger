@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .history_protocol import HistoryDecoder, history_record
 from .storage import csv_text, decimal, identifier, parse_time
+from .settings import atomic_json
 
 HISTORY_FIELDS = ['Schema', 'DatensatzID', 'Zeitstempel', 'Temperatur', 'Feuchte', 'Batterie', 'RSSI',
                   'Quelle', 'Messstelle', 'Qualitaet', 'GeraeteSekunden', 'Geraetekalender',
@@ -256,8 +257,47 @@ class HistoryStore:
             self._series_cache = (signature, deepcopy(heads))
             return heads
 
-    def incremental_base(self, logger):
+    def _base_selections(self):
+        path=self.root/'incremental-bases.json'
+        if not path.exists():return {}
+        if path.stat().st_size>65536:raise ValueError('Nachladeauswahl zu groß.')
+        value=json.loads(path.read_text())
+        if (not isinstance(value,dict) or set(value)!={'schema_version','selections'}
+                or type(value['schema_version']) is not int or value['schema_version']!=1
+                or not isinstance(value['selections'],dict)):raise ValueError('Nachladeauswahl beschädigt.')
+        for logger,snapshot in value['selections'].items():
+            if not isinstance(snapshot,str):raise ValueError('Ungültige Nachladeauswahl.')
+            self._folder(logger,snapshot)
+        return value['selections']
+
+    def select_incremental_base(self,logger,snapshot):
+        with self.lock:
+            self._folder(logger,'0'*64)
+            selections=self._base_selections()
+            if snapshot is None:selections.pop(logger,None)
+            else:
+                if not isinstance(snapshot,str):raise ValueError('Nachladebasis benötigt eine Inhaltskennung oder null.')
+                self._folder(logger,snapshot)
+                if self.incremental_base(logger,snapshot) is None:raise ValueError('Gewählter Zyklus hat keine eindeutige geprüfte Nachladebasis mit mindestens 16 Werten.')
+                selections[logger]=snapshot
+            value={'schema_version':1,'selections':selections}
+            if len((json.dumps(value,indent=2)+'\n').encode())>65536:raise ValueError('Nachladeauswahl zu groß.')
+            atomic_json(self.root/'incremental-bases.json',value)
+
+    def incremental_status(self,logger):
+        with self.lock:
+            self._folder(logger,'0'*64);selected=self._base_selections().get(logger)
+            heads=[head for head in self.series() if head['logger']==logger]
+            base=self.incremental_base(logger)
+            return {'selected_snapshot':selected,'resolved_snapshot':base['snapshot'] if base else None,
+                    'available':base is not None,'options':[{key:head[key] for key in ('id','member_ids','count','first_device_calendar','last_device_calendar','interval_seconds')} for head in heads]}
+
+    def incremental_base(self, logger, snapshot=None):
+        self._folder(logger,'0'*64)
+        snapshot=self._base_selections().get(logger) if snapshot is None else snapshot
+        if snapshot is not None:self._folder(logger,snapshot)
         heads = [head for head in self.series() if head['logger'] == logger]
+        if snapshot is not None:heads=[head for head in heads if snapshot in head['member_ids']]
         if len(heads) != 1 or heads[0]['count'] < OVERLAP or heads[0]['interval_seconds'] < 2:
             return None
         meta = heads[0]

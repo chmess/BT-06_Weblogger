@@ -1,4 +1,4 @@
-# HTTP-API · V0.9.17-dev
+# HTTP-API · V0.9.18-dev
 
 Alle Routen relativ zum konfigurierten Basispfad (z. B. `/klima`). JSON, keine CORS-Freigabe. Host muss zu Loopback-Port oder ausdrücklich konfigurierter Proxy-Origin passen. Alle POSTs benötigen `Content-Type: application/json`, passende `Origin` und `X-CSRF-Token` aus der Sitzung. JSON-Limit 16 KiB; nur die Einstellungsimport-Vorschau erlaubt 8 MiB plus 8 KiB Hülle. Fehler: `{ "error": "..." }`.
 
@@ -343,3 +343,12 @@ Bei bestätigten leeren Zehnbyte-Metadaten gilt der bisherige leere Umfangsbeleg
 Initialstatus nach positivem Start-ACK bedeutet `recording-start-pending`, niemals aktive Aufnahme. `/api/recording/verify` darf ausschließlich lesen; ein aktiver Getter oder frischer passender Funkübergang bleibt erforderlich. Die technische Vorbereitung sendet keinen Start und die Software startet nicht automatisch nach Dienstneustart.
 
 Die Uhr-Webanzeige liest zusätzlich `/api/clock`, bindet bestätigte Berichte an Gerätekennung/Firmware und passenden Beobachtungszeitraum und benennt die Bestätigung als vergangenes Ereignis. Ein späterer Abfragestand ist keine neue automatische Uhrkalibrierung; frühere Historienzeitzuordnungen bleiben unberührt.
+
+
+## Aufzeichnungszyklus zum Nachladen · V0.9.18
+
+- `GET /api/sync/basis`: Status des ausgewählten Loggers mit `selected_snapshot`, `resolved_snapshot`, `available` und `options`. Jede Option enthält `id`, `member_ids`, Umfang, Kalendergrenzen und Intervall. Ohne ausgewählten Logger leere Optionen. Keine Loggerkommunikation.
+- `POST /api/sync/basis`: genau `{"snapshot":"Inhaltskennung"}` oder `{"snapshot":null}`. Ausgewählter Logger, eindeutige geprüfte Reihe und mindestens 16 Werte am aufgelösten Stand erforderlich. Null entfernt nur die feste Auswahl. Automatikaktivierung und Originalarchive bleiben unverändert. Gemeinsame Auftragssperre/CSRF/Origin gelten.
+- `POST /api/sync/test`: genau `{}` startet einmal `incremental` mit `automatic:true`, also denselben Leser und dieselben Verbindungsbudgets wie die Automatik. Kein Zeitplan, keine dauerhafte Aktivierung und keine Änderung der Automatikstatistik. Ergebnis unter `/api/sync`; kein eigener Start-/Stop-/Setterbefehl am Logger. Der Hostempfang pausiert wie bei jedem GATT-Leseauftrag kurz und wird wieder aufgenommen.
+
+Die Auswahl wird atomar unter `data/history/incremental-bases.json` gespeichert. Sie ist eine explizite Zuordnung, kein Messdatenimport. Ein gewählter Stand darf nur genau einer Reihe mit identischem Rohdatenpräfix angehören. Neue eindeutige Fortsetzungen werden verfolgt, zwei widersprüchliche Nachfolger sperren wieder. Fehlende/beschädigte Auswahl wird nicht durch Auswahl des neuesten oder größten Archivs ersetzt. Ohne feste Auswahl gilt weiterhin ausschließlich eine einzige eindeutige Reihe pro Logger. Datenprüfsummen, 16-Werte-Überlappung und Geräte-Metadatenabgleich bleiben verpflichtend.

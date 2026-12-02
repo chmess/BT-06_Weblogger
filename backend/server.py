@@ -242,6 +242,9 @@ def handler_for(app):
                     else:self.send_csv(app.events.rows(**filters),EVENT_FIELDS,"bt06-ereignisse.csv")
                 elif path == "/api/loggers":
                     self.send(200, {"loggers": app.loggers()})
+                elif path == "/api/sync/basis":
+                    selected=app.receiver.status()['config']['device']
+                    self.send(200,app.history_store.incremental_status('bt06-'+selected['id']) if selected else {'selected_snapshot':None,'resolved_snapshot':None,'available':False,'options':[]})
                 elif path == "/api/sync":
                     self.send(200, app.sync.status())
                 elif path == "/api/snapshots":
@@ -392,7 +395,7 @@ def handler_for(app):
                     self.send(413, {"error": "JSON-Anfrage außerhalb der erlaubten Größe."})
                     return
                 value = json.loads(self.rfile.read(length))
-                controlled = path in {"/api/clock/prepare", "/api/clock/apply", "/api/clock/cancel", "/api/ble", "/api/live/start", "/api/live/stop", "/api/sync", "/api/autosync", "/api/device-settings/read", "/api/device-settings/preview", "/api/device-settings/prepare", "/api/device-settings/apply", "/api/device-settings/cancel", "/api/device-settings/verify", "/api/recording/prepare", "/api/recording/start", "/api/recording/cancel", "/api/recording/verify"}
+                controlled = path in {"/api/sync/basis", "/api/sync/test", "/api/clock/prepare", "/api/clock/apply", "/api/clock/cancel", "/api/ble", "/api/live/start", "/api/live/stop", "/api/sync", "/api/autosync", "/api/device-settings/read", "/api/device-settings/preview", "/api/device-settings/prepare", "/api/device-settings/apply", "/api/device-settings/cancel", "/api/device-settings/verify", "/api/recording/prepare", "/api/recording/start", "/api/recording/cancel", "/api/recording/verify"}
                 with app.control_lock if controlled else nullcontext():
                     if controlled and path != "/api/autosync" and app.sync.busy():
                         raise BusyError("Historienlesen läuft. Bluetooth-Steuerung nach Abschluss wieder verfügbar.")
@@ -449,6 +452,17 @@ def handler_for(app):
                         if app.bluetooth.status()["state"] == "running":
                             raise BusyError("Bluetooth-Diagnose läuft bereits.")
                         self.send(202, app.sync.start({"mode": "settings"}))
+                    elif path == "/api/sync/basis":
+                        selected=app.receiver.status()['config']['device']
+                        if not selected or not isinstance(value,dict) or set(value)!={'snapshot'}:
+                            raise ValueError('Nachladebasis benötigt ausgewählten Logger und snapshot (oder null).')
+                        logger='bt06-'+selected['id']
+                        app.history_store.select_incremental_base(logger,value['snapshot'])
+                        self.send(200,app.history_store.incremental_status(logger))
+                    elif path == "/api/sync/test":
+                        if value!={}:raise ValueError('Einmaliger automatischer Lesetest benötigt ein leeres Objekt.')
+                        if app.bluetooth.status()['state']=='running':raise BusyError('Bluetooth-Diagnose läuft bereits.')
+                        self.send(202,app.sync.start({'mode':'incremental'},automatic=True))
                     elif path == "/api/sync":
                         if app.bluetooth.status()["state"] == "running":
                             raise BusyError("Bluetooth-Diagnose läuft bereits.")

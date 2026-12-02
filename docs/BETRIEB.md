@@ -171,3 +171,10 @@ Die Uhranzeige benennt den Zeitstand der letzten gespeicherten Abfrage und die l
 
 
 Der ausdrücklich beauftragte neue Start wurde unter V0.9.17 erfolgreich ausgeführt: 25-Minuten-Intervall, genau ein START und aktive Aufzeichnung anschließend sowohl über GATT als auch frisches Advertising bestätigt. Aktuell keinen weiteren Start senden; ein Dienstneustart ist dafür nicht nötig. Nächster Geräteauftrag ist rein lesend: neue Historienbasis, sobald neue Werte verfügbar sind, und anschließend Nachladen prüfen. Historienautomatik bis zu dieser Prüfung ausgeschaltet lassen.
+
+
+## Mehrere erhaltene Aufzeichnungszyklen · V0.9.18
+
+Nach `sudo systemctl restart bt06-weblogger.service` unter „Automatische Synchronisation“ den neuen Aufzeichnungszyklus anhand Beginn/Ende/Umfang wählen und „Basis speichern“. Das archiviert oder löscht keine Werte und aktiviert keine Automatik. Eindeutige Fortsetzungen derselben Reihe werden verfolgt; bei widersprüchlichen Fortsetzungen wird Nachladen wieder gesperrt.
+
+„Automatischen Zugriff einmal prüfen“ verwendet genau den automatischen inkrementellen Lesepfad, ohne Zeitplan zu aktivieren. Ein erfolgreicher Versuch ohne neue Werte bestätigt zunächst nur Zugriff und Überlappung. Tatsächliches Anhängen neuer Werte und spätere wiederkehrende Versuche gesondert prüfen. Alte Zyklen nicht löschen, um die Basiswahl zu vereinfachen. Aktuelle Aufnahme, Geräteuhr und Aufzeichnungsintervall bleiben unverändert.

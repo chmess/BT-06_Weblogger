@@ -7,11 +7,11 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 - Bisherige Geschwindigkeit ist vorerst ausreichend. Weitere Erstabfrage-Optimierung ist kein V1.0-Blocker.
 - Vorrang haben Geräteuhr, Funkmodus/Long Range und zuverlässiger automatischer Historienzugriff.
 
-## Aktueller Gerätestand · V0.9.17 läuft
-- Geräteuhr erfolgreich korrigiert und zurückgelesen; verständliche Uhranzeige aktiv. Aufzeichnung auf ausdrückliche Nutzeranweisung gestartet: genau ein START, GATT-Status 16 und frisches Advertising „zeichnet auf“ bestätigt.
-- Aufzeichnungsintervall 25 Minuten, Sendeintervall 1 Sekunde. Frischer Liveempfang ohne Wiederaufnahmefehler, frühere Hostarchive erhalten. Aktueller unbekannter Altbestandverlust war ausdrücklich freigegeben und protokolliert.
-- Als Nächstes: nach verfügbaren neuen Gerätemesswerten vollständige neue Historienbasis lesen, Zeitkorrelation des neuen Zyklus unabhängig prüfen und automatisches Nachladen am laufenden Gerät testen. Kein weiterer Aufzeichnungsstart und keine neue Uhrkorrektur dafür nötig.
-- Long-Range-Code 0 bleibt unbestätigt, Historienautomatik bis zum Nachladenachweis ausgeschaltet. Alte Historienzeitzuordnungen und private Batteriebeobachtung bleiben unverändert.
+## Aktueller Gerätestand · V0.9.18 vorbereitet
+- Aufzeichnung läuft seit bestätigtem Einmalstart mit 25 Minuten Intervall, Sendeintervall 1 Sekunde, Uhr korrigiert. Neue Vollbasis mit 20 Werten gesichert und separat auf Integrität geprüft; erste Messzeit passt bis auf etwa drei Sekunden zum Start in deutscher Ortszeit. Frühere Archive bleiben erhalten.
+- V0.9.17 läuft. Mehrere erhaltene Aufzeichnungszyklen sperren die bisherige automatische Basiswahl. V0.9.18 ergänzt eine ausdrückliche Zyklusauswahl mit eindeutigem Präfixnachweis sowie einen einmaligen Test des automatischen Lesepfads ohne Zeitplanaktivierung.
+- 30 gezielte Tests plus Auswahl-Bedienprüfung bestanden. Nach Dienstneustart neue Basis auswählen und einmaligen automatischen Zugriff am echten Gerät prüfen; danach tatsächliches Anhängen neuer Werte nachweisen und erst anschließend wiederkehrende Automatik aktivieren.
+- Kein weiterer Start, Stopp oder Uhrschreibversuch dafür nötig. Long-Range-Code 0 bleibt unbestätigt; Historienautomatik aktuell aus. Keine rückwirkenden Änderungen alter Zeitzuordnungen und keine erfundene Batterieleergrenze.
 
 ## Bestätigte Änderungen / aktueller Stand
 - Windows einschließlich früher Machbarkeitsprüfung zurückgestellt, bis Linux funktioniert.

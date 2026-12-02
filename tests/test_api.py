@@ -589,6 +589,32 @@ class ApiTests(unittest.TestCase):
                     self.assertEqual(self.request('/klima/api/clock/'+route,body,self.auth())[0],409)
                 self.assertEqual(call.call_count,1)
 
+    def test_selected_basis_and_single_automatic_read_keep_control_guards(self):
+        from backend.common.history_store import HistoryStore
+        from backend.common.history_capture import decode_capture
+        from history_fixture import capture
+        with tempfile.TemporaryDirectory() as folder:
+            store=HistoryStore(Path(folder));seconds=[1700000000+i*600 for i in range(20)]
+            first=store.publish('12345678',**decode_capture(capture(seconds)))
+            store.publish('12345678',**decode_capture(capture([s+100000 for s in seconds])))
+            selected={'device':{'id':'12345678'}}
+            with patch.object(self.app,'history_store',store),patch.object(self.app.receiver,'status',return_value={'config':selected}),patch.object(self.app.bluetooth,'status',return_value={'state':'idle'}):
+                self.assertFalse(json.loads(self.request('/klima/api/sync/basis')[2])['available'])
+                request={'snapshot':first['id']}
+                self.assertEqual(self.request('/klima/api/sync/basis',request)[0],403)
+                self.assertEqual(self.request('/klima/api/sync/basis',{'snapshot':17},self.auth())[0],400)
+                status,_,payload=self.request('/klima/api/sync/basis',request,self.auth())
+                self.assertEqual(status,200);self.assertEqual(json.loads(payload)['resolved_snapshot'],first['id'])
+                enabled=self.app.auto_sync.config['enabled']
+                with patch.object(self.app.sync,'start',return_value={'state':'running'}) as start:
+                    self.assertEqual(self.request('/klima/api/sync/test',{})[0],403);start.assert_not_called()
+                    self.assertEqual(self.request('/klima/api/sync/test',{},self.auth())[0],202)
+                    start.assert_called_once_with({'mode':'incremental'},automatic=True)
+                    self.assertEqual(self.app.auto_sync.config['enabled'],enabled)
+                with patch.object(self.app.sync,'busy',return_value=True):
+                    for route,body in (('sync/basis',request),('sync/test',{})):
+                        self.assertEqual(self.request('/klima/api/'+route,body,self.auth())[0],409)
+
 
 if __name__ == "__main__":
     unittest.main()

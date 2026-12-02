@@ -220,6 +220,10 @@
       <p id="sync-button-signal" class="simulation-notice" hidden><strong>Jetzt kurz START, danach kurz STOP antippen.</strong> Nicht halten. Das öffnet das kurze Verbindungsfenster. Handy-App vorher trennen.</p>
       <p class="hint">Die Gerätezeit wird unverändert übernommen und als ungeprüft gekennzeichnet. Nachladen prüft die letzten 16 gespeicherten Werte erneut und ergänzt nur passende neue Messungen. Ohne geeignete Basis wird vollständig gelesen. Übereinstimmende Fortsetzungen erscheinen als ein Verlauf, frühere Einzelstände bleiben erreichbar. Automatische Versuche sind separat einschaltbar.</p>
       <details><summary>Automatische Synchronisation</summary>
+        <form id="sync-basis-form">
+          <div class="toolbar"><label>Aufzeichnungszyklus zum Nachladen<select id="sync-basis"></select></label><button id="sync-basis-save" type="submit">Basis speichern</button><button id="autosync-test" type="button" class="secondary">Automatischen Zugriff einmal prüfen</button></div>
+        </form>
+        <p id="sync-basis-status" class="hint" role="status">Nachladebasis wird geprüft …</p>
         <form id="autosync-form">
           <label class="inline-check"><input id="autosync-enabled" type="checkbox"> Automatische Nachladeversuche für den ausgewählten Logger aktivieren</label>
           <div class="toolbar"><label>Intervall in Minuten<input id="autosync-interval" type="number" value="30" min="15" max="1440" required></label><button type="submit">Automatik speichern</button></div>

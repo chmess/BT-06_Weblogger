@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.9.18-dev · 2026-12-02
+
+- Neue laufende Aufzeichnung vollständig rein lesend gesichert: 20/20 Werte im 1500-Sekunden-Raster, Archivdiagnose ohne Befund. Erster Gerätekalenderwert passt mit etwa drei Sekunden Abstand zum bestätigten Start bei programmierter deutscher Ortszeit; Getter-/Historienkorrelation separat erfolgreich. Keine alten Zeitzuordnungen geändert, keine neue UTC-Zuordnung behauptet.
+- Echte Automatikvorbereitung zeigt mehrere erhaltene Aufzeichnungszyklen; bisherige automatische Basiswahl sperrt deshalb korrekt. Neue explizite Zyklusauswahl für Nachladen ergänzt, ohne Archive zu löschen oder zu verändern. Auswahl folgt ausschließlich eindeutigen exakten Präfixfortsetzungen; widersprüchliche Verzweigungen bleiben gesperrt. Zustand atomar als separater Metadatenindex gespeichert, Import-/Messdaten bleiben unverändert.
+- Geschützte API und kleine Webauswahl mit Basisstatus ergänzt. Einmaliger Test nutzt den echten automatischen inkrementellen Lesepfad, aktiviert keinen Zeitplan und sendet keine Logger-Schreibbefehle. Historienautomatik bleibt ausgeschaltet.
+- 30 gezielte Speicher-/Nachlade-/Automatik-/Auftrags-/API-Prüfungen bestanden; ergänzende Auswahl-Bedienprüfung und JavaScript-Syntax bestanden. Keine echte neue Auswahl gespeichert und kein automatischer Lesetest am Gerät ausgeführt. Aktivierung nach Dienstneustart, dann neuen Zyklus ausdrücklich auswählen und Lesetest ausführen.
+
 ## 0.9.17-dev · 2026-12-01
 
 - Nutzer fordert neue Aufzeichnung ausdrücklich an. Echte frische Startvorbereitung mit exaktem Initialstatus und frischem inaktivem Advertising erfolgreich; bekannte Umfangsverweigerung mit akzeptiertem Verlust unbekannter Gerätedaten und geprüftem Altarchiv belegt. Genau ein START gesendet und quittiert; vollständiges Rücklesen bestätigt Status 16 und unverändertes 1500-Sekunden-Intervall. Journal recording, Prüfung über GATT; anschließender passiver Livecheck frisch und „zeichnet auf“, keine Wiederaufnahmefehler. Geräteuhr aktuell, keine zusätzlichen Setter/Save-/Stop-Befehle. Neue Historienbasis und automatische Nachladeprüfung bleiben offen. Kein Dienstneustart für diese Dokumentation nötig.

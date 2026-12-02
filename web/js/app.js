@@ -745,8 +745,21 @@ async function refreshRecording() {
   } catch(error){state.recording=null;$('#recording-status').textContent=error.message;$('#recording-confirmation').hidden=true;}
   recordingControls();
 }
+function renderSyncBasis(data,fill=false) {
+  const select=$('#sync-basis'),hadOptions=select.options.length>0,previous=select.value;
+  select.replaceChildren();const automatic=element('option','Ohne feste Auswahl · nur eindeutiger Zyklus');automatic.value='';select.append(automatic);
+  for(const item of data.options){const option=element('option',`${item.first_device_calendar.replace('T',' ')} – ${item.last_device_calendar.replace('T',' ')} · ${item.count} Werte`);option.value=item.id;select.append(option);}
+  const desired=!fill&&hadOptions?previous:data.selected_snapshot;
+  select.value=data.options.find(item=>item.member_ids.includes(desired))?.id||'';
+  const busy=state.sync?.state==='running';select.disabled=busy||!state.live?.config.device;
+  $('#sync-basis-save').disabled=select.disabled;$('#autosync-test').disabled=busy||!data.available;
+  $('#sync-basis-status').textContent=data.available?(data.selected_snapshot?'Gewählter Aufzeichnungszyklus ist zum Nachladen bereit.':'Eindeutiger Aufzeichnungszyklus ist zum Nachladen bereit.'):'Keine eindeutige Basis mit mindestens 16 Werten. Vollständig auslesen und bei mehreren Zyklen eine Basis wählen.';
+}
+async function refreshSyncBasis(fill=false) {
+  try{renderSyncBasis(await api('sync/basis'),fill);}catch(error){$('#sync-basis-status').textContent=error.message;$('#autosync-test').disabled=true;}
+}
 async function refreshAutoSync(fill=false) {
-  const data=await api('autosync');state.autoSync=data;
+  const data=await api('autosync');state.autoSync=data;await refreshSyncBasis(fill);
   if(fill){$('#autosync-enabled').checked=data.config.enabled;$('#autosync-interval').value=data.config.interval_minutes;}
   $('#autosync-enabled').disabled=!state.live?.config.device;
   const next=data.next_in_seconds==null?'':`Nächster Versuch in ${Math.ceil(data.next_in_seconds/60)} min`;
@@ -866,6 +879,8 @@ async function main() {
   document.addEventListener('fullscreenchange',()=>{state.chart?.resize();$('#chart-fullscreen').textContent=document.fullscreenElement?'Vollbild verlassen':'Vollbild';});
   $('#chart-export-assigned').addEventListener('click',guard(()=>{if(!state.query||!state.timeAssignment?.timezone_confirmed)throw new Error('Zuerst Historienstand mit bestätigter Zeitzone laden.');const query=new URLSearchParams(state.query);query.set('time_basis','assigned');const link=document.createElement('a');link.href=`api/export?${query}`;link.click();}));
   $('#timezone-form').addEventListener('submit',guard(async event=>{event.preventDefault();if(state.source!=='device'||!state.snapshot)throw new Error('Zuerst einen Historienstand auswählen.');await post('time-assignment',{logger:state.logger,snapshot:state.snapshot.id,timezone:$('#history-timezone').value,timezone_confirmed:$('#timezone-confirmed').checked});$('#timezone-confirmed').checked=false;await loadHistory(true);notice('Zeitzone für diesen Historienstand bestätigt. Datum bleibt ungeprüft; Originaldateien erhalten.');}));
+  $('#sync-basis-form').addEventListener('submit',guard(async event=>{event.preventDefault();await post('sync/basis',{snapshot:$('#sync-basis').value||null});await refreshSyncBasis(true);notice('Nachladebasis gespeichert. Archive und Automatikaktivierung bleiben erhalten.');}));
+  $('#autosync-test').addEventListener('click',guard(async()=>{await post('sync/test',{});await refreshSync();}));
   $('#autosync-form').addEventListener('submit',guard(async event=>{event.preventDefault();await post('autosync',{enabled:$('#autosync-enabled').checked,interval_minutes:Number($('#autosync-interval').value)});await refreshAutoSync(true);notice(state.autoSync.config.enabled?'Automatische Nachladeversuche gespeichert. Erster Versuch nach Ablauf des Intervalls.':'Automatische Nachladeversuche ausgeschaltet.');}));
   $('#device-settings-read').addEventListener('click',guard(async()=>{await post('device-settings/read',{});await refreshSync();await refreshLive();await refreshBluetooth();}));
   $('#device-settings-draft').addEventListener('submit',guard(previewDeviceDraft));
