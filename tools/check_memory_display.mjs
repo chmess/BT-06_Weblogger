@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const context=vm.createContext({document:{querySelector:()=>({})}});
+const source=await readFile(new URL('../web/js/app.js',import.meta.url),'utf8');
+vm.runInContext(source.replace(/\nguard\(main\)\(\);\s*$/,'\n'),context);
+context.memory={capacity_records:32000,nominal_days:555.555,archived_count:52,archived_percent:0.1625,archived_at:'2027-01-02T03:04:05+00:00',nominal_unfilled_days:554.65,remaining_seconds:null};
+const original=JSON.stringify(context.memory),text=vm.runInContext('deviceMemoryText(memory)',context);
+for(const part of ['32.000','52','Stand','554,7','Nennkapazität','ungeprüft'])assert.ok(text.includes(part),part);
+assert.equal(JSON.stringify(context.memory),original);assert.equal(vm.runInContext('deviceMemoryText(null)',context),'');
+context.unknown={capacity_records:32000,nominal_days:555.555,remaining_seconds:null};
+assert.ok(!vm.runInContext('deviceMemoryText(unknown)',context).includes('Zuletzt gesichert'));
+context.unknown.inventory_error='Belegung unbekannt';assert.ok(vm.runInContext('deviceMemoryText(unknown)',context).includes('Belegung unbekannt'));
+console.log('Memory display checked: dated archived count, nominal estimate, uncertainty, missing/error states, immutable input.');

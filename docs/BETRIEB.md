@@ -184,3 +184,10 @@ V0.9.18 ist aktiv. Der neue Zyklus wurde ausdrücklich gewählt; der automatisch
 
 
 Mehrere echte Zeitplanläufe und selbstständige Fortsetzung nach einem beobachteten Systemneustart sind unter V0.9.18 inzwischen nachgewiesen. Gerätebindung/Zykluswahl blieben erhalten, aktuelle Archivkette ohne Befund. Weiterhin laufen lassen; für diese Beobachtung weder neu starten noch die Loggeraufzeichnung erneut starten. Längeren Betrieb separat beobachten; ein kontrollierter Stromausfalltest wurde nicht durchgeführt.
+
+
+## Speicheranzeige · V0.9.19
+
+Die Anzeige verwendet den letzten integritätsgeprüften Stand des gewählten Aufzeichnungszyklus. Umfang und Zeitpunkt beachten: Seitdem kann der Logger weitere Werte aufgezeichnet haben. Die Rechnung bis 32.000 Werte beschreibt nur die Hersteller-Nennkapazität bei gleichem Intervall. Sie sagt nicht, wann die Aufzeichnung endet oder welche Daten überschrieben werden; eine garantierte freie Restdauer bleibt unbekannt. Dafür erfolgt kein neuer GATT-Abruf.
+
+V0.9.19 wurde bereits im Loggerdienst geladen; Empfang, laufende Aufzeichnung und Automatikplanung danach bestätigt. Browserseite zum Laden der aktualisierten Anzeige neu laden. Keine weitere System- oder Geräteaktion nötig. Bei autorisierten späteren Dienstaktualisierungen zuerst laufende Aufträge und fälligen Automatiktermin prüfen; nicht in einen aktiven Leseauftrag eingreifen.

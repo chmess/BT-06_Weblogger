@@ -8,7 +8,7 @@ V0.9.9 ergänzt beschriftete Feuchtegrenzen und farbige Orientierungsbereiche im
 
 V0.9.10 korrigiert die nginx-Beispielgrenze für größere Einstellungsimporte und erklärt Anmelde-, Upload- und Proxyfehler verständlich. Bestehende nginx-Konfigurationen benötigen die gesonderte Anpassung gemäß [Betriebshinweisen](docs/BETRIEB.md).
 
-V0.9.18 läuft: Geräteuhr korrigiert, Aufzeichnung im 25-Minuten-Intervall aktiv und automatische Nachladung alle 30 Minuten nach Nutzerfreigabe eingeschaltet. Mehrere echte Zeitplanläufe sowie selbstständige Fortsetzung nach einem beobachteten Systemneustart nachgewiesen; aktuelle Archivkette und Originalpräfix ohne Befund. Frühere Archive erhalten, Liveempfang frisch. Längerer Betrieb und abschließende Linux-Abnahme bleiben offen.
+V0.9.19 läuft: Speicheranzeige zeigt den zuletzt geprüften Füllstand samt Zeitpunkt und rechnerischer Differenz zur Nennkapazität; tatsächliche freie Restdauer bleibt unbekannt. Geräteuhr korrigiert, Aufzeichnung im 25-Minuten-Intervall aktiv und automatische Nachladung alle 30 Minuten nach Nutzerfreigabe eingeschaltet. Mehrere echte Zeitplanläufe sowie selbstständige Fortsetzung nach einem beobachteten Systemneustart nachgewiesen; aktuelle Archivkette und Originalpräfix ohne Befund. Frühere Archive erhalten, Liveempfang frisch. Längerer Betrieb und abschließende Linux-Abnahme bleiben offen.
 
 
 

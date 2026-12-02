@@ -1,4 +1,4 @@
-# HTTP-API · V0.9.18-dev
+# HTTP-API · V0.9.19-dev
 
 Alle Routen relativ zum konfigurierten Basispfad (z. B. `/klima`). JSON, keine CORS-Freigabe. Host muss zu Loopback-Port oder ausdrücklich konfigurierter Proxy-Origin passen. Alle POSTs benötigen `Content-Type: application/json`, passende `Origin` und `X-CSRF-Token` aus der Sitzung. JSON-Limit 16 KiB; nur die Einstellungsimport-Vorschau erlaubt 8 MiB plus 8 KiB Hülle. Fehler: `{ "error": "..." }`.
 
@@ -352,3 +352,10 @@ Die Uhr-Webanzeige liest zusätzlich `/api/clock`, bindet bestätigte Berichte a
 - `POST /api/sync/test`: genau `{}` startet einmal `incremental` mit `automatic:true`, also denselben Leser und dieselben Verbindungsbudgets wie die Automatik. Kein Zeitplan, keine dauerhafte Aktivierung und keine Änderung der Automatikstatistik. Ergebnis unter `/api/sync`; kein eigener Start-/Stop-/Setterbefehl am Logger. Der Hostempfang pausiert wie bei jedem GATT-Leseauftrag kurz und wird wieder aufgenommen.
 
 Die Auswahl wird atomar unter `data/history/incremental-bases.json` gespeichert. Sie ist eine explizite Zuordnung, kein Messdatenimport. Ein gewählter Stand darf nur genau einer Reihe mit identischem Rohdatenpräfix angehören. Neue eindeutige Fortsetzungen werden verfolgt, zwei widersprüchliche Nachfolger sperren wieder. Fehlende/beschädigte Auswahl wird nicht durch Auswahl des neuesten oder größten Archivs ersetzt. Ohne feste Auswahl gilt weiterhin ausschließlich eine einzige eindeutige Reihe pro Logger. Datenprüfsummen, 16-Werte-Überlappung und Geräte-Metadatenabgleich bleiben verpflichtend.
+
+
+## Gesicherter Speicherstand · V0.9.19
+
+`GET /api/device-settings` ergänzt innerhalb `memory_estimate` optional `archived_count`, `archived_at`, `archived_percent`, `nominal_unfilled_records`, `nominal_unfilled_days` und `inventory_scope:last_verified_selected_history`. Quelle ist ausschließlich der eindeutig aufgelöste und integritätsgeprüfte Nachladezyklus des ausgewählten Loggers. Intervall muss zum gespeicherten Geräteeinstellungsstand passen, Umfang zwischen 0 und 32.000 und Zeitstempel gültig sein.
+
+Die Zusatzfelder beschreiben den gesicherten Abfragestand, keinen aktuellen Hardware-Leerstand. Nennkapazität ist eine Herstellerangabe, keine Bestätigung der tatsächlichen Speicherpolitik. `remaining_seconds` bleibt auch bei bekanntem Archivumfang null. Bei nicht verfügbarer Basis nur nominales Fenster; bei Archivfehler zusätzlich `inventory_error`, während die Geräteeinstellungen weiterhin lesbar bleiben. Kein zusätzlicher BLE-Auftrag, keine Archiv-/Zeitzonenänderung.

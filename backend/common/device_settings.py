@@ -15,10 +15,20 @@ import io
 
 POWER_CODES = {1:-20, 2:-16, 3:-12, 4:-8, 5:-4, 6:0, 7:4, 8:6, 9:8}
 
-def memory_estimate(interval):
+def memory_estimate(interval,archived=None):
     if type(interval) is not int or interval<=0:return None
-    return {'capacity_records':32000,'nominal_seconds':32000*interval,'nominal_days':32000*interval/86400,
+    result={'capacity_records':32000,'nominal_seconds':32000*interval,'nominal_days':32000*interval/86400,
             'source':'Herstellerangabe, rechnerisches Speicherfenster','remaining_seconds':None}
+    if not isinstance(archived,dict):return result
+    count=archived.get('count');stamp=archived.get('imported_at')
+    if (type(count) is not int or not 0<=count<=32000 or type(archived.get('interval_seconds')) is not int
+            or archived['interval_seconds']!=interval):return result
+    try:parse_time(stamp)
+    except (ValueError,TypeError,AttributeError):return result
+    result.update(archived_count=count,archived_at=stamp,archived_percent=count/32000*100,
+                  nominal_unfilled_records=32000-count,nominal_unfilled_days=(32000-count)*interval/86400,
+                  inventory_scope='last_verified_selected_history')
+    return result
 
 UNVERIFIED = ['long_range_mapping', 'start_delay', 'memory_policy', 'stop_button_policy', 'start_mode', 'description', 'access_key']
 SETTINGS_QUERIES=(('device_info',ReadCommand.DEVICE_INFO),('device_clock',ReadCommand.DEVICE_CLOCK),

@@ -502,3 +502,10 @@ Sieben geplante inkrementelle Aufträge seit Aktivierung als task.completed mit 
 Im selben Beobachtungsfenster ein application.started mit V0.9.18. Dienstjournal und Systemstartzeit bestätigen einen tatsächlichen Neustart des Hosts; drei danach geplante Abrufe selbstständig erfolgreich. Kein automatischer systemd-Neustart gezählt, Dienst aktiv/running mit ExecMainStatus 0. Ereignisablage enthält im geprüften Fenster keine error-Ereignisse oder receiver.stale; aktueller Livecheck frisch und zeichnet auf. Ursache/Art des Systemneustarts nicht kontrolliert; keine Stromausfallprüfung oder durchgehend unterbrechungsfreie Langzeitabnahme daraus ableiten.
 
 Ausschließlich bestehende Logs/Archive/Status gelesen, keine neuen Gerätebefehle, keine Softwareänderung, kein zusätzlicher Neustart und keine wiederholte synthetische Suite. Rohbelege und genaue Zeitstempel privat gespeichert.
+
+
+## V0.9.19 · Speicheranzeige aus gesichertem Stand
+
+Elf gezielte Einstellungs-/API-Prüfungen bestanden: bestehende Decoder-/Ablaufregeln sowie historischer Umfang, gültiger Abfragezeitpunkt, rechnerische Differenz und weiterhin unbekannte freie Restdauer. Ungültige/negative/zu große Zähler, abweichendes Intervall und ungültiger Zeitstempel liefern keine Belegungsfelder. Optionaler Archivfehler blockiert die übrige Einstellungsanzeige nicht. JavaScript-Syntax und gezieltes VM-Anzeigewerkzeug bestätigen Zähler/Zeitpunkt, nominale Rechnung, Unsicherheitskennzeichnung, unbekannte/fehlerhafte Zustände und unveränderte Eingangsdaten. Keine Wiederholung kompletter Browser-/Gesamtsuiten.
+
+Bestehenden Loggerdienst ausschließlich bei freiem Auftrag und mehr als einer Minute Abstand zum nächsten Termin neu geladen. Tatsächlich V0.9.19, frischer Empfang, Advertising zeichnet auf, 30-Minuten-Automatik und exakter nächster Termin erhalten. Neue Speicherantwort zeigt den gesicherten 52-Werte-Stand und remaining_seconds null. Keine zusätzlichen Geräte-Schreibbefehle, keine geänderte Aufzeichnung und kein Hostneustart. Ursprüngliche Rohdaten bleiben unverändert.

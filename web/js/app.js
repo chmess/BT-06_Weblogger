@@ -622,9 +622,16 @@ function deviceClockRows(values,proof=null) {
   return [['Gerätekalender · Jahresbasis 1980',values.clock_calendar_1980?values.clock_calendar_1980.replace('T',' ')+' · Herstellerreferenz, ungeprüft':null],
     ['Gerätekalender · Jahresbasis 2000',values.clock_calendar_2000?values.clock_calendar_2000.replace('T',' ')+' · bisherige Historienlesart, ungeprüft':null]];
 }
+function deviceMemoryText(memory) {
+  if(!memory)return '';
+  const parts=[`Rechnerisches Speicherfenster: ca. ${number(memory.nominal_days,1)} Tage bei ${memory.capacity_records.toLocaleString('de-DE')} Werten Nennkapazität (Herstellerangabe).`];
+  if(memory.archived_count!=null){parts.push(`Zuletzt gesichert: ${memory.archived_count.toLocaleString('de-DE')} von ${memory.capacity_records.toLocaleString('de-DE')} Werten (${number(memory.archived_percent,1)} %), Stand ${date(memory.archived_at)}.`);parts.push(`Ab diesem Stand bei gleichem Intervall rechnerisch noch ${number(memory.nominal_unfilled_days,1)} Tage bis zur Nennkapazität.`);}
+  parts.push(memory.inventory_error||'Tatsächlich freie Restdauer und Überschreibverhalten ungeprüft.');
+  return parts.join(' ');
+}
 async function refreshDeviceSettings() {
   const target=$('#device-settings-values');target.replaceChildren();let result,clock=null;try{const replies=await Promise.allSettled([api('device-settings'),api('clock')]);if(replies[0].status!=='fulfilled')throw replies[0].reason;result=replies[0].value;if(replies[1].status==='fulfilled')clock=replies[1].value;}catch(error){updateDeviceDraft(null);$('#device-settings-status').textContent=error.message;return;}const data=result.settings;
-  const memory=result.memory_estimate;$('#device-memory-estimate').textContent=memory?`Rechnerische Speicherdauer: ca. ${number(memory.nominal_days,1)} Tage bei ${memory.capacity_records.toLocaleString('de-DE')} Werten (Herstellerangabe). Tatsächlich freie Restdauer unbekannt.`:'';
+  $('#device-memory-estimate').textContent=deviceMemoryText(result.memory_estimate);
   updateDeviceDraft(data);await refreshConfiguration();await refreshRecording();
   if(!data){$('#device-settings-status').textContent=result.selected?'Für dieses Gerät noch keine gespeicherte Einstellungsabfrage.':'Zuerst einen verifizierten BT06 auswählen.';return;}
   const v=data.values,clockProof=deviceClockProof(data,clock);

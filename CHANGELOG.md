@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.9.19-dev · 2026-12-02
+
+- Speicheranzeige um den zuletzt geprüften Stand der gewählten Nachladebasis erweitert: Umfang, Anteil an der Hersteller-Nennkapazität und ursprünglicher Abfragezeitpunkt. Rechnerische Differenz zur Nennkapazität nur bei passendem Aufzeichnungsintervall; garantiert freie Restdauer bleibt null/unbekannt, Speicher-/Überschreibverhalten wird nicht geraten. Kein neuer Geräteabruf dafür.
+- Fehlende/mehrdeutige Basis, ungültige Werte oder beschädigtes Archiv liefern keine Belegungsbehauptung. Fehler im optionalen Archivstand lassen die sonstigen Geräteeinstellungen weiterhin sichtbar. Originale, Geräteuhr und Aufzeichnungsintervalle unverändert.
+- Elf gezielte Einstellungs-/API-Tests und gezielte Speicher-Anzeigeprüfung bestanden, JavaScript-Syntax geprüft. Bestehenden Loggerdienst im freien Zeitfenster selbst aktualisiert; neue Version, frischer Empfang, aktive Geräteaufzeichnung, erhaltene 30-Minuten-Automatik und unveränderter nächster Termin zurückgelesen. Echte API zeigt gesicherten Umfang 52 bei unbekannter tatsächlicher Restdauer. Kein Hostneustart und keine Geräte-Schreibbefehle.
+
 ## 0.9.18-dev · 2026-12-02
 
 - Zeitplan am echten Gerät nachgewiesen: sieben automatische Durchläufe erfolgreich, Bestand 44 → 52. Bisheriges Originalpräfix unverändert; gesamte aktuelle Archivkette separat ohne Befund geprüft. Keine protokollierten Lese-/Wiederaufnahme-/Empfangs-/Speicherfehler im Beobachtungsfenster, Liveempfang frisch, Gerät zeichnet weiter auf.

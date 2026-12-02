@@ -23,6 +23,16 @@ class SettingsTests(unittest.TestCase):
         self.assertAlmostEqual(estimate['nominal_days'],555.5555555555555)
         self.assertIsNone(estimate['remaining_seconds'])
         self.assertIsNone(memory_estimate(None));self.assertIsNone(memory_estimate(True))
+    def test_memory_inventory_is_historical_and_never_guaranteed_remaining_time(self):
+        archived={'count':52,'interval_seconds':1500,'imported_at':'2027-01-02T03:04:05+00:00'}
+        estimate=memory_estimate(1500,archived)
+        self.assertEqual(estimate['archived_count'],52);self.assertEqual(estimate['nominal_unfilled_records'],31948)
+        self.assertAlmostEqual(estimate['nominal_unfilled_days'],31948*1500/86400)
+        self.assertEqual(estimate['archived_at'],archived['imported_at']);self.assertIsNone(estimate['remaining_seconds'])
+        for change in ({'count':True},{'count':-1},{'count':32001},{'interval_seconds':600},{'imported_at':'invalid'}):
+            value=memory_estimate(1500,{**archived,**change})
+            self.assertNotIn('archived_count',value);self.assertIsNone(value['remaining_seconds'])
+
     def test_only_verified_fields_are_decoded_and_mode_stays_unknown(self):
         result=decode_settings(observation()['payloads']);v=result['values']
         self.assertEqual(result['decode_errors'],{})

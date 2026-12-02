@@ -615,6 +615,24 @@ class ApiTests(unittest.TestCase):
                     for route,body in (('sync/basis',request),('sync/test',{})):
                         self.assertEqual(self.request('/klima/api/'+route,body,self.auth())[0],409)
 
+    def test_memory_inventory_uses_selected_verified_history_and_failure_keeps_settings_visible(self):
+        from types import SimpleNamespace
+        from backend.common.history_store import HistoryStore
+        from backend.common.history_capture import decode_capture
+        from history_fixture import capture
+        with tempfile.TemporaryDirectory() as folder:
+            store=HistoryStore(Path(folder));store.publish('12345678',**decode_capture(capture([1700000000+i*600 for i in range(20)])))
+            settings=SimpleNamespace(latest=lambda device:{'values':{'record_interval_seconds':600}})
+            with patch.object(self.app,'history_store',store),patch.object(self.app,'device_settings',settings),patch.object(self.app.receiver,'status',return_value={'config':{'device':{'id':'12345678'}}}):
+                status,_,payload=self.request('/klima/api/device-settings');data=json.loads(payload)
+                self.assertEqual(status,200);self.assertEqual(data['memory_estimate']['archived_count'],20)
+                self.assertIsNone(data['memory_estimate']['remaining_seconds'])
+                for error in (ValueError,KeyError,TypeError,OSError):
+                    with patch.object(store,'incremental_base',side_effect=error('synthetic damaged archive')):
+                        status,_,payload=self.request('/klima/api/device-settings');data=json.loads(payload)
+                        self.assertEqual(status,200);self.assertEqual(data['settings']['values']['record_interval_seconds'],600)
+                        self.assertIn('inventory_error',data['memory_estimate']);self.assertNotIn('archived_count',data['memory_estimate'])
+
 
 if __name__ == "__main__":
     unittest.main()

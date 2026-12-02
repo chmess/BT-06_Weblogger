@@ -256,8 +256,16 @@ def handler_for(app):
                 elif path == "/api/device-settings":
                     device = app.receiver.status()["config"]["device"]
                     saved=app.device_settings.latest(device['id']) if device else None
+                    interval=saved['values'].get('record_interval_seconds') if saved else None
+                    estimate=memory_estimate(interval)
+                    if estimate:
+                        try:
+                            logger='bt06-'+device['id'];base=app.history_store.incremental_base(logger)
+                            if base:estimate=memory_estimate(interval,app.history_store.metadata(logger,base['snapshot']))
+                        except (ValueError,OSError,KeyError,TypeError):
+                            estimate['inventory_error']='Gesicherter Speicherstand nicht verfügbar; Belegung unbekannt.'
                     self.send(200, {"settings":saved,
-                                    'memory_estimate':memory_estimate(saved['values'].get('record_interval_seconds')) if saved else None,
+                                    'memory_estimate':estimate,
                                     "read_only": True, "selected": device is not None})
                 elif path == "/api/device-settings/configuration":
                     self.send(200, app.configuration.status())
