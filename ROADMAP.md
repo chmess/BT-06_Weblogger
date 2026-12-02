@@ -8,10 +8,10 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 - Vorrang haben Geräteuhr, Funkmodus/Long Range und zuverlässiger automatischer Historienzugriff.
 
 ## Aktueller Gerätestand · V0.9.18 läuft
-- Geräteuhr korrigiert, Aufnahme mit 25 Minuten Intervall aktiv; Sendeintervall 1 Sekunde. Historienbasis ausdrücklich auf neuen Zyklus gesetzt. Echter automatischer Nachladepfad ergänzt 24 neue Werte zu insgesamt 44, inklusive 16 geprüften Überlappungswerten. Vorheriges Präfix unverändert, Archivintegrität ohne Befund, Basis folgt eindeutig der Fortsetzung.
-- Wiederkehrendes Nachladen nach ausdrücklicher Nutzerfreigabe alle 30 Minuten aktiviert und gerätegebunden gespeichert. Keine Lese-/Wiederaufnahmefehler beim Test; frischer Liveempfang und aktive Aufnahme bestätigt. Kein weiterer Neustart nötig.
-- Als Nächstes: ersten tatsächlich zeitplangesteuerten Lauf prüfen, anschließend längeren Betrieb und Wiederanlauf beobachten. Ein einzelner automatischer Test beweist noch keinen dauerhaften Zeitplanbetrieb.
-- Long-Range-Code 0 bleibt unbestätigt. Keine weiteren Start-/Uhrsetzversuche dafür nötig. Alte Archive und Zeitzuordnungen bleiben erhalten; keine erfundene Batterieleergrenze.
+- Geräteuhr korrigiert, Aufnahme mit 25 Minuten Intervall aktiv; Sendeintervall 1 Sekunde. Nachladen alle 30 Minuten aktiv. Sieben echte Zeitplanläufe erfolgreich, zuletzt 52 Werte; altes Präfix und aktuelle Archivintegrität ohne Befund.
+- Wiederanlauf nach tatsächlich beobachtetem Systemneustart bestätigt: drei anschließende geplante Abrufe liefen selbstständig erfolgreich. Dienst aktiv, kein automatischer systemd-Neustart gezählt; keine protokollierten Empfangs-/Speicherfehler im geprüften Zeitraum. Kein weiterer Neustart nötig.
+- Noch offen: längerer Betrieb über weitere Zeiträume und abschließende Linux-Abnahme. Beobachteter Wiederanlauf ersetzt keinen gezielten Stromausfalltest; bislang kein durchgehend unterbrechungsfreier Langzeittest.
+- Gerätefunktionen weiterhin nur soweit belegt: Long-Range-Code 0 unbestätigt, weitere ungesicherte Parameter gesperrt. Keine neuen Start-/Uhrsetzversuche dafür nötig. Alte Archive und Zeitzuordnungen bleiben erhalten; keine erfundene Batterieleergrenze.
 
 ## Bestätigte Änderungen / aktueller Stand
 - Windows einschließlich früher Machbarkeitsprüfung zurückgestellt, bis Linux funktioniert.

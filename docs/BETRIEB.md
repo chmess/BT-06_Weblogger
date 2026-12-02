@@ -181,3 +181,6 @@ Nach `sudo systemctl restart bt06-weblogger.service` unter „Automatische Synch
 
 
 V0.9.18 ist aktiv. Der neue Zyklus wurde ausdrücklich gewählt; der automatische inkrementelle Leser hat einmal ohne Tastensignal erfolgreich 24 neue Werte ergänzt. Auswahl folgt der geprüften Fortsetzung, Gesamtstand 44. Wiederkehrendes Nachladen anschließend nach Nutzerfreigabe alle 30 Minuten aktiviert und gespeichert. Kein weiterer Dienstneustart oder manueller Loggerstart nötig. Nächsten tatsächlich geplanten Lauf über Automatikstatus (`last_attempt_at`, `last_success_at`, `last_error`, `persistence_error`) und Archivfortsetzung prüfen; die laufende Geräteaufzeichnung bleibt bei 25 Minuten.
+
+
+Mehrere echte Zeitplanläufe und selbstständige Fortsetzung nach einem beobachteten Systemneustart sind unter V0.9.18 inzwischen nachgewiesen. Gerätebindung/Zykluswahl blieben erhalten, aktuelle Archivkette ohne Befund. Weiterhin laufen lassen; für diese Beobachtung weder neu starten noch die Loggeraufzeichnung erneut starten. Längeren Betrieb separat beobachten; ein kontrollierter Stromausfalltest wurde nicht durchgeführt.

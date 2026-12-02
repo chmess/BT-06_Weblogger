@@ -2,6 +2,9 @@
 
 ## 0.9.18-dev · 2026-12-02
 
+- Zeitplan am echten Gerät nachgewiesen: sieben automatische Durchläufe erfolgreich, Bestand 44 → 52. Bisheriges Originalpräfix unverändert; gesamte aktuelle Archivkette separat ohne Befund geprüft. Keine protokollierten Lese-/Wiederaufnahme-/Empfangs-/Speicherfehler im Beobachtungsfenster, Liveempfang frisch, Gerät zeichnet weiter auf.
+- Zwischen den Läufen ist ein echter System-/Dienststart beobachtet; anschließend drei geplante Abrufe selbstständig erfolgreich. Gerätebindung und explizite Zykluswahl blieben erhalten. Aktueller Dienst aktiv, automatischer systemd-Neustartzähler 0. Das ist ein beobachteter Wiederanlauf, kein kontrollierter Stromausfalltest und kein durchgehend unterbrechungsfreier Langzeittest. Keine Software-/Geräteänderung oder neuer Neustart nötig.
+
 - V0.9.18 läuft. Neue geprüfte 20-Werte-Basis ausdrücklich gewählt; echter einmaliger automatischer Lesepfad ohne Tasten erfolgreich: 24 neue Werte plus 16 bestätigte Überlappungswerte empfangen, 44 im Gesamtstand, range. Ursprüngliches 20-Werte-Präfix unverändert, separate Archivdiagnose ohne Befund, Auswahl folgt eindeutig dem neuen Stand. Keine Lese-/Wiederaufnahmefehler, frisches Advertising zeichnet weiterhin auf.
 - Nutzer aktiviert anschließend ausdrücklich wiederkehrendes Nachladen alle 30 Minuten. Gerätebindung, Auswahl und Intervall dauerhaft gespeichert/zurückgelesen; nächster Versuch geplant, keine Speicherfehler. Erster tatsächlicher Zeitplanlauf und längerer Betrieb noch nicht nachgewiesen. Geräteaufzeichnung weiter 25 Minuten; keine Start-/Stop-/Uhr-/Save-Befehle in diesem Ablauf. Kein Dienstneustart erforderlich.
 
