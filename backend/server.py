@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from backend import VERSION
+from backend.common.manuals import Manuals,CATALOG
 from backend.common.climate import air_values,calculate
 from backend.common.risk import FIELDS as RISK_FIELDS,options_from_query,analyze
 from backend.common.statistics import summarize
@@ -75,6 +76,7 @@ class Application:
         self.warnings=ClimateWarnings(self.sites,self.events)
         self.receiver = Receiver(self.root / "config/receiver.json", self.live_store, radio_lock,self.events,self.warnings)
         self.control_lock = threading.RLock()
+        self.manuals = Manuals(self.root/"private/manuals")
         self.history_store = HistoryStore(self.root / "data/history")
         self.device_settings = DeviceSettingsStore(self.root / "data/device-settings")
         self.sync = HistoryJobs(self.receiver, self.history_store, self.device_settings,self.events)
@@ -190,7 +192,18 @@ def handler_for(app):
                 path, query = self.route()
                 if path is None:
                     return
-                if path == "/api/status":
+                if path == "/api/manuals":
+                    if query:raise ValueError('Anleitungsliste benötigt keine Parameter.')
+                    self.send(200,{'manuals':app.manuals.list(app.base_path)})
+                elif path.startswith('/manuals/'):
+                    identifier=path[len('/manuals/'):-4] if path.endswith('.pdf') else ''
+                    if query or identifier not in CATALOG:
+                        self.send(404,{'error':'Anleitung nicht gefunden.'});return
+                    try:data=app.manuals.read(identifier)
+                    except (OSError,ValueError):
+                        self.send(404,{'error':'Anleitung nicht lokal verfügbar; Herstellerquelle unter Logger verwenden.'});return
+                    self.send(200,data,'application/pdf',identifier+'.pdf')
+                elif path == "/api/status":
                     self.send(200, app.status())
                 elif path == "/api/diagnostics/storage":
                     if query:raise ValueError("Speicherprüfung benötigt keine Parameter.")

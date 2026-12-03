@@ -7,10 +7,11 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 - Bisherige Geschwindigkeit ist vorerst ausreichend. Weitere Erstabfrage-Optimierung ist kein V1.0-Blocker.
 - Vorrang haben Geräteuhr, Funkmodus/Long Range und zuverlässiger automatischer Historienzugriff.
 
-## Aktueller Gerätestand · V0.9.19 läuft
-- Geräteuhr korrigiert, Aufnahme mit 25 Minuten Intervall aktiv; Sendeintervall 1 Sekunde. Nachladen alle 30 Minuten aktiv. Sieben echte Zeitplanläufe erfolgreich, zuletzt 53 Werte; altes Präfix und aktuelle Archivintegrität ohne Befund.
+## Aktueller Gerätestand · V0.9.20 läuft
+- Geräteuhr korrigiert, Aufnahme mit 25 Minuten Intervall aktiv; Sendeintervall 1 Sekunde. Nachladen alle 30 Minuten aktiv. Über mehr als 26 Stunden 53 echte Zeitplanläufe erfolgreich, zuletzt 108 Werte; keine protokollierten Fehlversuche. Ursprüngliches 44-Werte-Präfix identisch und aktuelle Archivintegrität ohne Befund.
 - Wiederanlauf nach tatsächlich beobachtetem Systemneustart bestätigt: drei anschließende geplante Abrufe liefen selbstständig erfolgreich. Dienst aktiv, kein automatischer systemd-Neustart gezählt; keine protokollierten Empfangs-/Speicherfehler im geprüften Zeitraum. Kein weiterer Neustart nötig.
 - Speicheranzeige ergänzt: zuletzt gesicherter Umfang des gewählten Zyklus mit Zeitpunkt und rechnerischer Differenz zur Nennkapazität. Keine garantierte Restlaufzeit und kein neuer Geräteabruf. Dienstaktualisierung ausgeführt; Automatiktermin erhalten, Empfang und Aufzeichnung aktiv.
+- BT06-Anleitung V1.4 (Englisch) lokal/offline in der Loggeransicht verfügbar; Version, Sprache und Herstellerquelle sichtbar. PDF ausschließlich privat auf diesem DeskPi, kein öffentliches Bündeln. Weitere Modelle/Dokumentstände bei Bedarf ergänzen.
 - Noch offen: längerer Betrieb über weitere Zeiträume und abschließende Linux-Abnahme. Beobachteter Wiederanlauf ersetzt keinen gezielten Stromausfalltest; bislang kein durchgehend unterbrechungsfreier Langzeittest.
 - Gerätefunktionen weiterhin nur soweit belegt: Long-Range-Code 0 unbestätigt, weitere ungesicherte Parameter gesperrt. Keine neuen Start-/Uhrsetzversuche dafür nötig. Alte Archive und Zeitzuordnungen bleiben erhalten; keine erfundene Batterieleergrenze.
 
@@ -118,7 +119,7 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 - Sicherheit/Stabilität: keine unnötigen Root-Rechte, localhost standardmäßig, abgesicherter optionaler LAN-Zugriff, kontrollierte Geräteschreibbefehle, Neustart/Abbruch-Recovery, BLE-/CSV-Diagnose, Fehleranzeige, Datensicherung, automatisierte Tests, reproduzierbare Skripte, technische Dokumentation.
 
 ## P1 – Wunsch
-- Nutzerergänzung: Bedienungsanleitungen unterstützter Logger im Programm abrufbar, modellbezogen und möglichst offline als lokale PDFs. Dokumentstand/Sprache/Herstellerquelle anzeigen; zusätzliche Modelle erweiterbar. Vor öffentlichem Bündeln Weiterverteilungsrechte klären; lokal hinterlegte Dokumente bleiben unabhängig davon nutzbar.
+- Nutzerergänzung (für BT06 V1.4 Englisch umgesetzt): Bedienungsanleitungen unterstützter Logger im Programm abrufbar, modellbezogen und möglichst offline als lokale PDFs. Dokumentstand/Sprache/Herstellerquelle anzeigen; zusätzliche Modelle erweiterbar. Vor öffentlichem Bündeln Weiterverteilungsrechte klären; lokal hinterlegte Dokumente bleiben unabhängig davon nutzbar.
 - Diagramme: Min/Max/Mittel-Linien, Tag/Nacht, Vergleichsperioden, synchronisierte Diagramme, eigene Farben, PNG, manuelle Ereignisse, Profile.
 - Statistik: Median, Verteilungen, Tag/Nacht/Woche/Monat/Jahr, Messstellenvergleich, regenerierbare Caches.
 - Klimakalender: farbige Tagesbewertung, Monats-/Jahresansicht, Tagesdiagramme und Statistik, Ereignisse, Notizen.

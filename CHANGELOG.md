@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.9.20-dev · 2026-12-03
+
+- BT06-Herstelleranleitung V1.4 (Englisch) in der Loggeransicht: lokale PDF herunterladen, Dokumentstand/Sprache und Herstellerquelle anzeigen. Verfügbarkeit und fehlende lokale Datei verständlich ausgewiesen. Kein Hintergrundabruf und keine Veröffentlichung der PDF im Repository.
+- Fester Dokumentkatalog und expliziter CLI-Import per Herstellerdownload oder lokaler Datei. Private atomare Ablage, 8-MiB-Grenze, PDF-Rahmenprüfung, registrierte Downloadroute ohne beliebige Pfade; application/pdf und nosniff.
+- Sechs gezielte Datei-/API-Tests und Anzeigeprüfung mit/ohne lokale PDF bestanden. Offizielle Datei lokal installiert; Auslieferung durch nginx und Inhalt identisch geprüft. V0.9.20 im freien Zeitfenster geladen, frischer Empfang und laufende Aufzeichnung bestätigt, nächster Automatiktermin erhalten. Kein Hostneustart und keine Geräte-Schreibbefehle.
+- Automatik über mehr als 26 Stunden beobachtet: 53 erfolgreiche geplante Abrufe, keine protokollierten Fehlversuche, Bestand 108 Werte. Ursprüngliches 44-Werte-Präfix identisch, vollständige aktuelle Archivkette ohne Befund. Belege bleiben privat; kein kontrollierter Stromausfalltest.
+
 ## 0.9.19-dev · 2026-12-02
 
 - Speicheranzeige um den zuletzt geprüften Stand der gewählten Nachladebasis erweitert: Umfang, Anteil an der Hersteller-Nennkapazität und ursprünglicher Abfragezeitpunkt. Rechnerische Differenz zur Nennkapazität nur bei passendem Aufzeichnungsintervall; garantiert freie Restdauer bleibt null/unbekannt, Speicher-/Überschreibverhalten wird nicht geraten. Kein neuer Geräteabruf dafür.

@@ -633,6 +633,23 @@ class ApiTests(unittest.TestCase):
                         self.assertEqual(status,200);self.assertEqual(data['settings']['values']['record_interval_seconds'],600)
                         self.assertIn('inventory_error',data['memory_estimate']);self.assertNotIn('archived_count',data['memory_estimate'])
 
+    def test_private_manual_download_has_pdf_mime_and_bounded_registered_route(self):
+        from backend.common.manuals import Manuals
+        with tempfile.TemporaryDirectory() as folder:
+            manuals=Manuals(Path(folder)/'manuals');pdf=b'%PDF-1.4\n% synthetic manual fixture\n%%EOF\n'
+            manuals.install('bt06-v1-4-en',pdf)
+            with patch.object(self.app,'manuals',manuals):
+                status,_,body=self.request('/klima/api/manuals');info=json.loads(body)['manuals'][0]
+                self.assertEqual(status,200);self.assertTrue(info['available']);self.assertNotIn(folder,body.decode())
+                status,headers,body=self.request(info['href'])
+                self.assertEqual(status,200);self.assertEqual(headers['Content-Type'],'application/pdf');self.assertEqual(body,pdf)
+                self.assertIn('attachment',headers['Content-Disposition']);self.assertEqual(headers['X-Content-Type-Options'],'nosniff')
+                for path in ('/klima/manuals/unknown.pdf','/klima/manuals/../outside.pdf',info['href']+'?path=/etc/passwd'):
+                    self.assertEqual(self.request(path)[0],404)
+                (manuals.root/'bt06-v1-4-en.pdf').unlink()
+                self.assertEqual(self.request(info['href'])[0],404)
+                self.assertFalse(json.loads(self.request('/klima/api/manuals')[2])['manuals'][0]['available'])
+
 
 if __name__ == "__main__":
     unittest.main()

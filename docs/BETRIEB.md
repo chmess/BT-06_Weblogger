@@ -191,3 +191,24 @@ Mehrere echte Zeitplanläufe und selbstständige Fortsetzung nach einem beobacht
 Die Anzeige verwendet den letzten integritätsgeprüften Stand des gewählten Aufzeichnungszyklus. Umfang und Zeitpunkt beachten: Seitdem kann der Logger weitere Werte aufgezeichnet haben. Die Rechnung bis 32.000 Werte beschreibt nur die Hersteller-Nennkapazität bei gleichem Intervall. Sie sagt nicht, wann die Aufzeichnung endet oder welche Daten überschrieben werden; eine garantierte freie Restdauer bleibt unbekannt. Dafür erfolgt kein neuer GATT-Abruf.
 
 V0.9.19 wurde bereits im Loggerdienst geladen; Empfang, laufende Aufzeichnung und Automatikplanung danach bestätigt. Browserseite zum Laden der aktualisierten Anzeige neu laden. Keine weitere System- oder Geräteaktion nötig. Bei autorisierten späteren Dienstaktualisierungen zuerst laufende Aufträge und fälligen Automatiktermin prüfen; nicht in einen aktiven Leseauftrag eingreifen.
+
+
+## Bedienungsanleitungen · V0.9.20
+
+Unter „Logger / Bluetooth“ ist die BT06-Anleitung V1.4 (Englisch) als lokale PDF verfügbar. Version, Sprache und Herstellerquelle stehen am Download. Die Datei bleibt unter `private/manuals/` und gehört nicht ins öffentliche Repository. Nach der einmaligen Installation funktioniert der Download ohne Internet. Die Herstellerquelle benötigt Internet; weitere Modelle benötigen eigene geprüfte Katalogeinträge.
+
+Auf diesem DeskPi bereits installiert und durch den Webzugang geprüft. Für eine andere Installation im Projektverzeichnis einmal ausdrücklich herunterladen:
+
+```sh
+python3 tools/install_manual.py bt06-v1-4-en --download
+```
+
+Alternativ eine bereits vorhandene Herstellerdatei übernehmen:
+
+```sh
+python3 tools/install_manual.py bt06-v1-4-en --file /pfad/zur/anleitung.pdf
+```
+
+Keine Rootrechte, kein Dienstneustart und keine Gerätebefehle für den PDF-Import erforderlich. Der Import prüft Größe und PDF-Rahmen, ersetzt die Datei atomar und lässt eine vorhandene Datei bei ungültiger Eingabe unverändert. Quelle/Inhalt vor einem manuellen Dateiimport selbst zuordnen; der Import beweist keinen Dokumentstand. Keine öffentliche Weiterverteilungsfreigabe abgeleitet. Die Oberfläche zeigt fehlende Dateien an und bietet die Herstellerquelle separat an.
+
+V0.9.20 läuft; Browserseite neu laden. Automatiktermin bei der Dienstaktualisierung erhalten, Empfang frisch, Aufzeichnung aktiv. Über mehr als 26 Stunden wurden 53 erfolgreiche geplante Abrufe ohne protokollierte Fehlversuche beobachtet, zuletzt 108 Werte. Ursprüngliche 44 Werte identisch, aktuelle Archivkette ohne Befund. Kein kontrollierter Stromausfalltest.

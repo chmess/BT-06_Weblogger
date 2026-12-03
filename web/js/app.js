@@ -629,6 +629,19 @@ function deviceMemoryText(memory) {
   parts.push(memory.inventory_error||'Tatsächlich freie Restdauer und Überschreibverhalten ungeprüft.');
   return parts.join(' ');
 }
+async function refreshManuals() {
+  const target=$('#logger-manuals');target.replaceChildren();
+  try{
+    const data=await api('manuals');
+    for(const manual of data.manuals){
+      const item=element('div'),label=`${manual.model} · V${manual.version} · ${manual.language}`;
+      if(manual.available){const link=element('a',`${label} · PDF herunterladen`,'button secondary');link.href=manual.href;item.append(link);}
+      else item.append(element('p',`${label} · nicht lokal hinterlegt`,'hint'));
+      const source=element('a','Herstellerquelle');source.href=manual.source;source.target='_blank';source.rel='noopener noreferrer';item.append(element('br'),source);target.append(item);
+    }
+    $('#manuals-status').textContent=data.manuals.some(item=>item.available)?'Lokale PDF verfügbar. Dokumentstand und Sprache stehen am Download.':'Derzeit keine lokale PDF. Die Herstellerquelle benötigt Internet.';
+  }catch(error){$('#manuals-status').textContent=error.message;}
+}
 async function refreshDeviceSettings() {
   const target=$('#device-settings-values');target.replaceChildren();let result,clock=null;try{const replies=await Promise.allSettled([api('device-settings'),api('clock')]);if(replies[0].status!=='fulfilled')throw replies[0].reason;result=replies[0].value;if(replies[1].status==='fulfilled')clock=replies[1].value;}catch(error){updateDeviceDraft(null);$('#device-settings-status').textContent=error.message;return;}const data=result.settings;
   $('#device-memory-estimate').textContent=deviceMemoryText(result.memory_estimate);
@@ -950,7 +963,7 @@ async function main() {
   $('#settings-preview').addEventListener('click',guard(previewSettingsImport));
   $('#settings-include-sites').addEventListener('change',invalidateSettingsPreview);
   $('#settings-cancel-import').addEventListener('click',()=>{clearSettingsImport();fillSettings(state.saved);notice('Dateivorschau verworfen.');});
-  await diagnostics();await refreshLive();await refreshSync();await refreshAutoSync(true);await refreshDeviceSettings();await refreshBluetooth();await refreshRuns();await refreshSnapshots();updateHistorySites(await api('sites'));setSource(localStorage.getItem('bt06-source')||(state.liveLoggers.length?'live':'simulation'));await renderCards();go(location.hash.slice(1)||'overview');if(location.hash==='#history')await loadHistory();
+  await diagnostics();await refreshLive();await refreshSync();await refreshAutoSync(true);await refreshManuals();await refreshDeviceSettings();await refreshBluetooth();await refreshRuns();await refreshSnapshots();updateHistorySites(await api('sites'));setSource(localStorage.getItem('bt06-source')||(state.liveLoggers.length?'live':'simulation'));await renderCards();go(location.hash.slice(1)||'overview');if(location.hash==='#history')await loadHistory();
   state.backgroundUpdating=false;state.lastBackgroundUpdate=Date.now();setInterval(guard(backgroundRefresh),1000);
 }
 guard(main)();

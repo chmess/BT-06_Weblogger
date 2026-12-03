@@ -1,10 +1,12 @@
-# HTTP-API · V0.9.19-dev
+# HTTP-API · V0.9.20-dev
 
 Alle Routen relativ zum konfigurierten Basispfad (z. B. `/klima`). JSON, keine CORS-Freigabe. Host muss zu Loopback-Port oder ausdrücklich konfigurierter Proxy-Origin passen. Alle POSTs benötigen `Content-Type: application/json`, passende `Origin` und `X-CSRF-Token` aus der Sitzung. JSON-Limit 16 KiB; nur die Einstellungsimport-Vorschau erlaubt 8 MiB plus 8 KiB Hülle. Fehler: `{ "error": "..." }`.
 
 | Methode | Route | Zweck |
 |---|---|---|
 | GET | `/api/session` | temporäres CSRF-Token |
+| GET | `/api/manuals` | fester Dokumentkatalog mit Modell, Version, Sprache, Herstellerquelle, lokaler Verfügbarkeit und Downloadpfad |
+| GET | `/manuals/<id>.pdf` | registrierte lokale PDF, application/pdf, Download-Anhang; fehlend/ungültig/unbekannt 404 |
 | GET | `/api/status` | Version, Laufzeit, freier Platz, BLE-Grenzen |
 | GET | `/api/settings` | validierte Programmeinstellungen |
 | GET | `/api/settings/download` | Gemeinsame Programmeinstellungen/Messstellen als BT06_SETTINGS-Schema 2 |
@@ -359,3 +361,7 @@ Die Auswahl wird atomar unter `data/history/incremental-bases.json` gespeichert.
 `GET /api/device-settings` ergänzt innerhalb `memory_estimate` optional `archived_count`, `archived_at`, `archived_percent`, `nominal_unfilled_records`, `nominal_unfilled_days` und `inventory_scope:last_verified_selected_history`. Quelle ist ausschließlich der eindeutig aufgelöste und integritätsgeprüfte Nachladezyklus des ausgewählten Loggers. Intervall muss zum gespeicherten Geräteeinstellungsstand passen, Umfang zwischen 0 und 32.000 und Zeitstempel gültig sein.
 
 Die Zusatzfelder beschreiben den gesicherten Abfragestand, keinen aktuellen Hardware-Leerstand. Nennkapazität ist eine Herstellerangabe, keine Bestätigung der tatsächlichen Speicherpolitik. `remaining_seconds` bleibt auch bei bekanntem Archivumfang null. Bei nicht verfügbarer Basis nur nominales Fenster; bei Archivfehler zusätzlich `inventory_error`, während die Geräteeinstellungen weiterhin lesbar bleiben. Kein zusätzlicher BLE-Auftrag, keine Archiv-/Zeitzonenänderung.
+
+## Lokale Bedienungsanleitungen
+
+`GET /api/manuals` liefert `{ "manuals": [...] }`. Pro Dokument: `id`, `model`, `title`, `version`, `language`, `source`, `available`, `href`. Der Downloadpfad enthält den konfigurierten Basispfad. Aktuell registriert: `bt06-v1-4-en`. Kein frei wählbarer Dateipfad, keine Queryparameter und keine Laufzeit-Netzabfrage. Maximale Dateigröße 8 MiB; fehlende oder ungültige lokale Dateien werden als nicht verfügbar angezeigt. Die PDF-Rahmenprüfung ist keine vollständige inhaltliche Dokumentvalidierung. Installation ausschließlich explizit über das CLI gemäß Betriebshinweisen; private Ablage wird nicht veröffentlicht.
