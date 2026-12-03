@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.9.21-dev · 2026-12-03
+
+- Regression aus V0.9.20 behoben: Die lokale Dokumentkennung in `do_GET` verdeckte die importierte Prüffunktion `identifier`. Dadurch brachen Diagramm-/Exportabfragen mit UnboundLocalError ab; nginx meldete einen nicht erreichbaren Weblogger trotz laufendem Dienst. Dokumentvariable in `manual_id` umbenannt.
+- Vier bestehende gezielte API-Tests für Simulation, Hostempfänge, Gerätehistorie/Export und PDF bestanden. Korrektur im freien Zeitfenster geladen; echte Gerätehistorie mit 109 Werten und Hosthistorie durch nginx wieder HTTP 200, Liveempfang frisch, Anleitung verfügbar. Laufende Geräteaufzeichnung und nächster Automatiktermin erhalten. Keine Gerätebefehle und kein Hostneustart.
+
 ## 0.9.20-dev · 2026-12-03
 
 - BT06-Herstelleranleitung V1.4 (Englisch) in der Loggeransicht: lokale PDF herunterladen, Dokumentstand/Sprache und Herstellerquelle anzeigen. Verfügbarkeit und fehlende lokale Datei verständlich ausgewiesen. Kein Hintergrundabruf und keine Veröffentlichung der PDF im Repository.

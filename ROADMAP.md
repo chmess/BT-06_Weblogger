@@ -7,7 +7,7 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 - Bisherige Geschwindigkeit ist vorerst ausreichend. Weitere Erstabfrage-Optimierung ist kein V1.0-Blocker.
 - Vorrang haben Geräteuhr, Funkmodus/Long Range und zuverlässiger automatischer Historienzugriff.
 
-## Aktueller Gerätestand · V0.9.20 läuft
+## Aktueller Gerätestand · V0.9.21 läuft
 - Geräteuhr korrigiert, Aufnahme mit 25 Minuten Intervall aktiv; Sendeintervall 1 Sekunde. Nachladen alle 30 Minuten aktiv. Über mehr als 26 Stunden 53 echte Zeitplanläufe erfolgreich, zuletzt 108 Werte; keine protokollierten Fehlversuche. Ursprüngliches 44-Werte-Präfix identisch und aktuelle Archivintegrität ohne Befund.
 - Wiederanlauf nach tatsächlich beobachtetem Systemneustart bestätigt: drei anschließende geplante Abrufe liefen selbstständig erfolgreich. Dienst aktiv, kein automatischer systemd-Neustart gezählt; keine protokollierten Empfangs-/Speicherfehler im geprüften Zeitraum. Kein weiterer Neustart nötig.
 - Speicheranzeige ergänzt: zuletzt gesicherter Umfang des gewählten Zyklus mit Zeitpunkt und rechnerischer Differenz zur Nennkapazität. Keine garantierte Restlaufzeit und kein neuer Geräteabruf. Dienstaktualisierung ausgeführt; Automatiktermin erhalten, Empfang und Aufzeichnung aktiv.

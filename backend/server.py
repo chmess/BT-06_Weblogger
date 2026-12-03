@@ -196,13 +196,13 @@ def handler_for(app):
                     if query:raise ValueError('Anleitungsliste benötigt keine Parameter.')
                     self.send(200,{'manuals':app.manuals.list(app.base_path)})
                 elif path.startswith('/manuals/'):
-                    identifier=path[len('/manuals/'):-4] if path.endswith('.pdf') else ''
-                    if query or identifier not in CATALOG:
+                    manual_id=path[len('/manuals/'):-4] if path.endswith('.pdf') else ''
+                    if query or manual_id not in CATALOG:
                         self.send(404,{'error':'Anleitung nicht gefunden.'});return
-                    try:data=app.manuals.read(identifier)
+                    try:data=app.manuals.read(manual_id)
                     except (OSError,ValueError):
                         self.send(404,{'error':'Anleitung nicht lokal verfügbar; Herstellerquelle unter Logger verwenden.'});return
-                    self.send(200,data,'application/pdf',identifier+'.pdf')
+                    self.send(200,data,'application/pdf',manual_id+'.pdf')
                 elif path == "/api/status":
                     self.send(200, app.status())
                 elif path == "/api/diagnostics/storage":
