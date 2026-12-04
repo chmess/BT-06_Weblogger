@@ -4,7 +4,7 @@ import threading
 from copy import deepcopy
 from datetime import datetime, timezone
 
-from backend.common.bt06_gatt import ProtocolError
+from backend.common.bt06_gatt import ProtocolError,ReadReplyError
 from .ble_jobs import BusyError
 from .history_reader import retrieve
 from .settings_reader import retrieve_settings
@@ -20,7 +20,7 @@ class HistoryJobs:
         self.loop = self.task = None
         self.operation = None
         self.closing = False
-        self.value = {'state': 'idle', 'phase': None, 'received': 0, 'expected': None, 'result': None, 'error': None, 'resume_error': None}
+        self.value = {'state': 'idle', 'phase': None, 'received': 0, 'expected': None, 'result': None, 'error': None, 'resume_error': None, 'device_reply_status': None}
 
     def status(self):
         with self.lock:
@@ -57,7 +57,7 @@ class HistoryJobs:
             if self.closing or self.busy():
                 raise BusyError('Historienauftrag läuft bereits oder Anwendung wird beendet.')
             self.value = {'state': 'running', 'phase': 'pausing_host', 'received': 0, 'expected': None,
-                          'result': None, 'error': None, 'resume_error': None,
+                          'result': None, 'error': None, 'resume_error': None, 'device_reply_status': None,
                           'mode': mode,
                           'trigger': 'automatic' if automatic else 'manual',
                           'started_at': datetime.now(timezone.utc).isoformat()}
@@ -127,7 +127,7 @@ class HistoryJobs:
             if mode == 'recording_start':
                 message = 'Aufnahmestart nicht vollständig bestätigt. Nur lesend prüfen; Start nicht wiederholen. ' + message
             with self.lock:
-                self.value.update(error=message)
+                self.value.update(error=message,device_reply_status=exc.reply_status if isinstance(exc,ReadReplyError) else None)
         finally:
             if acquired:
                 self.receiver.radio_lock.release()

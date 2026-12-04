@@ -20,20 +20,53 @@ class Jobs:
     def busy(self):return self.active
     def start(self,options,**kwargs):
         self.calls.append((options,kwargs));self.active=True;self.callback=kwargs['on_complete']
-    def finish(self,state='done',error=None,resume_error=None):
-        self.active=False;self.callback({'state':state,'error':error,'resume_error':resume_error})
+    def finish(self,state='done',error=None,resume_error=None,device_reply_status=None):
+        self.active=False;self.callback({'state':state,'error':error,'resume_error':resume_error,'device_reply_status':device_reply_status})
 
 
 class AutoSyncTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.path=Path(self.temp.name)/'autosync.json'
-        self.clock=Clock();self.selected=config();self.live_state='receiving';self.fresh=True;self.diag='idle'
-        self.receiver=SimpleNamespace(status=lambda:{'config':self.selected,'state':self.live_state,'fresh':self.fresh})
+        self.clock=Clock();self.selected=config();self.live_state='receiving';self.fresh=True;self.diag='idle';self.latest=None
+        self.receiver=SimpleNamespace(status=lambda:{'config':self.selected,'state':self.live_state,'fresh':self.fresh,'latest':self.latest})
         self.jobs=Jobs();self.bluetooth=SimpleNamespace(status=lambda:{'state':self.diag})
         self.auto=self.make()
     def tearDown(self):self.auto.close();self.temp.cleanup()
     def make(self):return AutoSync(self.path,self.receiver,self.jobs,self.bluetooth,threading.RLock(),lambda:self.clock.mono,lambda:self.clock.wall)
     def enable(self):self.auto.configure({'enabled':True,'interval_minutes':15})
+
+    def test_refused_inactive_device_waits_without_retry_until_active(self):
+        from backend.common.bt06_gatt import ReadReplyError
+        self.enable();self.clock.advance(900);self.auto.tick()
+        self.jobs.finish('error',str(ReadReplyError(3)),device_reply_status=3)
+        self.latest={'device_id':self.selected['device']['id'],'firmware':'2.05','recording':'gestoppt'}
+        attempt=self.auto.status()['last_attempt_at'];self.auto.tick()
+        self.assertTrue(self.auto.status()['waiting_for_recording'])
+        self.clock.advance(90000);self.auto.tick()
+        self.assertEqual(len(self.jobs.calls),1);self.assertEqual(self.auto.status()['failures'],1)
+        self.assertEqual(self.auto.status()['last_attempt_at'],attempt)
+        self.latest['recording']='zeichnet auf';self.auto.tick()
+        self.assertEqual(len(self.jobs.calls),2);self.assertFalse(self.auto.status()['waiting_for_recording'])
+        self.jobs.finish();self.assertIsNone(self.auto.status()['last_device_reply_status'])
+
+    def test_inactive_without_refusal_and_other_failures_still_use_normal_schedule(self):
+        self.latest={'device_id':self.selected['device']['id'],'firmware':'2.05','recording':'gestoppt'}
+        self.enable();self.clock.advance(900);self.auto.tick()
+        self.assertEqual(len(self.jobs.calls),1)
+        self.jobs.finish('error','synthetic timeout');self.clock.advance(1800);self.auto.tick()
+        self.assertEqual(len(self.jobs.calls),2);self.assertFalse(self.auto.status()['waiting_for_recording'])
+
+    def test_existing_status3_state_recovers_wait_without_schema_change(self):
+        from backend.common.bt06_gatt import ReadReplyError
+        self.enable();self.auto.state.update(failures=1,last_error=str(ReadReplyError(3)));self.auto._persist()
+        original=self.auto.state_path.read_bytes();self.latest={'device_id':self.selected['device']['id'],'firmware':'2.05','recording':'initialisiert'}
+        restarted=self.make()
+        try:
+            restarted.tick();self.assertTrue(restarted.status()['waiting_for_recording'])
+            self.assertEqual(self.jobs.calls,[]);self.assertEqual(self.auto.state_path.read_bytes(),original)
+            self.fresh=False;restarted.tick();self.assertFalse(restarted.status()['waiting_for_recording'])
+            self.assertIn('frisches',restarted.status()['wait_reason'])
+        finally:restarted.close()
 
     def test_disabled_default_explicit_save_first_delay_and_device_binding(self):
         self.auto.tick();self.assertEqual(self.jobs.calls,[])

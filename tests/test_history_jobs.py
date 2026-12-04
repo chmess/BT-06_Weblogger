@@ -42,6 +42,17 @@ class FakeReceiver:
 
 
 class HistoryJobTests(unittest.TestCase):
+    def test_device_refusal_status_reaches_completion_without_retry(self):
+        from backend.common.bt06_gatt import ReadReplyError
+        with tempfile.TemporaryDirectory() as root:
+            receiver=FakeReceiver();jobs=HistoryJobs(receiver,HistoryStore(Path(root)));outcomes=[]
+            with patch('backend.linux.history_jobs.retrieve',AsyncMock(side_effect=ReadReplyError(3))) as reader:
+                jobs.start({},on_complete=outcomes.append);jobs.worker.join(5)
+                reader.assert_awaited_once()
+            self.assertEqual(jobs.status()['state'],'error');self.assertEqual(outcomes[0]['device_reply_status'],3)
+            self.assertEqual(receiver.resumed,1)
+            jobs.close()
+
     def test_verified_reader_uses_no_pairing_and_only_read_allowlist(self):
         rows = capture()
         operations = {}

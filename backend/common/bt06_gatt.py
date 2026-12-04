@@ -30,6 +30,14 @@ class ProtocolError(ValueError):
     pass
 
 
+class ReadReplyError(ProtocolError):
+    """A framed, command-matched device reply with a non-success status."""
+    def __init__(self,status):
+        self.reply_status=status
+        super().__init__(f"BT06-Leseabfrage nicht erfolgreich (Status {status}).")
+
+
+
 def read_request(command, *, selection=None):
     if not isinstance(command, ReadCommand):
         raise TypeError("Nur ausdrücklich unterstützte Leseabfragen zulässig.")
@@ -70,7 +78,7 @@ def read_reply(command, data):
     if data[1:3] != command.value:
         raise ProtocolError("BT06-Antwort gehört zu einer anderen Abfrage.")
     if data[3] != 1:
-        raise ProtocolError(f"BT06-Leseabfrage nicht erfolgreich (Status {data[3]}).")
+        raise ReadReplyError(data[3])
     return data[4:-1]
 
 

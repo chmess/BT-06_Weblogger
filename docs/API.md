@@ -1,4 +1,4 @@
-# HTTP-API · V0.9.24-dev
+# HTTP-API · V0.9.25-dev
 
 Alle Routen relativ zum konfigurierten Basispfad (z. B. `/klima`). JSON, keine CORS-Freigabe. Host muss zu Loopback-Port oder ausdrücklich konfigurierter Proxy-Origin passen. Alle POSTs benötigen `Content-Type: application/json`, passende `Origin` und `X-CSRF-Token` aus der Sitzung. JSON-Limit 16 KiB; nur die Einstellungsimport-Vorschau erlaubt 8 MiB plus 8 KiB Hülle. Fehler: `{ "error": "..." }`.
 
@@ -388,3 +388,11 @@ Mit Kriterien enthält `humidity_phases` die vorhandene Phasenauswertung mit `ai
 `events` enthält `count`, `status`, `basis: persisted_host_events`. Nur bei `source=live` wird für den exakten Berichtszeitraum nach Logger und optional gespeicherter Messstellenkennung gezählt. Bei `logger=all` gilt der Messstellenfilter über Loggerwechsel. Keine Nachzuordnung alter Ereignisse. Status: `available`, `not_applicable` für Simulation/Gerätekalender, `no_range` bei fehlendem Zeitraum, `unavailable` bei unlesbarem Ereignisprotokoll. In den letzten drei Fällen ist `count` null, nicht eine erfundene Null. Das Ereignisprotokoll wird nicht durch diese Auswertung verändert.
 
 Die UI übernimmt ihre ausdrücklich sichtbaren Kriterien aus „Taupunkt / Feuchte“ und zeigt sie im Bericht. Kriterienparameter gehören nicht zum Original-CSV-Export; die UI hält dafür die unveränderte Quellauswahl getrennt.
+
+## Automatik nach abgewiesener Leseabfrage · V0.9.25
+
+`GET /api/sync` ergänzt `device_reply_status`: Statusbyte einer vollständig gerahmten, zur Leseabfrage passenden Geräteantwort mit Nichterfolg, andernfalls null. Die bisherige Fehlernachricht bleibt erhalten.
+
+`GET /api/autosync` ergänzt `last_device_reply_status` und `waiting_for_recording`. Bei letzter Leseablehnung mit Status 3 und frischem, identitäts-/firmwarepassendem Advertising mit inaktiver Aufnahme wartet die Automatik statt erneut zu verbinden. Ohne vorherige passende Ablehnung bleibt auch ein gestoppter Logger automatisch lesbar, etwa zum Sichern letzter Daten. Andere Fehler behalten normale Fehlerwartezeiten. Bei aktiver Aufnahme gelten wieder Zeitplan und vorhandene Sicherheitsprüfungen; kein Aufnahmestart wird gesendet.
+
+Wartezustand, alter Fehler und Fehlversuchszähler bleiben unterscheidbar. Warten erhöht keine Fehlerzähler und verändert keinen gespeicherten Termin. Vorhandenes Zustandsdateiformat bleibt unverändert; zur Wiederherstellung wird ausschließlich der exakte bisherige Status-3-Fehlertext erkannt. Manuelles Lesen und explizites Neuspeichern der Automatik bleiben möglich. Status 3 beweist keinen leeren Gerätespeicher.

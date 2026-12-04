@@ -7,7 +7,7 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 - Bisherige Geschwindigkeit ist vorerst ausreichend. Weitere Erstabfrage-Optimierung ist kein V1.0-Blocker.
 - Vorrang haben Geräteuhr, Funkmodus/Long Range und zuverlässiger automatischer Historienzugriff.
 
-## Aktueller Gerätestand · V0.9.24 läuft
+## Aktueller Gerätestand · V0.9.25 läuft
 
 Konkreter Abnahmestand und verbleibende Hardwaregrenzen: [Linux-Abnahme](docs/LINUX-ABNAHME.md).
 - Aktuelle Aufzeichnung nach ausdrücklich bestätigtem Namenswechsel gestoppt; kein automatischer Neustart. Geräteuhr unverändert, Aufzeichnungsintervall weiterhin 25 Minuten, Sendeintervall 1 Sekunde. 30-Minuten-Nachladen bleibt konfiguriert. Über mehr als 26 Stunden 53 echte Zeitplanläufe erfolgreich, zuletzt 108 Werte; keine protokollierten Fehlversuche. Ursprüngliches 44-Werte-Präfix identisch und aktuelle Archivintegrität ohne Befund.
@@ -22,6 +22,7 @@ Konkreter Abnahmestand und verbleibende Hardwaregrenzen: [Linux-Abnahme](docs/LI
 - V0.9.24: Statistik und Feuchtephasen in einem Durchlauf über dieselbe Auswahl; gespeicherte Hostereignisse separat mit passender Zeit-/Messstellenbasis. 63 betroffene Python-Prüfungen und sieben gezielte Browserprüfpunkte bestanden. Beide zuletzt gefundenen Softwarelücken geschlossen; Hardwareabnahme bleibt getrennt.
 - Portablen Quellpaketbau ergänzt: sauberer Commit, lokale Assets/Lizenzen, Prüfsummenmanifest; keine privaten Mess-/Konfigurations-/Herstellerdateien. Drei gezielte Paketprüfungen bestanden. Paketbau verändert den laufenden Loggerdienst nicht und ist keine V1.0-Freigabe.
 - Namenssetter am 04.12. real erfolgreich: ausdrücklich bestätigter geschützter Ablauf, Vollhistorie vor/nach Stopp jeweils 140 Werte ohne Befund; genau ein Namenssetter, Save und Abschluss positiv quittiert. Finaler Name und gestoppter Zustand zurückgelesen, frisches Advertising ebenfalls gestoppt. Andere Einstellungen unverändert. Kein weiterer Aufnahmestart.
+- V0.9.25: Nach Status-3-Leseablehnung und frischem inaktivem Aufnahmestatus wartet die Automatik ohne weitere Versuche; kein pauschales Sperren gestoppter Logger und keine Leerstandsbehauptung. Manuelles Lesen bleibt möglich. 57 betroffene Python-Prüfungen und gezielte Anzeigeprüfung bestanden; echter Wartezustand ohne neue Geräteabfrage bestätigt.
 - Noch offen: längerer Betrieb über weitere Zeiträume und abschließende Linux-Abnahme. Beobachteter Wiederanlauf ersetzt keinen gezielten Stromausfalltest; bislang kein durchgehend unterbrechungsfreier Langzeittest.
 - Offene Parameter am 04.12. statisch mit alter SDK-Referenz und neuerer lokaler App abgeglichen: SetLogSetting überträgt nur Intervall und Einheit; weitere Argumente sind kein Nachweis für Verzögerung/Speicherverhalten. Code 0 bleibt ungeklärt. [Konkrete Herstellerfragen](docs/HERSTELLERFRAGEN.md) vorbereitet, nicht versandt. Keine Geräteaktion oder Dienständerung.
 - Gerätefunktionen weiterhin nur soweit belegt: Long-Range-Code 0 unbestätigt, weitere ungesicherte Parameter gesperrt. Keine neuen Start-/Uhrsetzversuche dafür nötig. Alte Archive und Zeitzuordnungen bleiben erhalten; keine erfundene Batterieleergrenze.

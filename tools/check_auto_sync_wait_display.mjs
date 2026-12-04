@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const nodes=new Map();const context=vm.createContext({document:{querySelector:key=>{if(!nodes.has(key))nodes.set(key,{});return nodes.get(key);}}});
+vm.runInContext((await readFile(new URL('../web/js/app.js',import.meta.url),'utf8')).replace(/\nguard\(main\)\(\);\s*$/,''),context);
+context.fixture={config:{enabled:true,interval_minutes:30},active:false,next_in_seconds:90,failures:1,wait_reason:'Gerät inaktiv; warte auf Aufzeichnung.',last_error:'Status 3',persistence_error:null};
+vm.runInContext('api=async()=>fixture;refreshSyncBasis=async()=>{}',context);
+await vm.runInContext('refreshAutoSync()',context);
+let text=nodes.get('#autosync-status').textContent;
+assert.ok(text.includes('Automatik wartet'));assert.ok(!text.includes('Nächster Versuch'));assert.ok(text.includes('Letzter Abruf: Status 3'));
+context.fixture.wait_reason=null;context.fixture.last_error=null;context.fixture.failures=0;
+await vm.runInContext('refreshAutoSync()',context);text=nodes.get('#autosync-status').textContent;
+assert.ok(text.includes('Nächster Versuch in 2 min'));assert.ok(!text.includes('Letzter Abruf'));
+console.log('Auto-sync display: waiting reason, preserved prior error, suppressed countdown, regular schedule restored.');

@@ -266,3 +266,10 @@ Messdaten, echte Konfiguration, Logs, Laufzeitdaten, Simulationen, `.venv`, priv
 Zum eigenständigen Test auf einem Linux-Ziel in ein neues Verzeichnis entpacken und dort `./install.sh` sowie `./start.sh --port 8767` ausführen. Weboberfläche/Simulation benötigen Python ab 3.10 mit Zeitzonendaten. BLE-Pakete und BlueZ werden nicht gebündelt; die optionale BLE-Einrichtung gemäß bestehender Anleitung durchführen. Private Anleitungen separat installieren, bei separater Datenwurzel mit derselben `--root`-Adresse. Nicht versehentlich eine zweite Instanz mit demselben Bluetooth-Adapter aktivieren.
 
 Das Quellpaket enthält kein `.git`: Der normale Webloggerbetrieb benötigt Git nicht, `update.sh` und der Paketbau selbst hingegen schon. Paketinstallationen durch ein neues entpacktes Quellverzeichnis aktualisieren. Vor dem Wechsel die alte Instanz geordnet beenden und dieselbe ausdrücklich gewählte Datenwurzel verwenden. Der Instanzschutz verhindert parallelen Betrieb derselben Datenwurzel. Keine unbekannten Archive über eine laufende Installation oder deren Daten entpacken. Eine Paketprüfung auf diesem DeskPi ist keine Abnahme anderer Architekturen oder von SMApi.
+
+
+## Automatik wartet nach Leseablehnung · V0.9.25
+
+Wenn der Logger eine Leseabfrage mit Status 3 abgewiesen hat und frisches Advertising eine inaktive Aufnahme meldet, zeigt die Automatik einen Wartegrund. Sie erzeugt dann keine weiteren automatischen Verbindungsversuche für diesen Zustand. Der letzte echte Fehler bleibt als „Letzter Abruf“ sichtbar. Das beweist keinen leeren Speicher und startet keine Aufnahme.
+
+Manuelles Lesen bleibt verfügbar. Ein gestoppter Logger ohne vorherige Status-3-Ablehnung wird weiterhin nach Zeitplan gelesen. Bei frischem aktivem Aufzeichnungsstatus verwendet die Automatik wieder den bestehenden Termin und die normalen Schutzprüfungen; gespeicherte Basis und Daten werden nicht zurückgesetzt. Wer die Automatik ausdrücklich neu speichern will, kann dies weiterhin tun. Alte Zustandsdateien bleiben lesbar.

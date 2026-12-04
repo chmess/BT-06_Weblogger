@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.9.25-dev · 2026-12-04
+
+- Unnötige wiederkehrende Leseversuche nach bestätigter Geräteantwort Status 3 bei frisch belegter inaktiver Aufnahme unterbinden. Kein genereller Lesestopp für gestoppte Logger: ohne diese konkrete Ablehnung bleibt reguläres Nachladen möglich. Bei aktivem Advertising gilt wieder der vorhandene Zeitplan. Kein automatischer Start und kein behaupteter Leerstand.
+- Statusbyte typisiert von geprüfter Protokollantwort über Auftragsergebnis zur Automatik weiterreichen. Bestehende Fehlermeldungen, Zähler und Zustandsdateiformat erhalten; alter exakter Status-3-Fehler beim Laden erkannt. UI zeigt Wartegrund statt irreführendem Versuch-Countdown, früheren Fehler als „Letzter Abruf“ gekennzeichnet.
+- 57 betroffene Python-Prüfungen und gezielte Status-Anzeigeprüfung bestanden. Die neue Statusweitergabe-Prüfung nach Korrektur ihres Leseauftrags gezielt erneut ausgeführt; keine Gesamtsuite wiederholt. V0.9.25 im freien Zeitfenster geladen, frischer Empfang und weiterhin gestoppte Aufnahme bestätigt. Wartezustand aktiv, kein neuer Abruf, Fehlerzähler und Termin erhalten. Keine Geräteeinstellung geändert.
+
 ## 0.9.24-dev · 2026-12-04
 
 - Namensänderung am echten BT06 nach konkreter Nutzerfreigabe erfolgreich: frische Vorbereitung, vollständige Historie vor/nach bestätigtem Stopp jeweils 140 Werte dauerhaft gespeichert und unabhängig ohne Befund geprüft. Genau ein Namenssetter, Save und Finish jeweils positiv quittiert. Name und gestoppter Zustand final zurückgelesen, frisches Advertising ebenfalls gestoppt. Intervall 25 Minuten und übrige Parameter erhalten. Kein weiterer Start, Reset, Dienstneustart oder zusätzlicher Schreibtest. Rohbelege privat; Namenssetter damit real abgenommen, andere ungetestete Setter bleiben offen.

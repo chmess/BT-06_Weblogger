@@ -6,9 +6,12 @@ from copy import deepcopy
 from datetime import datetime, timezone
 
 from backend.common.settings import atomic_json
+from backend.common.bt06_gatt import ReadReplyError
 from backend.common.storage import parse_time
 from .ble_jobs import BusyError
 from .receiver import Receiver
+
+INACTIVE_REFUSAL='Leseabfrage mit Status 3 abgewiesen; Gerät zeichnet aktuell nicht auf. Automatik wartet auf aktive Aufzeichnung. Manuelles Lesen bleibt möglich.'
 
 DEFAULT = {'schema_version': 1, 'enabled': False, 'interval_minutes': 30, 'target': None}
 
@@ -45,6 +48,8 @@ class AutoSync:
                 if saved[key] is not None:
                     parse_time(saved[key])
             self.state = saved
+        # Keep the existing persisted schema; recover only the exact old refusal text.
+        self.last_device_reply_status=3 if self.state['last_error']==str(ReadReplyError(3)) else None
         self.active = False
         self.wait_reason = None
         self.persistence_error = None
@@ -82,7 +87,7 @@ class AutoSync:
     def status(self):
         with self.lock:
             result = {'config': deepcopy(self.config), **deepcopy(self.state), 'active': self.active,
-                      'wait_reason': self.wait_reason, 'persistence_error': self.persistence_error}
+                      'wait_reason': self.wait_reason, 'waiting_for_recording': self.wait_reason==INACTIVE_REFUSAL, 'last_device_reply_status': self.last_device_reply_status, 'persistence_error': self.persistence_error}
             result['next_in_seconds'] = max(0, round(self.due - self.monotonic())) if self.due is not None else None
             return result
 
@@ -102,6 +107,7 @@ class AutoSync:
             self.wait_reason = None
             self.state['failures'] = 0
             self.state['last_error'] = None
+            self.last_device_reply_status=None
             self.persistence_error = None
             self._schedule(clean['interval_minutes'] * 60 if clean['enabled'] else None)
             self.wakeup.set()
@@ -118,6 +124,7 @@ class AutoSync:
             failed = outcome['state'] != 'done' or bool(outcome.get('resume_error'))
             self.state['failures'] = min(10, self.state['failures'] + 1) if failed else 0
             self.state['last_error'] = outcome.get('error') or outcome.get('resume_error') if failed else None
+            self.last_device_reply_status=outcome.get('device_reply_status') if failed else None
             if not failed:
                 self.state['last_success_at'] = self._stamp(self.wall())
             base = self.config['interval_minutes'] * 60
@@ -131,7 +138,7 @@ class AutoSync:
             return
         try:
             with self.lock:
-                if self.closing or not self.config['enabled'] or self.active or self.due is None or self.monotonic() < self.due:
+                if self.closing or not self.config['enabled'] or self.active or self.due is None:
                     return
                 live = self.receiver.status()
                 if target_of(live['config']) != self.config['target']:
@@ -143,6 +150,15 @@ class AutoSync:
                 if not live['fresh']:
                     self.wait_reason = 'Kein frisches Advertising des ausgewählten Loggers.'
                     return
+                latest=live.get('latest') or {}
+                selected=self.config['target']
+                if (self.last_device_reply_status==3 and latest.get('device_id')==selected['id']
+                        and latest.get('firmware')==selected['firmware']
+                        and latest.get('recording') in ('gestoppt','initialisiert','Startverzoegerung')):
+                    self.wait_reason=INACTIVE_REFUSAL
+                    return
+                self.wait_reason=None
+                if self.monotonic()<self.due:return
                 if self.jobs.busy() or self.bluetooth.status()['state'] == 'running':
                     self.wait_reason = 'Bluetooth ist durch einen anderen Auftrag belegt.'
                     return

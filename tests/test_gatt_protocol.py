@@ -4,6 +4,12 @@ from backend.common.bt06_gatt import ProtocolError, ReadCommand, device_clock, r
 
 
 class ReadProtocolTests(unittest.TestCase):
+    def test_non_success_reply_keeps_structured_status_and_protocol_error_contract(self):
+        from backend.common.bt06_gatt import ReadReplyError,ProtocolError,ReadCommand,read_reply
+        with self.assertRaises(ReadReplyError) as caught:read_reply(ReadCommand.DEVICE_INFO,b'\x26'+ReadCommand.DEVICE_INFO.value+b'\x03\x23')
+        self.assertIsInstance(caught.exception,ProtocolError);self.assertEqual(caught.exception.reply_status,3)
+        self.assertEqual(str(caught.exception),'BT06-Leseabfrage nicht erfolgreich (Status 3).')
+
     def test_device_clock_keeps_unverified_timezone_and_old_calendar(self):
         clock = device_clock(bytes([20, 2, 29, 23, 59, 58]), year_base=1980)
         self.assertEqual(clock.isoformat(), "2000-02-29T23:59:58")
