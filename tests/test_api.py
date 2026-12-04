@@ -633,6 +633,25 @@ class ApiTests(unittest.TestCase):
                         self.assertEqual(status,200);self.assertEqual(data['settings']['values']['record_interval_seconds'],600)
                         self.assertIn('inventory_error',data['memory_estimate']);self.assertNotIn('archived_count',data['memory_estimate'])
 
+    def test_event_site_filter_matches_export_without_reassigning_legacy_rows(self):
+        import csv,io
+        from backend.common.events import EventStore
+        with tempfile.TemporaryDirectory() as folder:
+            events=EventStore(Path(folder));a='site-'+'a'*32;b='site-'+'b'*32
+            for site in [None,a,b,a]:
+                events.append('receiver.error','error','Synthetic site event.',logger='bt06-12345678',details={'site_id':site} if site else {})
+            with patch.object(self.app,'events',events):
+                status,_,body=self.request('/klima/api/events?site='+a+'&limit=1')
+                result=json.loads(body);self.assertEqual(status,200);self.assertTrue(result['truncated'])
+                self.assertEqual(json.loads(result['events'][0]['DetailsJSON'])['site_id'],a)
+                status,_,body=self.request('/klima/api/events/export?site='+a)
+                rows=list(csv.DictReader(io.StringIO(body.decode('utf-8-sig')),delimiter=';'))
+                self.assertEqual(status,200);self.assertEqual(len(rows),2)
+                self.assertTrue(all(json.loads(row['DetailsJSON'])['site_id']==a for row in rows))
+                for query in ['site=bad','site=','site='+a+'&site='+b]:
+                    for route in ['events','events/export']:
+                        self.assertEqual(self.request('/klima/api/'+route+'?'+query)[0],400)
+
     def test_battery_note_requires_csrf_confirmation_and_selected_logger(self):
         from test_live import config
         value={'logger':'bt06-12345678','confirm_replacement':True}

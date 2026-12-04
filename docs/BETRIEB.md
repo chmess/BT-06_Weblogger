@@ -231,3 +231,12 @@ Nach einem tatsächlichen Batteriewechsel unter „Logger / Bluetooth“ den ang
 Der Zeitstempel bezeichnet die Bestätigung. Eine höchstens 90 Sekunden alte, zum ausgewählten Gerät passende Funkspannung wird mit Empfangszeit angefügt. Sie beweist weder einen Wechsel noch eine volle Batterie; ohne frisches Funkpaket bleibt sie weg. Keine automatische Batterieleerwarnung und keine Prozentladung aus Spannung. Der frühere tatsächliche Wechsel wird nicht nachträglich als heutiges Ereignis eingetragen.
 
 Bei Speicher-/Übertragungsfehlern das Ereignisprotokoll prüfen, bevor der Vermerk erneut angelegt wird. Der Button sperrt parallele Klicks; nach Abschluss oder Fehler ist eine neue ausdrückliche Bestätigung nötig. Ein bereits gespeicherter Vermerk kann bei verlorener Antwort trotzdem vorhanden sein.
+
+
+## Ereignisfilter nach Messstelle · V0.9.23
+
+Auf „Ereignisse“ die gewünschte Messstelle wählen und „Ereignisse laden“ drücken. Andere Filter gelten zusätzlich. Nach Filteränderungen ist ein erneutes Laden erforderlich; der CSV-Button exportiert alle Treffer derselben Auswahl, auch bei begrenzter Tabellenanzeige.
+
+Die Tabelle zeigt die gespeicherte Messstellen-ID. Der Auswahlkatalog zeigt aktuelle Namen; eine Namensänderung schreibt Ereignisse nicht um. Neue Ereignisse mit Loggerbezug erhalten eine zum Host-Ereigniszeitpunkt bekannte Zuordnung. Explizite Messstellenkennungen, etwa beim Beenden einer alten Zuordnung, werden nicht durch die neue Zuordnung ersetzt. Alte Ereignisse ohne gespeicherte Kennung bleiben nur bei „Alle Ereignisse“ sichtbar. Das verhindert nachträgliche falsche Zuordnungen bei Loggerwechsel oder Load Settings. Es werden keine Original-CSV umgeschrieben.
+
+V0.9.23 wurde im freien Zeitfenster geladen, nächster Automatiktermin erhalten, Empfang und Aufzeichnung danach bestätigt. Browserseite neu laden; kein weiterer Neustart erforderlich.

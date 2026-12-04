@@ -72,6 +72,7 @@ class Application:
         self.bluetooth = BluetoothJobs(radio_lock)
         self.configuration_store=Configuration(self.root/"config",self.events)
         self.settings=self.configuration_store.settings;self.sites=self.configuration_store.sites
+        self.events.site_resolver=self.sites.resolve
         self.live_store = LiveStore(self.root / "data",self.sites)
         self.warnings=ClimateWarnings(self.sites,self.events)
         self.receiver = Receiver(self.root / "config/receiver.json", self.live_store, radio_lock,self.events,self.warnings)
@@ -247,9 +248,9 @@ def handler_for(app):
                     if set(query)-{"logger","site_id","limit"} or any(len(value)!=1 for value in query.values()):raise ValueError("Ungültige Zuordnungsfilter.")
                     self.send(200,app.sites.history(logger=query.get('logger',[None])[0],site_id=query.get('site_id',[None])[0],limit=int(query.get('limit',['100'])[0])))
                 elif path in ("/api/events","/api/events/export"):
-                    allowed={"start","end","logger","type","level"}|({"limit"} if path=="/api/events" else set())
+                    allowed={"start","end","logger","type","level","site"}|({"limit"} if path=="/api/events" else set())
                     if set(query)-allowed or any(len(value)!=1 for value in query.values()):raise ValueError("Ungültige Ereignisfilter.")
-                    filters={key:query[key][0] for key in ("start","end","logger","level") if key in query}
+                    filters={key:query[key][0] for key in ("start","end","logger","level","site") if key in query}
                     if "type" in query:filters['event_type']=query['type'][0]
                     if path=="/api/events":self.send(200,app.events.query(int(query.get('limit',['100'])[0]),**filters))
                     else:self.send_csv(app.events.rows(**filters),EVENT_FIELDS,"bt06-ereignisse.csv")

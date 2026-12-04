@@ -1,4 +1,4 @@
-# HTTP-API · V0.9.22-dev
+# HTTP-API · V0.9.23-dev
 
 Alle Routen relativ zum konfigurierten Basispfad (z. B. `/klima`). JSON, keine CORS-Freigabe. Host muss zu Loopback-Port oder ausdrücklich konfigurierter Proxy-Origin passen. Alle POSTs benötigen `Content-Type: application/json`, passende `Origin` und `X-CSRF-Token` aus der Sitzung. JSON-Limit 16 KiB; nur die Einstellungsimport-Vorschau erlaubt 8 MiB plus 8 KiB Hülle. Fehler: `{ "error": "..." }`.
 
@@ -372,3 +372,9 @@ Die Zusatzfelder beschreiben den gesicherten Abfragestand, keinen aktuellen Hard
 `POST /api/live/battery-replacement` erwartet exakt `{ "logger": "bt06-12345678", "confirm_replacement": true }` (synthetische Kennung). Der Logger muss dem aktuell konfigurierten Empfängergerät entsprechen. Standard-Origin-/CSRF-Schutz gilt. Fehlende Bestätigung, zusätzliche Felder oder geänderte Auswahl: 400. Erfolg: 201 mit `{ "event": {...} }`. Speicherbestätigung fehlt: 503, Ereignisprotokoll vor erneutem Vermerken prüfen.
 
 Ereignistyp `device.battery_replaced`, Quelle `user`, Stufe `info`. Zeitstempel ist die Bestätigung, nicht ein rückwirkend behaupteter physischer Wechselzeitpunkt. Details enthalten `reported_by: user` und `replacement_time: confirmation_time_only`; nur bei frischem identitätsgeprüftem Funkwert zusätzlich `voltage_v` und `voltage_received_at`. Kein Ladezustand, keine automatische Wechsel-/Leerstanderkennung und keine BLE-Befehle. Ereignisfilter und CSV-Export unterstützen den neuen Typ.
+
+## Ereignisse nach Messstelle
+
+`GET /api/events` und `GET /api/events/export` akzeptieren zusätzlich `site=site-<32 Kleinbuchstaben-Hexziffern>`. Der Filter kombiniert sich mit Zeitraum, Logger, Typ und Stufe. Ungültige oder doppelte Parameter: 400. Eine syntaktisch gültige Kennung ohne gespeicherte Treffer liefert eine leere Auswahl; sie muss nicht im aktuellen Messstellenkatalog existieren. Das Anzeige-Limit wird nach dem Messstellenfilter angewendet; CSV enthält alle passenden Ereignisse.
+
+Verglichen wird ausschließlich `DetailsJSON.site_id`, nicht die heutige Loggerzuordnung. Bereits gespeicherte explizite Messstellenkennungen (etwa bei Klima-/Zuordnungsereignissen) bleiben erhalten. Neue loggerbezogene Ereignisse ergänzen bei bekannter Zuordnung zur Host-Ereigniszeit `site_id`, `assignment_id` und `site_basis: host_assignment_at_event`. Ereignisse ohne belegte Zuordnung erhalten keine erfundene Kennung. CSV-Schema bleibt unverändert; alte Dateien werden nicht umgeschrieben. Ein späterer Loggerwechsel oder Import ändert keine gespeicherte Ereigniszuordnung.

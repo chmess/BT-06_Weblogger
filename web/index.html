@@ -127,11 +127,13 @@
         <label>Bis (Browser-Ortszeit, optional)<input id="events-end" type="datetime-local" step="any"></label>
         <label>Stufe<select id="events-level"><option value="">Alle</option><option value="info">Information</option><option value="warning">Warnung</option><option value="error">Fehler</option></select></label>
         <label>Ereignistyp<select id="events-type"><option value="">Alle</option></select></label>
+        <label>Messstelle<select id="events-site"><option value="">Alle Ereignisse</option></select></label>
         <label>Loggerkennung (optional)<input id="events-logger" placeholder="leer = alle Logger"></label>
         <label>Maximale Anzeige<select id="events-limit"><option>100</option><option>250</option><option>500</option></select></label>
       </div><div class="button-row"><button type="submit">Ereignisse laden</button><button id="events-selected" type="button" class="secondary">Gewählten Logger einsetzen</button><button id="events-export" type="button" class="secondary" disabled>Alle gefilterten Ereignisse als CSV</button></div></form>
+      <p class="hint">Der Messstellenfilter verwendet ausschließlich die im Ereignis gespeicherte Kennung. Ältere Einträge ohne Kennung bleiben nur bei „Alle Ereignisse“ sichtbar; spätere Zuordnungsänderungen schreiben sie nicht um.</p>
       <p id="events-status" class="hint" role="status">Noch keine Ereignisse geladen.</p>
-      <div class="table-scroll" tabindex="0" aria-label="Ereignistabelle, bei Bedarf seitlich scrollen"><table id="events-table" hidden><thead><tr><th scope="col">Hostzeit</th><th scope="col">Stufe</th><th scope="col">Typ</th><th scope="col">Logger</th><th scope="col">Nachricht</th></tr></thead><tbody id="events-values"></tbody></table></div>
+      <div class="table-scroll" tabindex="0" aria-label="Ereignistabelle, bei Bedarf seitlich scrollen"><table id="events-table" hidden><thead><tr><th scope="col">Hostzeit</th><th scope="col">Stufe</th><th scope="col">Typ</th><th scope="col">Logger</th><th scope="col">Nachricht</th><th scope="col">Messstelle (gespeicherte ID)</th></tr></thead><tbody id="events-values"></tbody></table></div>
       <p class="hint">Anzeige in der Programmzeitzone, Ablage in UTC unter data/events. Neueste Einträge je Monatsdatei zuerst; bei verstellter Hostuhr ist die Ablagefolge kein Beweis der tatsächlichen Zeitfolge. „Advertising veraltet“ bedeutet weder GATT-Trennung noch Gerätestopp. Auftragsmeldung und bestätigter Gerätezustand bleiben getrennt.</p>
     </article>
   </section>

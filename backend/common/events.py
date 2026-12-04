@@ -8,9 +8,11 @@ import re
 import threading
 import uuid
 from collections import deque
+from copy import deepcopy
 from datetime import datetime,timezone
 from pathlib import Path
 from .storage import csv_text,identifier,parse_time
+from .sites import SITE_ID
 
 FIELDS=['Schema','EreignisID','Zeitstempel','Typ','Stufe','Logger','Quelle','Nachricht','DetailsJSON']
 TYPES={'device.battery_replaced':'Batteriewechsel bestätigt','climate.warning':'Feuchteindikator aktiv','climate.cleared':'Feuchte-Freigabeschwelle unterschritten','climate.unknown':'Feuchtebeurteilung unterbrochen','settings.imported':'Einstellungen importiert','settings.saved':'Programmeinstellungen gespeichert','settings.error':'Konfigurationsfehler','site.created':'Messstelle angelegt','site.updated':'Messstelle geändert','site.assigned':'Logger zugeordnet','site.unassigned':'Zuordnung beendet','application.started':'Dienst gestartet','application.stopped':'Dienst beendet',
@@ -23,7 +25,8 @@ LEVELS=('info','warning','error')
 
 
 class EventStore:
-    def __init__(self,root):
+    def __init__(self,root,site_resolver=None):
+        self.site_resolver=site_resolver
         self.root=Path(root);self.lock=threading.RLock();self.error=None;self.failed=0;self.stored=0
 
     def status(self):
@@ -38,7 +41,12 @@ class EventStore:
 
     def append(self,event_type,level,message,*,logger='',source='application',details=None,at=None):
         stamp=parse_time(at).astimezone(timezone.utc) if at else datetime.now(timezone.utc)
-        detail=json.dumps({} if details is None else details,ensure_ascii=False,allow_nan=False,separators=(',',':'))
+        detail_values={} if details is None else deepcopy(details)
+        if not isinstance(detail_values,dict):raise ValueError('Ungültige Ereignisdetails.')
+        if logger and self.site_resolver and 'site_id' not in detail_values:
+            assignment=self.site_resolver(logger,stamp.isoformat())
+            if assignment:detail_values.update(site_id=assignment['site_id'],assignment_id=assignment['id'],site_basis='host_assignment_at_event')
+        detail=json.dumps(detail_values,ensure_ascii=False,allow_nan=False,separators=(',',':'))
         row={'Schema':'1','EreignisID':uuid.uuid4().hex,'Zeitstempel':stamp.isoformat(),'Typ':event_type,'Stufe':level,
              'Logger':logger,'Quelle':source,'Nachricht':message,'DetailsJSON':detail}
         self.validate(row)
@@ -92,10 +100,11 @@ class EventStore:
                         yield row
                 except (csv.Error,UnicodeError,TypeError) as exc:raise ValueError('Beschädigte Ereignis-CSV; Original erhalten.') from exc
 
-    def rows(self,*,start=None,end=None,logger=None,event_type=None,level=None,reverse_files=False):
+    def rows(self,*,start=None,end=None,logger=None,event_type=None,level=None,site=None,reverse_files=False):
         begin=parse_time(start) if start else None;finish=parse_time(end) if end else None
         if begin and finish and begin>finish:raise ValueError('Beginn liegt nach dem Ende.')
         if logger:identifier(logger)
+        if site is not None and (not isinstance(site,str) or not SITE_ID.fullmatch(site)):raise ValueError('Ungültige Messstellenkennung.')
         if event_type is not None and event_type not in TYPES:raise ValueError('Unbekannter Ereignistyp.')
         if level is not None and level not in LEVELS:raise ValueError('Unbekannte Ereignisstufe.')
         lower=begin.astimezone(timezone.utc).strftime('%Y-%m') if begin else '0000-00'
@@ -106,6 +115,7 @@ class EventStore:
                 stamp=parse_time(row['Zeitstempel'])
                 if (begin and stamp<begin or finish and stamp>finish or logger and row['Logger']!=logger
                         or event_type and row['Typ']!=event_type or level and row['Stufe']!=level):continue
+                if site is not None and json.loads(row['DetailsJSON']).get('site_id')!=site:continue
                 yield row
 
     def query(self,limit=100,**filters):
@@ -117,6 +127,8 @@ class EventStore:
         # Validate every filter even when the directory contains no rows.
         if filters.get('start') and filters.get('end') and parse_time(filters['start'])>parse_time(filters['end']):raise ValueError('Beginn liegt nach dem Ende.')
         if filters.get('logger'):identifier(filters['logger'])
+        site=filters.get('site')
+        if site is not None and (not isinstance(site,str) or not SITE_ID.fullmatch(site)):raise ValueError('Ungültige Messstellenkennung.')
         if filters.get('event_type') is not None and filters['event_type'] not in TYPES:raise ValueError('Unbekannter Ereignistyp.')
         if filters.get('level') is not None and filters['level'] not in LEVELS:raise ValueError('Unbekannte Ereignisstufe.')
         for path in sorted(self.root.glob('*/*.csv'),reverse=True):
@@ -127,6 +139,7 @@ class EventStore:
                 if (filters.get('start') and stamp<parse_time(filters['start']) or filters.get('end') and stamp>parse_time(filters['end'])
                         or filters.get('logger') and row['Logger']!=filters['logger'] or filters.get('event_type') and row['Typ']!=filters['event_type']
                         or filters.get('level') and row['Stufe']!=filters['level']):continue
+                if site is not None and json.loads(row['DetailsJSON']).get('site_id')!=site:continue
                 matches.append(row)
             result.extend(reversed(matches))
             if len(result)>limit:break

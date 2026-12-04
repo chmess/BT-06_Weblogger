@@ -116,6 +116,10 @@ function updateHistorySites(data=null){
   for(const site of historySites)addOption(select,site.id,site.name+(site.room?' · '+site.room:'')+' · '+site.id.slice(-6));
   select.value=historySites.some(site=>site.id===previous)?previous:'';
   $('#history-site-label').hidden=state.source!=='live';$('#history-site-note').hidden=state.source!=='live'||!select.value;
+  const eventsSite=$('#events-site'),eventSite=eventsSite.value;eventsSite.replaceChildren();addOption(eventsSite,'','Alle Ereignisse');
+  for(const site of historySites)addOption(eventsSite,site.id,site.name+(site.room?' · '+site.room:'')+' · '+site.id.slice(-6));
+  if(eventSite&&!historySites.some(site=>site.id===eventSite))addOption(eventsSite,eventSite,'Gespeicherte Messstellen-ID · '+eventSite);
+  eventsSite.value=eventSite;
   if(data&&state.chartData)renderChart(state.chartData);
 }
 function selectedSite(){return state.source==='live'?$('#history-site').value:'';}
@@ -217,7 +221,7 @@ let eventsRevision=0;
 function invalidateEvents(){eventsRevision++;state.eventsQuery=null;$('#events-export').disabled=true;$('#events-table').hidden=true;$('#events-status').textContent='Filter geändert; erneut laden.';}
 function eventsQuery(){
   const query=new URLSearchParams({limit:$('#events-limit').value});
-  for(const field of ['logger','level','type'])if($(`#events-${field}`).value)query.set(field,$(`#events-${field}`).value);
+  for(const field of ['logger','level','type','site'])if($(`#events-${field}`).value)query.set(field,$(`#events-${field}`).value);
   for(const field of ['start','end']){const raw=$(`#events-${field}`).value;if(raw){const dateValue=new Date(raw);if(!Number.isFinite(dateValue.getTime()))throw new Error('Ungültiger Ereigniszeitraum.');query.set(field,dateValue.toISOString());}}
   return query;
 }
@@ -227,7 +231,7 @@ async function loadEvents(){
   if(revision!==eventsRevision)return;
   const chosen=$('#events-type').value;$('#events-type').replaceChildren();addOption($('#events-type'),'','Alle');for(const [key,label] of Object.entries(result.event_types))addOption($('#events-type'),key,label);$('#events-type').value=chosen;
   const target=$('#events-values');target.replaceChildren();const levels={info:'Information',warning:'Warnung',error:'Fehler'};
-  for(const item of result.events){const row=element('tr');for(const value of [date(item.Zeitstempel),levels[item.Stufe],result.event_types[item.Typ],item.Logger||'–',item.Nachricht])row.append(element('td',value));target.append(row);}
+  for(const item of result.events){const row=element('tr');for(const value of [date(item.Zeitstempel),levels[item.Stufe],result.event_types[item.Typ],item.Logger||'–',item.Nachricht,JSON.parse(item.DetailsJSON).site_id||'–'])row.append(element('td',value));target.append(row);}
   $('#events-table').hidden=false;state.eventsQuery=query;$('#events-export').disabled=false;
   $('#events-status').textContent=`${result.events.length} Ereignisse geladen${result.truncated?' · weitere Treffer vorhanden; CSV enthält alle passenden Einträge':''}.${result.log_status.failed_this_session?' '+result.log_status.failed_this_session+' Ereignisse in dieser Sitzung nicht dauerhaft bestätigt.':''}${result.log_status.error?' '+result.log_status.error:''}`;
 }

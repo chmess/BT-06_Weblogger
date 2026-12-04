@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.9.23-dev · 2026-12-04
+
+- Messstellenfilter für Ereignistabelle und vollständigen CSV-Export ergänzt. Neue loggerbezogene Ereignisse speichern bekannte Zuordnung zur Host-Ereigniszeit; explizite alte Messstellenkennungen bleiben erhalten. Alte Einträge ohne Kennung werden nicht rückwirkend zugeordnet. Schema und Originaldateien unverändert.
+- Auswahl mit aktuellen Messstellennamen, gespeicherte Kennung in Ereignistabelle, erneutes Laden nach Filteränderung. Filter greift vor dem Tabellenlimit und gilt unverändert für CSV. Historische Kennungen ohne aktuellen Katalogeintrag bleiben per API suchbar.
+- 34 betroffene Python-Prüfungen (Ereignisse, Messstellen, Klimaereignisse, neue historische Filter-/API-Fälle) sowie sechs gezielte Browserprüfpunkte mit echtem CSV-Download und 390-Pixel-Ansicht bestanden. V0.9.23 im freien Zeitfenster geladen; Filter/CSV/Verlauf über nginx, frischer Empfang, laufende Aufzeichnung und erhaltener 30-Minuten-Termin bestätigt. Keine Gerätebefehle oder neuen Testereignisse im echten Bestand.
+
 ## 0.9.22-dev · 2026-12-04
 
 - Gebündelte Linux-Softwareprüfung von Quellstand 41ce07f erfolgreich: 333 Python-Tests, 45 Browserprüfpunkte, keine JavaScript-Ausnahmen oder externen Anfragen. Anschließend echten Dienst rein lesend ohne Befund geprüft. Vollständigen P0-Abgleich ergänzt; zusätzliche Softwarelücken bei gemeinsamem Statistikbericht und Ereignis-Messstellenfilter ausdrücklich ausgewiesen. Keine vollständige V1.0-Freigabe, keine Geräteaktion oder Dienständerung.
