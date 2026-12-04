@@ -16,7 +16,7 @@ import tarfile
 
 ROOT=Path(__file__).resolve().parents[1]
 DIRECTORIES={'backend','docs','tests','tools','web'}
-FILES={'.gitignore','AGENTS.md','CHANGELOG.md','PROJEKTBESCHREIBUNG.md','README.md','app.py','install.sh','requirements-ble.txt','start.sh','status.sh','stop.sh','update.sh'}
+FILES={'.gitignore','AGENTS.md','CHANGELOG.md','PROJEKTBESCHREIBUNG.md','README.md','ROADMAP.md','app.py','install.sh','requirements-ble.txt','start.sh','status.sh','stop.sh','update.sh'}
 
 
 def build(root,output):

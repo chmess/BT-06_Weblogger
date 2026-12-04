@@ -12,7 +12,7 @@ class ReleaseTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup);self.base=Path(self.temp.name);self.root=self.base/'repo';self.root.mkdir()
         self.git('init','-q')
-        for name,value in {'.gitignore':'private/\ndata/\nconfig/*.json\n!config/*.example.json\n','backend/__init__.py':'VERSION="0.1.0-dev"\n','app.py':'# synthetic source\n','web/index.html':'synthetic','config/settings.example.json':'{}'}.items():
+        for name,value in {'.gitignore':'private/\ndata/\nconfig/*.json\n!config/*.example.json\n','backend/__init__.py':'VERSION="0.1.0-dev"\n','ROADMAP.md':'# synthetic roadmap\n','app.py':'# synthetic source\n','web/index.html':'synthetic','config/settings.example.json':'{}'}.items():
             path=self.root/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text(value)
         self.git('add','.');self.commit()
 
