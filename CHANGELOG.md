@@ -2,6 +2,8 @@
 
 ## 0.9.21-dev · 2026-12-03
 
+- Betriebsnachweis vom 04.12.: seit korrigierendem Dienststart 24 erfolgreiche geplante Abrufe ohne protokollierte Fehlerereignisse, 138 Werte, bisherige 108 unverändert. Aktuelle Archivkette vollständig ohne Befund (16 Stände/48 Dateien). Ein vorhandener kurzer GET-Prüflauf über nginx bestätigt Verlauf, Statistik und Original-CSV für 16.677 Hostzeilen. Konkrete Linux-Abnahmematrix ergänzt; offene Gerätefähigkeiten, Batterieereignisse und nicht geprüfte Plattformen bleiben ausdrücklich offen. Nur Beobachtung/Dokumentation, kein Dienstneustart oder Gerätebefehl.
+
 - Regression aus V0.9.20 behoben: Die lokale Dokumentkennung in `do_GET` verdeckte die importierte Prüffunktion `identifier`. Dadurch brachen Diagramm-/Exportabfragen mit UnboundLocalError ab; nginx meldete einen nicht erreichbaren Weblogger trotz laufendem Dienst. Dokumentvariable in `manual_id` umbenannt.
 - Vier bestehende gezielte API-Tests für Simulation, Hostempfänge, Gerätehistorie/Export und PDF bestanden. Korrektur im freien Zeitfenster geladen; echte Gerätehistorie mit 109 Werten und Hosthistorie durch nginx wieder HTTP 200, Liveempfang frisch, Anleitung verfügbar. Laufende Geräteaufzeichnung und nächster Automatiktermin erhalten. Keine Gerätebefehle und kein Hostneustart.
 
