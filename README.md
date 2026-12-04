@@ -33,7 +33,7 @@ Python **3.10 oder neuer**, Linux und Zeitzonendaten (`Europe/Berlin`) werden be
 ./start.sh
 ```
 
-Im Browser `http://127.0.0.1:8766/` öffnen. Der Prozess läuft im Vordergrund. Mit `Strg+C` oder aus einer zweiten Shell mit `./stop.sh` beenden; `./status.sh` prüft die laufende Instanz. `./start.sh --port 8767` wählt einen anderen Port. Das Programm bindet ausschließlich an Loopback und benötigt keine Root-Rechte. Seit V0.9.2 unterstützen Start/Status/Stop dasselbe separate Datenverzeichnis mit `--root /absoluter/pfad`. Systemd-Hauptprozesse werden über systemctl verwaltet, nicht durch direktes Signal aus stop.sh. V0.9.3 ergänzt den isoliert geprüften Wiederanlauf nach SIGKILL und die ausdrückliche Anzeige unterbrochener Aufzeichnungsstarts; kein Stromausfallnachweis. Details: [Betrieb und Wiederanlauf](docs/BETRIEB.md).
+Im Browser `http://127.0.0.1:8766/` öffnen. Der Prozess läuft im Vordergrund. Mit `Strg+C` oder aus einer zweiten Shell mit `./stop.sh` beenden; `./status.sh` prüft die laufende Instanz. `./start.sh --port 8767` wählt einen anderen Port. Das Programm bindet ausschließlich an Loopback und benötigt keine Root-Rechte. Seit V0.9.2 unterstützen Start/Status/Stop dasselbe separate Datenverzeichnis mit `--root /absoluter/pfad`. Auch der Anleitungsimport über `tools/install_manual.py` unterstützt diese Option; dieselbe absolute Datenwurzel verwenden. Systemd-Hauptprozesse werden über systemctl verwaltet, nicht durch direktes Signal aus stop.sh. V0.9.3 ergänzt den isoliert geprüften Wiederanlauf nach SIGKILL und die ausdrückliche Anzeige unterbrochener Aufzeichnungsstarts; kein Stromausfallnachweis. Details: [Betrieb und Wiederanlauf](docs/BETRIEB.md).
 
 ## Was funktioniert
 

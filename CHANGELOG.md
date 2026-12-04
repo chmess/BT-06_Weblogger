@@ -2,6 +2,8 @@
 
 ## 0.9.22-dev · 2026-12-04
 
+- Portabilitätskorrektur im Anleitungsinstaller: `--root` wählt dieselbe separate Datenwurzel wie beim Weblogger. Ohne Option unverändertes Projektverzeichnis; relative Pfade ab aktuellem Arbeitsverzeichnis. Sechs gezielte Anleitungsprüfungen einschließlich echtem CLI-Aufruf mit Leerzeichen/relativem Ziel und fehlgeschlagenem Reimport bestanden. Nur CLI/Dokumentation geändert, laufender Dienst bleibt unverändert.
+
 - Offene Gerätefähigkeiten statisch gegen beide vorhandenen Herstellerreferenzen abgeglichen. BT06-SetLogSetting schreibt nur Intervall und Einheit; zusätzliche Argumente beweisen keine Unterstützung von Startverzögerung oder Speicherverhalten. Zugangsschlüssel hat einen getrennten Befehlspfad, bleibt ungeprüft. Funkcode 0 weiterhin uneindeutig. Konkrete anonymisierte Herstellerfragen vorbereitet, nicht versandt. Keine Laufzeitänderung, zusätzliche BLE-Abfrage oder neuer Neustart.
 
 - Manuellen Batteriewechsel-Vermerk für den bewusst ausgewählten Logger ergänzt. Ausdrückliche Checkboxbestätigung, Identitätsprüfung und gleicher Origin-/CSRF-Schutz; Benutzerquelle und Bestätigungszeit im Ereignisprotokoll/CSV. Nur frische identitätsgeprüfte Funkspannung mit Empfangszeit optional beigefügt. Keine erfundene Leergrenze, Prozentladung oder automatische Wechselerkennung.

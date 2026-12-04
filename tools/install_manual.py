@@ -13,6 +13,7 @@ from backend.common.manuals import CATALOG,MAX_BYTES,Manuals
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('manual',choices=CATALOG)
+    parser.add_argument('--root',type=Path,default=ROOT,help='Datenwurzel wie beim Weblogger; relative Pfade gelten ab aktuellem Arbeitsverzeichnis')
     source=parser.add_mutually_exclusive_group(required=True)
     source.add_argument('--download',action='store_true');source.add_argument('--file',type=Path)
     args=parser.parse_args()
@@ -23,7 +24,7 @@ def main():
             data=response.read(MAX_BYTES+1)
     else:
         with args.file.open('rb') as stream:data=stream.read(MAX_BYTES+1)
-    path=Manuals(ROOT/'private/manuals').install(args.manual,data)
+    path=Manuals(args.root.resolve()/'private/manuals').install(args.manual,data)
     print('Anleitung privat lokal installiert: '+str(path))
 
 

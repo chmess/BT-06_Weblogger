@@ -209,6 +209,14 @@ Alternativ eine bereits vorhandene Herstellerdatei übernehmen:
 python3 tools/install_manual.py bt06-v1-4-en --file /pfad/zur/anleitung.pdf
 ```
 
+Bei separater Datenwurzel dieselbe absolute `--root`-Adresse wie beim Weblogger verwenden:
+
+```sh
+python3 tools/install_manual.py bt06-v1-4-en --root "/absoluter/pfad/BT06 Daten" --download
+```
+
+Das gilt auch mit `--file`. Ohne `--root` bleibt das Projektverzeichnis die Datenwurzel. Beim direkten Python-Aufruf gelten relative `--root`-Pfade ab dem aktuellen Arbeitsverzeichnis; absolute Pfade vermeiden Unterschiede zu den Startskripten.
+
 Keine Rootrechte, kein Dienstneustart und keine Gerätebefehle für den PDF-Import erforderlich. Der Import prüft Größe und PDF-Rahmen, ersetzt die Datei atomar und lässt eine vorhandene Datei bei ungültiger Eingabe unverändert. Quelle/Inhalt vor einem manuellen Dateiimport selbst zuordnen; der Import beweist keinen Dokumentstand. Keine öffentliche Weiterverteilungsfreigabe abgeleitet. Die Oberfläche zeigt fehlende Dateien an und bietet die Herstellerquelle separat an.
 
 V0.9.20 läuft; Browserseite neu laden. Automatiktermin bei der Dienstaktualisierung erhalten, Empfang frisch, Aufzeichnung aktiv. Über mehr als 26 Stunden wurden 53 erfolgreiche geplante Abrufe ohne protokollierte Fehlversuche beobachtet, zuletzt 108 Werte. Ursprüngliche 44 Werte identisch, aktuelle Archivkette ohne Befund. Kein kontrollierter Stromausfalltest.

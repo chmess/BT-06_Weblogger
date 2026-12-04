@@ -1,4 +1,6 @@
 import tempfile
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -38,6 +40,19 @@ class ManualTests(unittest.TestCase):
     def test_unknown_identifier_cannot_read_arbitrary_file(self):
         for identifier in ('../outside','bt07','/etc/passwd'):
             with self.assertRaises(KeyError):self.manuals.read(identifier)
+
+    def test_cli_separate_relative_data_root_with_spaces_and_failed_reimport(self):
+        script=Path(__file__).resolve().parents[1]/'tools/install_manual.py'
+        source=self.root/'source.pdf';source.write_bytes(PDF)
+        command=[sys.executable,str(script),ID,'--root','BT06 Daten','--file',str(source)]
+        result=subprocess.run(command,cwd=self.root,capture_output=True,text=True,timeout=10)
+        self.assertEqual(result.returncode,0,result.stderr)
+        installed=Manuals(self.root/'BT06 Daten/private/manuals')
+        self.assertEqual(installed.read(ID),PDF)
+        source.write_bytes(b'not a PDF')
+        failed=subprocess.run(command,cwd=self.root,capture_output=True,text=True,timeout=10)
+        self.assertNotEqual(failed.returncode,0);self.assertEqual(installed.read(ID),PDF)
+        self.assertFalse((self.root/'private/manuals').exists())
 
     def test_atomic_install_failure_preserves_existing_pdf(self):
         self.manuals.install(ID,PDF)
