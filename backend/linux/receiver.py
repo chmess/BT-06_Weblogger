@@ -72,6 +72,23 @@ class Receiver:
         result["fresh"] = age is not None and 0 <= age <= 90
         return result
 
+    def note_battery_replacement(self,value):
+        """Record an explicit user statement, never infer replacement or charge."""
+        if not isinstance(value,dict) or set(value)!={'logger','confirm_replacement'} or value['confirm_replacement'] is not True:
+            raise ValueError('Batteriewechsel ausdrücklich bestätigen.')
+        with self.lock:
+            selected=self.config['device']
+            if not selected or value['logger']!='bt06-'+selected['id']:
+                raise ValueError('Ausgewählter Logger hat sich geändert oder fehlt. Ansicht aktualisieren.')
+            details={'reported_by':'user','replacement_time':'confirmation_time_only'}
+            status=self.status();latest=status['latest']
+            if status['fresh'] and latest['device_id']==selected['id'] and latest['firmware']==selected['firmware']:
+                details.update(voltage_v=latest['voltage_v'],voltage_received_at=latest['received_at'])
+            event=self.events.emit('device.battery_replaced','info','Batteriewechsel vom Benutzer bestätigt; Zeitpunkt ist die Bestätigung.',
+                                   logger=value['logger'],source='user',details=details) if self.events else None
+            if event is None:raise OSError('Batterievermerk nicht als gespeichert bestätigt. Ereignisprotokoll prüfen, bevor erneut vermerkt wird.')
+            return event
+
     def _event(self,event_type,level,message,details=None,at=None):
         if self.events:
             selected=self.config['device']

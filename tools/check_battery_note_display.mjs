@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const nodes=new Map();
+function node(selector){if(!nodes.has(selector))nodes.set(selector,{checked:false,disabled:false,textContent:''});return nodes.get(selector);}
+const context=vm.createContext({document:{querySelector:node}});
+const source=await readFile(new URL('../web/js/app.js',import.meta.url),'utf8');
+vm.runInContext(source.replace(/\nguard\(main\)\(\);\s*$/,'\n'),context);
+const run=code=>vm.runInContext(code,context);
+run('batteryNoteControls()');assert.equal(node('#battery-replacement-save').disabled,true);
+run("state.live={config:{device:{id:'12345678'}}};batteryNoteControls()");
+node('#battery-replacement-confirm').checked=true;run('batteryNoteControls()');assert.equal(node('#battery-replacement-save').disabled,false);
+context.calls=[];context.release=null;
+run("post=async(path,value)=>{calls.push({path,value});return new Promise(resolve=>{release=()=>resolve({event:{Zeitstempel:'2026-12-04T08:00:00+00:00'}});});}");
+const pending=run('saveBatteryNote()');assert.equal(node('#battery-replacement-save').disabled,true);
+await run('saveBatteryNote()');assert.equal(context.calls.length,1);
+assert.equal(context.calls[0].value.logger,'bt06-12345678');assert.equal(context.calls[0].value.confirm_replacement,true);
+context.release();await pending;
+assert.equal(node('#battery-replacement-confirm').checked,false);assert.equal(node('#battery-replacement-save').disabled,true);
+assert.match(node('#battery-note-status').textContent,/BT06 12345678.*Vermerkt|BT06 12345678.*vermerkt/);
+node('#battery-replacement-confirm').checked=true;
+run("state.live.config.device={id:'87654321'};batteryNoteControls()");assert.equal(node('#battery-replacement-confirm').checked,false);
+node('#battery-replacement-confirm').checked=true;run("post=async()=>{throw Error('Speicherung unbestätigt');}");
+await assert.rejects(run('saveBatteryNote()'),/Speicherung unbestätigt/);
+assert.equal(node('#battery-replacement-confirm').checked,false);assert.equal(node('#battery-replacement-save').disabled,true);
+assert.equal(node('#battery-note-status').textContent,'Speicherung unbestätigt');
+console.log('Battery note: selection, explicit confirmation, duplicate-click guard, success and storage failure checked.');

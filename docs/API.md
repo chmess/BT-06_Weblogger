@@ -1,4 +1,4 @@
-# HTTP-API · V0.9.21-dev
+# HTTP-API · V0.9.22-dev
 
 Alle Routen relativ zum konfigurierten Basispfad (z. B. `/klima`). JSON, keine CORS-Freigabe. Host muss zu Loopback-Port oder ausdrücklich konfigurierter Proxy-Origin passen. Alle POSTs benötigen `Content-Type: application/json`, passende `Origin` und `X-CSRF-Token` aus der Sitzung. JSON-Limit 16 KiB; nur die Einstellungsimport-Vorschau erlaubt 8 MiB plus 8 KiB Hülle. Fehler: `{ "error": "..." }`.
 
@@ -23,6 +23,7 @@ Alle Routen relativ zum konfigurierten Basispfad (z. B. `/klima`). JSON, keine C
 | GET | `/api/loggers` | lokal vorhandene echte BT06-Datenquellen |
 | POST | `/api/live/start` | Advertising-Empfang eines bewusst ausgewählten, verifizierten Kandidaten starten |
 | POST | `/api/live/stop` | Host-Empfang pausieren, keine Änderung am Logger |
+| POST | `/api/live/battery-replacement` | ausdrücklich bestätigten Batteriewechsel als Benutzervermerk speichern, keine Geräteaktion |
 
 Simulation: `{ "days": 7, "interval_minutes": 5, "seed": 42, "scenario": "humidity" }`, optional `end` als ISO-8601 mit Offset. Szenarien: `daily`, `humidity`, `ventilation`, `gaps`. Antwort 201 mit Manifest. Paralleler Auftrag: 409. Diagrammwerte: `[epoch_ms, temperatur, feuchte]`; `null` kennzeichnet eine Lücke. `start`/`end` optional, inklusive; Zeitzonenoffset im Query korrekt URL-encodieren.
 
@@ -365,3 +366,9 @@ Die Zusatzfelder beschreiben den gesicherten Abfragestand, keinen aktuellen Hard
 ## Lokale Bedienungsanleitungen
 
 `GET /api/manuals` liefert `{ "manuals": [...] }`. Pro Dokument: `id`, `model`, `title`, `version`, `language`, `source`, `available`, `href`. Der Downloadpfad enthält den konfigurierten Basispfad. Aktuell registriert: `bt06-v1-4-en`. Kein frei wählbarer Dateipfad, keine Queryparameter und keine Laufzeit-Netzabfrage. Maximale Dateigröße 8 MiB; fehlende oder ungültige lokale Dateien werden als nicht verfügbar angezeigt. Die PDF-Rahmenprüfung ist keine vollständige inhaltliche Dokumentvalidierung. Installation ausschließlich explizit über das CLI gemäß Betriebshinweisen; private Ablage wird nicht veröffentlicht.
+
+## Manuell bestätigter Batteriewechsel
+
+`POST /api/live/battery-replacement` erwartet exakt `{ "logger": "bt06-12345678", "confirm_replacement": true }` (synthetische Kennung). Der Logger muss dem aktuell konfigurierten Empfängergerät entsprechen. Standard-Origin-/CSRF-Schutz gilt. Fehlende Bestätigung, zusätzliche Felder oder geänderte Auswahl: 400. Erfolg: 201 mit `{ "event": {...} }`. Speicherbestätigung fehlt: 503, Ereignisprotokoll vor erneutem Vermerken prüfen.
+
+Ereignistyp `device.battery_replaced`, Quelle `user`, Stufe `info`. Zeitstempel ist die Bestätigung, nicht ein rückwirkend behaupteter physischer Wechselzeitpunkt. Details enthalten `reported_by: user` und `replacement_time: confirmation_time_only`; nur bei frischem identitätsgeprüftem Funkwert zusätzlich `voltage_v` und `voltage_received_at`. Kein Ladezustand, keine automatische Wechsel-/Leerstanderkennung und keine BLE-Befehle. Ereignisfilter und CSV-Export unterstützen den neuen Typ.

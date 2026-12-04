@@ -432,6 +432,10 @@ def handler_for(app):
                         known={item['id'] for item in app.loggers()}|{item['logger'] for item in app.history_store.snapshots()}|{item['logger'] for item in app.sites.snapshot()['active_assignments']}
                         if not isinstance(value,dict) or value.get('logger') not in known:raise ValueError("Logger zuerst verifiziert auswählen oder auslesen.")
                         self.send(200,app.sites.assign(value))
+                    elif path == "/api/live/battery-replacement":
+                        try:event=app.receiver.note_battery_replacement(value)
+                        except OSError as exc:self.send(503,{'error':str(exc)})
+                        else:self.send(201,{'event':event})
                     elif path == "/api/climate/calculate":
                         self.send(200,calculate(value))
                     elif path == "/api/autosync":

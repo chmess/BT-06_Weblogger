@@ -785,8 +785,27 @@ async function refreshAutoSync(fill=false) {
   const next=data.next_in_seconds==null?'':`Nächster Versuch in ${Math.ceil(data.next_in_seconds/60)} min`;
   $('#autosync-status').textContent=[data.config.enabled?'Automatik eingeschaltet':'Automatik ausgeschaltet',data.active?'Nachladeversuch läuft':next,`Intervall ${data.config.interval_minutes} min`,data.failures?`${data.failures} aufeinanderfolgende Fehlversuche`:'',data.wait_reason||'',data.last_error||'',data.persistence_error||''].filter(Boolean).join(' · ');
 }
+let batteryNoteTarget=null,batteryNotePending=false;
+function batteryNoteControls(){
+  const selected=state.live?.config?.device;
+  const target=selected?'bt06-'+selected.id:null;
+  if(target!==batteryNoteTarget){$('#battery-replacement-confirm').checked=false;$('#battery-note-status').textContent='';}
+  batteryNoteTarget=target;
+  $('#battery-note-target').textContent=selected?`Für BT06 ${selected.id}`:'Noch kein Logger ausgewählt.';
+  $('#battery-replacement-confirm').disabled=!target||batteryNotePending;
+  $('#battery-replacement-save').disabled=!target||batteryNotePending||!$('#battery-replacement-confirm').checked;
+}
+async function saveBatteryNote(){
+  if(batteryNotePending||!batteryNoteTarget||!$('#battery-replacement-confirm').checked)return;
+  const logger=batteryNoteTarget;batteryNotePending=true;batteryNoteControls();
+  try{
+    const result=await post('live/battery-replacement',{logger,confirm_replacement:true});
+    $('#battery-note-status').textContent=`Für ${logger.replace('bt06-','BT06 ')} vermerkt am ${date(result.event.Zeitstempel)}. Im Ereignisprotokoll abrufbar.`;
+  }catch(error){$('#battery-note-status').textContent=error.message;throw error;}
+  finally{batteryNotePending=false;$('#battery-replacement-confirm').checked=false;batteryNoteControls();}
+}
 async function refreshLive() {
-  const [live,loggers]=await Promise.all([api('live'),api('loggers')]);state.live=live;state.liveLoggers=loggers.loggers;renderWarnings();
+  const [live,loggers]=await Promise.all([api('live'),api('loggers')]);state.live=live;state.liveLoggers=loggers.loggers;renderWarnings();batteryNoteControls();
   const syncing=state.sync?.state==='running';const active=['starting','receiving','retrying'].includes(live.state);
   $('#capture-stop').disabled=!active||syncing;$('#capture-resume').hidden=!live.config.device||active;$('#capture-resume').disabled=syncing;$('#sync-start').disabled=syncing||!live.config.device;$('#sync-incremental').disabled=$('#sync-start').disabled;$('#device-settings-read').disabled=$('#sync-start').disabled;
   const latest=live.latest;
@@ -920,6 +939,8 @@ async function main() {
   $('#sync-start').addEventListener('click',guard(async()=>{await post('sync',{});await refreshSync();await refreshLive();await refreshBluetooth();}));
   $('#ble-scan').addEventListener('click',guard(()=>startBluetooth('scan')));
   $('#capture-resume').addEventListener('click',guard(()=>startReceive()));
+  $('#battery-replacement-confirm').addEventListener('change',batteryNoteControls);
+  $('#battery-replacement-save').addEventListener('click',guard(saveBatteryNote));
   $('#capture-stop').addEventListener('click',guard(async()=>{await post('live/stop',{});await refreshLive();await refreshBluetooth();await renderCards();notice('Empfang am DeskPi pausiert. Loggeraufzeichnung unverändert.');}));
   $('#source-select').addEventListener('change',guard(async()=>{setSource($('#source-select').value);await renderCards();await loadHistory();}));
   $('#live-follow').addEventListener('change',guard(async()=>{state.follow=$('#live-follow').checked;if(state.follow)await loadHistory();}));

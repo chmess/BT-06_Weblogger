@@ -214,3 +214,12 @@ Keine Rootrechte, kein Dienstneustart und keine Gerätebefehle für den PDF-Impo
 V0.9.20 läuft; Browserseite neu laden. Automatiktermin bei der Dienstaktualisierung erhalten, Empfang frisch, Aufzeichnung aktiv. Über mehr als 26 Stunden wurden 53 erfolgreiche geplante Abrufe ohne protokollierte Fehlversuche beobachtet, zuletzt 108 Werte. Ursprüngliche 44 Werte identisch, aktuelle Archivkette ohne Befund. Kein kontrollierter Stromausfalltest.
 
 V0.9.21 behebt die durch die Dokumentergänzung verdeckte Kennungsprüfung in Datenrouten. Geräte- und Hosthistorie sind durch nginx wieder erreichbar; Empfang, laufende Aufzeichnung und nächster Automatiktermin nach dem Dienstladen bestätigt. Browserseite neu laden.
+
+
+## Batteriewechsel vermerken · V0.9.22
+
+Nach einem tatsächlichen Batteriewechsel unter „Logger / Bluetooth“ den angezeigten Logger prüfen, „Ich habe die Batterie dieses Loggers gewechselt“ anhaken und „Batteriewechsel vermerken“ wählen. Es wird ein Benutzervermerk im Ereignisprotokoll angelegt, einschließlich CSV-Export. Die Bestätigung gilt ausschließlich für diesen Logger; bei geänderter Auswahl muss erneut angehakt werden. Es werden keine Gerätebefehle gesendet und keine Einstellungen geändert.
+
+Der Zeitstempel bezeichnet die Bestätigung. Eine höchstens 90 Sekunden alte, zum ausgewählten Gerät passende Funkspannung wird mit Empfangszeit angefügt. Sie beweist weder einen Wechsel noch eine volle Batterie; ohne frisches Funkpaket bleibt sie weg. Keine automatische Batterieleerwarnung und keine Prozentladung aus Spannung. Der frühere tatsächliche Wechsel wird nicht nachträglich als heutiges Ereignis eingetragen.
+
+Bei Speicher-/Übertragungsfehlern das Ereignisprotokoll prüfen, bevor der Vermerk erneut angelegt wird. Der Button sperrt parallele Klicks; nach Abschluss oder Fehler ist eine neue ausdrückliche Bestätigung nötig. Ein bereits gespeicherter Vermerk kann bei verlorener Antwort trotzdem vorhanden sein.

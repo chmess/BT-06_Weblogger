@@ -81,6 +81,41 @@ class EventTests(unittest.TestCase):
         device=SimpleNamespace(address=config()['device']['address'])
         return receiver,device
 
+    def test_battery_note_is_explicit_and_adds_only_fresh_observed_voltage(self):
+        receiver,device=self.receiver();now=datetime.now(timezone.utc)
+        receiver.on_advertisement(device,SimpleNamespace(manufacturer_data={MANUFACTURER_ID:frame()},rssi=-50),now)
+        self.assertEqual(self.events.query(event_type='device.battery_replaced')['events'],[])
+        value={'logger':'bt06-12345678','confirm_replacement':True}
+        event=receiver.note_battery_replacement(value);details=json.loads(event['DetailsJSON'])
+        self.assertEqual(event['Quelle'],'user');self.assertEqual(event['Logger'],value['logger'])
+        self.assertEqual(details['reported_by'],'user');self.assertEqual(details['voltage_v'],3)
+        self.assertEqual(details['voltage_received_at'],now.isoformat())
+        self.assertNotIn('battery_percent',details)
+        receiver.value['latest']['received_at']=(now-timedelta(seconds=91)).isoformat()
+        stale=receiver.note_battery_replacement(value)
+        self.assertNotIn('voltage_v',json.loads(stale['DetailsJSON']))
+        receiver.value['latest']=None
+        missing=receiver.note_battery_replacement(value)
+        self.assertNotIn('voltage_v',json.loads(missing['DetailsJSON']))
+
+    def test_battery_note_rejects_missing_confirmation_or_changed_logger(self):
+        receiver,_=self.receiver()
+        for value in ({},None,{'logger':'bt06-12345678','confirm_replacement':1},
+                      {'logger':'bt06-87654321','confirm_replacement':True},
+                      {'logger':'bt06-12345678','confirm_replacement':True,'voltage_v':3.5}):
+            with self.assertRaises(ValueError):receiver.note_battery_replacement(value)
+        receiver.config['device']=None
+        with self.assertRaises(ValueError):receiver.note_battery_replacement({'logger':'bt06-12345678','confirm_replacement':True})
+        self.assertEqual(self.events.query()['events'],[])
+
+    def test_battery_note_storage_failure_is_reported_without_receiver_changes(self):
+        receiver,_=self.receiver();before=receiver.status()
+        with patch.object(self.events,'append',side_effect=OSError('synthetic disk failure')):
+            with self.assertRaises(OSError):receiver.note_battery_replacement({'logger':'bt06-12345678','confirm_replacement':True})
+        self.assertEqual(receiver.status(),before)
+        self.assertIsNotNone(self.events.status()['error'])
+        self.assertEqual(self.events.query()['events'],[])
+
     def test_advertising_transitions_stale_recovery_and_internal_pause(self):
         receiver,device=self.receiver();now=datetime(2026,11,1,tzinfo=timezone.utc)
         advert=SimpleNamespace(manufacturer_data={MANUFACTURER_ID:frame()},rssi=-50)

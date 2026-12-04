@@ -1,6 +1,6 @@
 # Linux-Abnahme · Stand 04.12.2026
 
-V0.9.21-dev läuft auf dem DeskPi. Dies ist ein belegter Zwischenstand, keine V1.0-Freigabe. Frühere Funktionsprüfungen stehen in [TESTS.md](TESTS.md), Hardwarebefunde in [BLE-PROTOKOLL.md](BLE-PROTOKOLL.md). „Implementiert“ bedeutet bei Geräteänderungen nicht automatisch „am Gerät ausgeführt“.
+V0.9.22-dev läuft auf dem DeskPi. Dies ist ein belegter Zwischenstand, keine V1.0-Freigabe. Frühere Funktionsprüfungen stehen in [TESTS.md](TESTS.md), Hardwarebefunde in [BLE-PROTOKOLL.md](BLE-PROTOKOLL.md). „Implementiert“ bedeutet bei Geräteänderungen nicht automatisch „am Gerät ausgeführt“.
 
 ## Aktueller Betrieb
 
@@ -26,7 +26,7 @@ Die privaten Belege liegen unter `private/logger-acceptance-2026-12-04.json` und
 | Funkmodus / Long Range | Gelesener Code 0 nicht sicher zugeordnet. Regelmäßiger GATT-Zugriff funktioniert im aktuellen Zustand; das beweist keine Long-Range-Einstellung. Unbelegte Änderung gesperrt. |
 | Zugangsschlüssel, Startverzögerung, Speicherverhalten | Firmwarefähigkeiten beziehungsweise sichere Schreibverfahren nicht hinreichend belegt. Offen, nicht als unmöglich oder unterstützt behaupten. |
 | Werksreset / Löschbefehl | Keine verifizierte Herstellerprozedur. Nutzer hat Fortfahren ohne Werksreset akzeptiert; keinen Ersatzbefehl erfinden. |
-| Speicher und Batterie | Nennkapazität/Zeithorizont und datierter Archivumfang sichtbar. Tatsächlich freie Restdauer und belastbare Batterieleergrenze unbekannt; keine erfundene Prozentanzeige/Warnschwelle. Batterieereignisse bleiben offen. |
+| Speicher und Batterie | Nennkapazität/Zeithorizont und datierter Archivumfang sichtbar. Tatsächlich freie Restdauer und belastbare Batterieleergrenze unbekannt; keine erfundene Prozentanzeige/Warnschwelle. Manuelle Batteriewechsel-Vermerke mit Quelle Benutzer sind verfügbar; automatische Batterieereignisse bleiben offen. |
 | Klima, Statistik, Messstellen, Export, Save/Load | Implementiert; bisherige Funktions-/Browserprüfungen dokumentiert. Aktueller Verlauf-/Statistik-/CSV-Zugriff zusätzlich real bestätigt. Keine vollständige erneute UI-Abnahme an diesem Datum. |
 | Webzugang und Anleitung | Anmeldefreier Loggerzugang; Datenrouten nach V0.9.20-Regression korrigiert und geprüft. BT06-PDF V1.4 Englisch lokal verfügbar; andere Dashboard-Schutzregeln erhalten. |
 | Plattformen | DeskPi-Linux real betrieben. Andere Linux-Systeme und SMApi nicht daraus abgenommen; Windows ausdrücklich zurückgestellt. |
@@ -34,7 +34,7 @@ Die privaten Belege liegen unter `private/logger-acceptance-2026-12-04.json` und
 ## Nächste Schritte
 
 1. Offene Gerätefunktionen anhand vorhandener Hersteller-/Firmwarebelege klären; besonders Funkcode 0. Unbekannte Werte bleiben gesperrt. Kein weiterer Uhr-/Startversuch und keine absichtliche Unterbrechung der laufenden Aufnahme dafür.
-2. Batterieereignisse nur auf belastbare Gerätekennzeichnungen oder belegte Zustandsübergänge stützen. Der Batterietausch liefert noch keine zuverlässige leere Spannungsschwelle.
+2. Automatische Batterieereignisse nur auf belastbare Gerätekennzeichnungen oder belegte Zustandsübergänge stützen. Der Batterietausch liefert noch keine zuverlässige leere Spannungsschwelle.
 3. Vor V1.0 die hardwareseitig realisierbaren P0-Anforderungen einzeln gegen Belege abgleichen. Verbleibende Einschränkungen ausdrücklich ausweisen; offene Fähigkeiten nicht stillschweigend streichen.
 
 ## Kurze Prüfung nach Änderungen an Datenrouten

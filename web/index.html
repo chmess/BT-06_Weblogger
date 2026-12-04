@@ -213,6 +213,13 @@
       <p id="capture-status" role="status" class="hint">Empfang wird geprüft …</p><div class="button-row"><button id="capture-resume" hidden>Empfang fortsetzen</button><button id="capture-stop" class="secondary" disabled>Empfang pausieren</button></div>
       <p class="hint">Ein bewusst aktivierter Empfang wird nach einem Programmneustart fortgesetzt. Pausieren beendet nur den Empfang am DeskPi; der Logger zeichnet unverändert autonom weiter auf.</p>
     </article>
+    <article class="panel"><h2>Batteriewechsel vermerken</h2>
+      <p class="hint">Ein Wechsel wird von dir bestätigt und im Ereignisprotokoll gespeichert. Die Uhrzeit bezeichnet deine Bestätigung. Eine aktuelle Funkspannung wird mit Empfangszeit beigefügt; sie beweist keinen Wechsel oder Ladezustand.</p>
+      <p id="battery-note-target" class="hint">Noch kein Logger ausgewählt.</p>
+      <label class="inline-check"><input id="battery-replacement-confirm" type="checkbox" disabled> Ich habe die Batterie dieses Loggers gewechselt.</label>
+      <div class="button-row"><button id="battery-replacement-save" class="secondary" disabled>Batteriewechsel vermerken</button></div>
+      <p id="battery-note-status" class="hint" role="status"></p>
+    </article>
     <article class="panel"><h2>Gespeicherte Loggerhistorie</h2>
       <p>Den eingerichteten BT06 vollständig auslesen. Der Hostempfang pausiert kurz und wird danach wiederhergestellt. Geräteuhr, Aufzeichnung und Einstellungen bleiben unverändert.</p>
       <div class="button-row"><button id="sync-incremental" disabled>Neue Werte nachladen</button><button id="sync-start" class="secondary" disabled>Alles vollständig lesen</button></div>

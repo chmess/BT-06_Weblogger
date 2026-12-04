@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.9.22-dev · 2026-12-04
+
+- Manuellen Batteriewechsel-Vermerk für den bewusst ausgewählten Logger ergänzt. Ausdrückliche Checkboxbestätigung, Identitätsprüfung und gleicher Origin-/CSRF-Schutz; Benutzerquelle und Bestätigungszeit im Ereignisprotokoll/CSV. Nur frische identitätsgeprüfte Funkspannung mit Empfangszeit optional beigefügt. Keine erfundene Leergrenze, Prozentladung oder automatische Wechselerkennung.
+- Doppelklick während des Speicherns gesperrt; Auswahlwechsel und jeder abgeschlossene Versuch löschen die Bestätigung. Unbestätigte Speicherung wird als Fehler gemeldet, Ereignisprotokoll vor Wiederholung prüfen. Keine historischen Wechsel automatisch nachgetragen, kein Gerätezugriff.
+- 18 gezielte Python-Prüfungen für Ereignisse, Bestätigung/Identität/CSRF, Speicherungsausfall und bestehende Datenrouten sowie gezielte JavaScript-Bedienprüfung bestanden. V0.9.22 im freien Zeitfenster geladen, frischer Empfang und laufende Aufzeichnung bestätigt, nächster 30-Minuten-Termin erhalten. Echte UI-/Ereignistyp-/Historienabfrage über nginx erfolgreich; kein falsches Batterieereignis zu Testzwecken gespeichert.
+
 ## 0.9.21-dev · 2026-12-03
 
 - Betriebsnachweis vom 04.12.: seit korrigierendem Dienststart 24 erfolgreiche geplante Abrufe ohne protokollierte Fehlerereignisse, 138 Werte, bisherige 108 unverändert. Aktuelle Archivkette vollständig ohne Befund (16 Stände/48 Dateien). Ein vorhandener kurzer GET-Prüflauf über nginx bestätigt Verlauf, Statistik und Original-CSV für 16.677 Hostzeilen. Konkrete Linux-Abnahmematrix ergänzt; offene Gerätefähigkeiten, Batterieereignisse und nicht geprüfte Plattformen bleiben ausdrücklich offen. Nur Beobachtung/Dokumentation, kein Dienstneustart oder Gerätebefehl.

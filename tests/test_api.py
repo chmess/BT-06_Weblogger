@@ -633,6 +633,23 @@ class ApiTests(unittest.TestCase):
                         self.assertEqual(status,200);self.assertEqual(data['settings']['values']['record_interval_seconds'],600)
                         self.assertIn('inventory_error',data['memory_estimate']);self.assertNotIn('archived_count',data['memory_estimate'])
 
+    def test_battery_note_requires_csrf_confirmation_and_selected_logger(self):
+        from test_live import config
+        value={'logger':'bt06-12345678','confirm_replacement':True}
+        with patch.object(self.app.receiver,'config',config()):
+            self.assertEqual(self.request('/klima/api/live/battery-replacement',value)[0],403)
+            for invalid in ({},dict(value,confirm_replacement=False),dict(value,logger='bt06-87654321')):
+                self.assertEqual(self.request('/klima/api/live/battery-replacement',invalid,self.auth())[0],400)
+            status,_,body=self.request('/klima/api/live/battery-replacement',value,self.auth())
+            self.assertEqual(status,201,body);event=json.loads(body)['event']
+            self.assertEqual(event['Typ'],'device.battery_replaced');self.assertEqual(event['Quelle'],'user')
+            status,_,body=self.request('/klima/api/events?type=device.battery_replaced')
+            self.assertEqual(status,200);self.assertEqual(json.loads(body)['events'][0]['EreignisID'],event['EreignisID'])
+            status,headers,body=self.request('/klima/api/events/export?type=device.battery_replaced')
+            self.assertEqual(status,200);self.assertIn(b'device.battery_replaced',body)
+            with patch.object(self.app.events,'append',side_effect=OSError('synthetic disk failure')):
+                self.assertEqual(self.request('/klima/api/live/battery-replacement',value,self.auth())[0],503)
+
     def test_private_manual_download_has_pdf_mime_and_bounded_registered_route(self):
         from backend.common.manuals import Manuals
         with tempfile.TemporaryDirectory() as folder:
