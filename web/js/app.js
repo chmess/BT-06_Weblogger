@@ -27,6 +27,23 @@ function setMenuOpen(open){
   $('#menu-toggle').setAttribute('aria-expanded',String(open));
   $('#menu-toggle').textContent=open?'Schließen':'Menü';
 }
+function updateDataSelection(){
+  const text=selector=>$(selector).selectedOptions[0]?.textContent||'';
+  const parts=[text('#logger-select')||'Noch kein Logger gewählt',text('#period')];
+  if(selectedSite())parts.push(text('#history-site'));
+  if($('#period').value==='custom')parts.push($('#range-start').value&&$('#range-end').value?`${$('#range-start').value.replace('T',' ')} bis ${$('#range-end').value.replace('T',' ')}`:'Beginn und Ende wählen');
+  $('#data-selection-summary').textContent=parts.filter(Boolean).join(' · ');
+}
+async function dataSelectionChanged(load=true){
+  markRiskStale();markStatisticsStale();invalidateExport();state.loading++;
+  state.query=null;state.chartData=null;state.chartContext=null;state.timeAssignment=null;state.chart?.clear();
+  $('#chart-export-assigned').disabled=true;$('#chart-export-assigned').hidden=true;$('#timezone-panel').hidden=true;
+  $('#chart-threshold-note').textContent='';$('#chart-caption').textContent='Auswahl geändert. Verlauf für diese Auswahl laden.';
+  updateChartControls();updateDataSelection();
+  if(load&&$('#period').value==='custom')buildQuery();
+  if(load&&!$('#page-history').hidden){await loadHistory();$('#data-selection-status').textContent='';}
+  else $('#data-selection-status').textContent=load?'Auswahl übernommen. Die Auswertung auf dieser Seite erneut starten.':'Zeitraum geändert. Vollständigen Zeitraum wählen und die Auswertung erneut starten.';
+}
 function go(page) {
   if(!titles[page]) page='overview';
   for(const section of document.querySelectorAll('.page')) section.hidden=section.id!==`page-${page}`;
@@ -35,6 +52,7 @@ function go(page) {
   if(location.hash!==`#${page}`) history.replaceState(null,'',`#${page}`);
   const contextHidden=!['overview','history','climate','statistics','export'].includes(page);
   $('#source-context').hidden=contextHidden;$('.source-strip').hidden=contextHidden;$('#source-notice').hidden=contextHidden;
+  $('#data-selection').hidden=!['history','climate','statistics','export'].includes(page);updateDataSelection();
   if(page==='sites')loadSites().catch(error=>notice(error.message,true));
   if(page==='diagnostics'){historyCheckOptions();simulationCheckOptions();}
   if(page==='events')loadEvents().catch(error=>notice(error.message,true));
@@ -128,6 +146,7 @@ function updateHistorySites(data=null){
   if(eventSite&&!historySites.some(site=>site.id===eventSite))addOption(eventsSite,eventSite,'Gespeicherte Messstellen-ID · '+eventSite);
   eventsSite.value=eventSite;
   if(data&&state.chartData)renderChart(state.chartData);
+  updateDataSelection();
 }
 function selectedSite(){return state.source==='live'?$('#history-site').value:'';}
 function siteReportLabel(result){const item=result.site_selection;return item?` · Messstelle ${item.site_id} (aktueller Name: ${item.current_name}) · Logger ${item.logger==='all'?'übergreifend ('+item.loggers.join(', ')+')':item.logger}`:'';}
@@ -198,7 +217,7 @@ async function analyzeRisk(visible=false){
   $('#risk-status').textContent='Originalwerte werden ausgewertet …';
   let result;try{result=await api('risk?'+query);}catch(error){if(revision===riskRevision)$('#risk-status').textContent='Auswertung fehlgeschlagen.';throw error;}
   if(revision!==riskRevision)return;if(signature!==selectionSignature()){$('#risk-status').textContent='Auswahl geändert; erneut auswerten.';return;}
-  state.riskReport=result;renderRisk(result);
+  state.riskReport=result;renderRisk(result);$('#data-selection-status').textContent='';
 }
 let statisticsRevision=0;
 function markStatisticsStale(){statisticsRevision++;if(state.statisticsReport)$('#statistics-status').textContent='Auswahl geändert. Tabelle und CSV gehören weiterhin zum unten genannten Berichtszeitraum; für die neue Auswahl erneut auswerten.';else if(state.statisticsPending)$('#statistics-status').textContent='Auswahl geändert; erneut auswerten.';state.statisticsPending=false;}
@@ -237,7 +256,7 @@ async function analyzeStatistics(visible=false){
   let result;try{result=await api('statistics?'+reportQuery);}catch(error){if(revision===statisticsRevision){state.statisticsPending=false;$('#statistics-status').textContent='Statistik fehlgeschlagen.';}throw error;}
   if(revision!==statisticsRevision)return;state.statisticsPending=false;
   if(signature!==selectionSignature()){$('#statistics-status').textContent='Auswahl geändert; erneut auswerten.';return;}
-  state.statisticsReport=result;state.statisticsQuery=query;renderStatistics(result);$('#statistics-export').disabled=false;
+  state.statisticsReport=result;state.statisticsQuery=query;renderStatistics(result);$('#data-selection-status').textContent='';$('#statistics-export').disabled=false;
 }
 function exportStatistics(){if(!state.statisticsQuery)throw new Error('Zuerst Statistik berechnen.');const link=document.createElement('a');link.href='api/export?'+state.statisticsQuery;link.click();}
 let eventsRevision=0;
@@ -279,7 +298,7 @@ async function prepareExport(){
   $('#export-download').disabled=true;$('#export-status').textContent='Exportspalten werden vorbereitet …';
   let options;try{options=await api('export/options?'+query);}catch(error){if(revision===exportRevision)$('#export-status').textContent='Vorbereitung fehlgeschlagen.';throw error;}
   if(revision!==exportRevision)return;if(signature!==exportSignature()){$('#export-status').textContent='Auswahl geändert; erneut vorbereiten.';return;}
-  state.exportBase=query;state.exportOptions=options;state.exportSignature=signature;
+  state.exportBase=query;state.exportOptions=options;state.exportSignature=signature;$('#data-selection-status').textContent='';
   const original=$('#export-original-fields'),calculated=$('#export-calculated-fields');original.replaceChildren();calculated.replaceChildren();
   for(const [fields,target,kind] of [[options.original_fields,original,'original'],[options.calculated_fields,calculated,'calculated']])for(const field of fields){const label=element('label',null,'inline-check'),input=element('input');input.type='checkbox';input.value=field;input.checked=true;input.dataset.exportField=kind;input.disabled=kind==='original'&&options.required_fields.includes(field);label.append(input,document.createTextNode(options.labels[field]||field));target.append(label);}
   $('#export-climate').checked=false;$('#export-choices').hidden=false;
@@ -481,8 +500,8 @@ async function loadHistory(refresh=false) {
   if(state.exportBase&&exportSignature()!==state.exportSignature)invalidateExport();
   const changed=state.query?.toString()!==query.toString();if(changed&&state.riskReport)markRiskStale();if(changed&&state.statisticsReport)markStatisticsStale();
   const reset=!refresh&&changed;state.query=query;state.chartData=data;state.chartContext=rangeIdentity();
-  $('#chart-caption').textContent=`${data.raw_count.toLocaleString('de-DE')} ${state.source==='live'?'BLE-Empfänge':state.source==='device'?'Loggerwerte':'Testwerte'} · ${data.points.length.toLocaleString('de-DE')} Grafikpunkte · ${state.source==='device'?'Gerätezeit · Datum/Offset ungeprüft':state.saved.timezone}${data.climate?' · Taupunkt berechnet (Magnus über Wasser)':''}${siteReportLabel(data)}`;
-  renderChart(data,reset);return true;
+  $('#chart-caption').textContent=`${$('#logger-select').selectedOptions[0]?.textContent||''} · ${data.raw_count.toLocaleString('de-DE')} ${state.source==='live'?'BLE-Empfänge':state.source==='device'?'Loggerwerte':'Testwerte'} · ${data.points.length.toLocaleString('de-DE')} Grafikpunkte · ${state.source==='device'?'Gerätezeit · Datum/Offset ungeprüft':state.saved.timezone}${data.climate?' · Taupunkt berechnet (Magnus über Wasser)':''}${siteReportLabel(data)}`;
+  renderChart(data,reset);updateDataSelection();return true;
 }
 function chartRange(visible=false) {
   if(!state.query||!state.chartData)return null;
@@ -495,6 +514,7 @@ function chartRange(visible=false) {
 }
 function updateChartControls() {
   const range=chartRange(true),movable=!!range&&range.end>range.start;
+  $('#risk-visible').disabled=!range;$('#statistics-visible').disabled=!range;
   $('#chart-view-save').disabled=!range;$('#chart-view-load').disabled=!state.query||!readChartViews().some(item=>item?.key===rangeIdentity());
   $('#chart-previous').disabled=!movable;$('#chart-next').disabled=!movable;$('#chart-export-visible').disabled=!range;
   $('#chart-visible-range').textContent=range?`Sichtbarer Ausschnitt: ${chartDate(range.start)} bis ${chartDate(range.end)}${state.source==='device'?' · ungeprüfter Gerätekalender':''}`:'';
@@ -932,20 +952,21 @@ async function main() {
   const hours=String(state.saved.default_hours);if(![...$('#period').options].some(o=>o.value===hours))addOption($('#period'),hours,`${hours} Stunden`);$('#period').value=hours;
   try{state.selection=JSON.parse(localStorage.getItem('bt06-curves')||'{}');}catch{state.selection={};}
   for(const button of document.querySelectorAll('[data-page]'))button.addEventListener('click',guard(async()=>{go(button.dataset.page);if(button.dataset.page==='history')await loadHistory();}));
-  for(const button of document.querySelectorAll('[data-go]'))button.addEventListener('click',()=>go(button.dataset.go));
+  for(const button of document.querySelectorAll('[data-go]'))button.addEventListener('click',guard(async()=>{go(button.dataset.go);if(button.dataset.go==='history')await loadHistory();}));
   window.addEventListener('hashchange',guard(async()=>{go(location.hash.slice(1));if(location.hash==='#history')await loadHistory();}));
   $('#chart-thresholds').checked=localStorage.getItem('bt06-chart-thresholds')!=='false';
   $('#chart-thresholds').addEventListener('change',()=>{localStorage.setItem('bt06-chart-thresholds',String($('#chart-thresholds').checked));if(state.chartData)renderChart(state.chartData);});
-  $('#run-select').addEventListener('change',guard(async()=>{if(state.source==='device')state.snapshot=state.snapshots.find(s=>s.id===$('#run-select').value);else state.run=state.runs.find(r=>r.id===$('#run-select').value);chooseLogger();await loadHistory();}));
+  $('#run-select').addEventListener('change',guard(async()=>{if(state.source==='device')state.snapshot=state.snapshots.find(s=>s.id===$('#run-select').value);else state.run=state.runs.find(r=>r.id===$('#run-select').value);chooseLogger();await dataSelectionChanged();}));
   $('#storage-check').addEventListener('click',guard(checkStorage));
   $('#history-check').addEventListener('click',guard(checkHistory));
   $('#simulation-check').addEventListener('click',guard(checkSimulation));
   $('#simulation-check-select').addEventListener('change',()=>{$('#simulation-check-status').textContent='Auswahl geändert; angezeigter Bericht gehört weiterhin zum genannten Testlauf.';});
   $('#history-check-select').addEventListener('change',()=>{$('#history-check-status').textContent='Auswahl geändert; angezeigter Bericht gehört weiterhin zum genannten Stand.';});
-  $('#history-site').addEventListener('change',guard(async()=>{updateHistorySites();chooseLogger();markRiskStale();markStatisticsStale();invalidateExport();await loadHistory();}));
-  $('#logger-select').addEventListener('change',guard(async()=>{state.logger=$('#logger-select').value;await loadHistory();}));
-  $('#period').addEventListener('change',guard(async()=>{$('#custom-period').hidden=$('#period').value!=='custom';if($('#period').value!=='custom')await loadHistory();}));
-  $('#apply-range').addEventListener('click',guard(()=>loadHistory()));
+  $('#history-site').addEventListener('change',guard(async()=>{updateHistorySites();chooseLogger();await dataSelectionChanged();}));
+  $('#logger-select').addEventListener('change',guard(async()=>{state.logger=$('#logger-select').value;await dataSelectionChanged();}));
+  $('#period').addEventListener('change',guard(async()=>{$('#custom-period').hidden=$('#period').value!=='custom';await dataSelectionChanged($('#period').value!=='custom');}));
+  $('#apply-range').addEventListener('click',guard(()=>dataSelectionChanged()));
+  for(const id of ['#range-start','#range-end'])$(id).addEventListener('input',guard(()=>dataSelectionChanged(false)));
   updateAxisForm();
   $('#chart-axes-form').addEventListener('submit',guard(applyAxes));
   for(const axis of ['temperature','humidity'])$(`#axis-${axis}-mode`).addEventListener('change',updateAxisControls);
@@ -986,7 +1007,7 @@ async function main() {
   $('#battery-replacement-confirm').addEventListener('change',batteryNoteControls);
   $('#battery-replacement-save').addEventListener('click',guard(saveBatteryNote));
   $('#capture-stop').addEventListener('click',guard(async()=>{await post('live/stop',{});await refreshLive();await refreshBluetooth();await renderCards();notice('Empfang am DeskPi pausiert. Loggeraufzeichnung unverändert.');}));
-  $('#source-select').addEventListener('change',guard(async()=>{setSource($('#source-select').value);await renderCards();await loadHistory();}));
+  $('#source-select').addEventListener('change',guard(async()=>{setSource($('#source-select').value);await renderCards();await dataSelectionChanged();}));
   $('#live-follow').addEventListener('change',guard(async()=>{state.follow=$('#live-follow').checked;if(state.follow)await loadHistory();}));
   $('#overview-export').addEventListener('click',guard(async()=>{await loadHistory();exportCSV();}));
   $('#sites-reload').addEventListener('click',guard(()=>loadSites()));

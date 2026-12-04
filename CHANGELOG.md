@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.9.27-dev · 2026-12-04
+
+- Gemeinsame einklappbare Auswahl für Logger, Messstelle, Testlauf/Historienstand und Zeitraum direkt über Verlauf, Feuchteauswertung, Statistik und Export. Aktive Auswahl in der Zusammenfassung sichtbar; Übersicht und Einrichtungsseiten bleiben kompakt. Keine duplizierten Bedienelemente oder geänderten Geräteaktionen.
+- Auswahlwechsel markieren vorhandene Berichte als veraltet, verwerfen laufende Antworten und unpassende Export-/Zeitzuordnungszustände. Außerhalb der Verlaufseite keine unsichtbare Diagrammabfrage; Auswertung explizit starten. Freie Zeiträume auch dort übernehmbar. Verlauf-Schnellaktion lädt das Diagramm jetzt zuverlässig; Bildunterschrift nennt den Logger.
+- Zehn gezielte Bedienprüfpunkte im Browser mit eingebetteten lokalen Assets und isolierter API-Anbindung erfolgreich; Desktop-/390-Pixel-Screenshots geprüft. Native Browser-HTTP-Navigation hängt in der aktuellen Ausführungsumgebung bereits vor den Prüfschritten, auch ohne Seiten-JavaScript; deshalb keine bestandene normale Browser-Gesamtsuite für diesen Stand behauptet. Webasset-/Favicon-MIME-Test bestanden, bisherige IDs eindeutig erhalten. Neue HTML/JS-Auslieferung und unveränderter Aufnahme-/Automatikzustand nach Dienstladen geprüft. Keine Geräteaktion.
+
 ## 0.9.26-dev · 2026-12-04
 
 - Weboberfläche neu gegliedert und gestaltet: Navigation in Beobachten/Verwalten/Werkzeuge, ruhigere Hell-/Dunkelfarben, klarere Typografie, Karten und zweispaltige Formulare. Mobile Navigation als aufklappbares Menü mit Escape-/Fokusbehandlung und Sprunglink.

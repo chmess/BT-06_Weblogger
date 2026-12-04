@@ -41,6 +41,13 @@
   <div class="workspace-context" id="source-context">
   <div class="source-strip"><label>Datenquelle<select id="source-select"><option value="live">Echte BT06-Empfänge</option><option value="device">Loggerhistorie · Gerätezeit</option><option value="simulation" selected>Synthetische Testdaten</option></select></label></div>
   <div class="simulation-notice" id="source-notice"><strong>Synthetische Testdaten</strong><span>Alle dargestellten Werte dieser Datenquelle sind simuliert.</span></div>
+    <details id="data-selection" class="data-selection" hidden>
+      <summary><span><strong>Auswahl ändern</strong><span id="data-selection-summary" class="selection-summary">Noch keine Daten ausgewählt.</span></span></summary>
+      <div class="toolbar"><label id="run-label"><span id="run-title">Testlauf</span><select id="run-select"></select></label><label>Logger / Testmessstelle<select id="logger-select"></select></label><label id="history-site-label" hidden>Messstellenfilter<select id="history-site"><option value="">Alle gespeicherten Empfänge</option></select></label><label>Zeitraum<select id="period"><option value="1">1 Stunde</option><option value="6">6 Stunden</option><option value="12">12 Stunden</option><option value="24">24 Stunden</option><option value="48">48 Stunden</option><option value="168">7 Tage</option><option value="336">14 Tage</option><option value="720">30 Tage</option><option value="2160">90 Tage (ca. 3 Monate)</option><option value="4320">180 Tage (ca. 6 Monate)</option><option value="8760">365 Tage</option><option value="0">Alles</option><option value="custom">Frei wählen</option></select></label></div>
+      <div class="toolbar" id="custom-period" hidden><label>Von<input id="range-start" type="datetime-local" step="0.001"></label><label>Bis<input id="range-end" type="datetime-local" step="0.001"></label><button id="apply-range">Auswahl übernehmen</button></div>
+      <p id="history-site-note" class="hint" hidden>Messstellenfilter nutzt gespeicherte IDs und damalige Host-Zuordnungen. Unzugeordnete Altwerte bleiben ausgeschlossen; getrennte Zuordnungen werden nicht verbunden. Für Loggerwechsel nach Messstellenwahl „Alle Logger dieser Messstelle“ wählen. Auswertekriterien gelten gemäß manuellem Formular.</p>
+      <p id="data-selection-status" class="hint" role="status"></p>
+    </details>
   </div>
 
   <section id="page-overview" class="page">
@@ -53,9 +60,8 @@
 
   <section id="page-history" class="page" hidden>
     <article class="panel" id="chart-panel">
-      <p id="history-site-note" class="hint" hidden>Messstellenfilter nutzt gespeicherte IDs und damalige Host-Zuordnungen. Unzugeordnete Altwerte bleiben ausgeschlossen; getrennte Zuordnungen werden nicht verbunden. Für Loggerwechsel nach Messstellenwahl „Alle Logger dieser Messstelle“ wählen. Auswertekriterien gelten gemäß manuellem Formular.</p>
-      <div class="toolbar"><label id="run-label"><span id="run-title">Testlauf</span><select id="run-select"></select></label><label>Logger / Testmessstelle<select id="logger-select"></select></label><label id="history-site-label" hidden>Messstellenfilter<select id="history-site"><option value="">Alle gespeicherten Empfänge</option></select></label><label>Zeitraum<select id="period"><option value="1">1 Stunde</option><option value="6">6 Stunden</option><option value="12">12 Stunden</option><option value="24">24 Stunden</option><option value="48">48 Stunden</option><option value="168">7 Tage</option><option value="336">14 Tage</option><option value="720">30 Tage</option><option value="2160">90 Tage (ca. 3 Monate)</option><option value="4320">180 Tage (ca. 6 Monate)</option><option value="8760">365 Tage</option><option value="0">Alles</option><option value="custom">Frei wählen</option></select></label></div>
-      <div class="toolbar" id="custom-period" hidden><label>Von<input id="range-start" type="datetime-local" step="0.001"></label><label>Bis<input id="range-end" type="datetime-local" step="0.001"></label><button id="apply-range">Zeitraum laden</button></div>
+
+
       <div class="section-heading"><p class="muted" id="chart-caption">Keine Daten ausgewählt.</p><div class="button-row"><button class="secondary" id="chart-previous" disabled>Vorheriger Zeitraum</button><button class="secondary" id="chart-next" disabled>Nächster Zeitraum</button><button class="secondary" id="chart-reset">Zoom zurücksetzen</button><button class="secondary" id="chart-fullscreen">Vollbild</button><button id="chart-export-assigned" class="secondary" disabled hidden>CSV mit Zeitzuordnung</button><button id="chart-export-visible" class="secondary" disabled>Sichtbaren Ausschnitt als CSV</button><button id="chart-export" disabled>Original-CSV · gewählter Zeitraum</button></div></div>
       <details><summary>Achsen und gespeicherte Ansicht</summary>
         <form id="chart-axes-form"><div class="settings-grid">
@@ -116,7 +122,7 @@
   <section id="page-export" class="page" hidden>
     <article class="panel"><h2>CSV mit Spaltenauswahl und Klimagrößen</h2>
       <p>Eine zusätzliche CSV-Kopie in Originalauflösung erstellen. Quellen-, Zeit- und Qualitätskennzeichnung bleiben als Pflichtspalten erhalten; berechnete Werte erhalten Modell und Berechnungsstatus.</p>
-      <div class="toolbar"><label>Zeitraum<select id="export-scope"><option value="selected">Im Klimaverlauf gewählter Zeitraum</option><option value="visible">Sichtbarer Diagrammausschnitt</option><option value="statistics">Zeitraum des Statistikberichts</option></select></label><button id="export-prepare">Spaltenauswahl vorbereiten</button></div>
+      <div class="toolbar"><label>Zeitraum<select id="export-scope"><option value="selected">Oben gewählter Zeitraum</option><option value="visible">Sichtbarer Diagrammausschnitt</option><option value="statistics">Zeitraum des Statistikberichts</option></select></label><button id="export-prepare">Spaltenauswahl vorbereiten</button></div>
       <p class="hint">Höchstens 256 MiB je CSV-Download. Größere Zeitbereiche in mehrere Dateien aufteilen.</p>
       <p id="export-context" class="hint"></p>
       <div id="export-choices" hidden><fieldset><legend>Originalspalten</legend><div id="export-original-fields" class="settings-grid"></div></fieldset>
@@ -150,7 +156,7 @@
 
   <section id="page-statistics" class="page" hidden>
     <article class="panel"><h2>Grundstatistik aus Originalwerten</h2>
-      <p>Datenquelle, Logger und Zeitraum im Klimaverlauf wählen. Die Statistik nutzt alle Originalwerte im Bereich, unabhängig von der Verdichtung der Grafik.</p>
+      <p>Datenquelle, Logger und Zeitraum oben unter „Auswahl ändern“ wählen. Die Statistik nutzt alle Originalwerte im Bereich, unabhängig von der Verdichtung der Grafik.</p>
       <div class="button-row"><button id="statistics-range-button">Gewählten Zeitraum auswerten</button><button id="statistics-visible" class="secondary">Sichtbaren Diagrammausschnitt auswerten</button><button id="statistics-export" class="secondary" disabled>Originalwerte dieses Berichts als CSV</button></div>
       <p class="hint">Feuchtephasen verwenden die Kriterien aus „Taupunkt / Feuchte“. Phasenanzahl und gespeicherte Hostereignisse sind getrennte Größen; unbekannte Zeiten bleiben unbekannt.</p>
       <div id="statistics-phases" class="report-summary"></div><p id="statistics-events" class="hint"></p>
@@ -174,7 +180,7 @@
       <p class="hint">Berechnete Momentaufnahme über flüssigem Wasser, gültiger Temperaturbereich −45 bis +60 °C. Unter 0 °C kein Frostpunktmodell. Ohne Oberflächentemperatur keine Oberflächenbewertung. Zeitabhängige Feuchteindikatoren stehen unten; kein Schimmel- oder Materialmodell.</p>
     </article>
     <article class="panel"><h2>Zeitabhängige Feuchteauswertung</h2>
-      <p>Originalwerte des im Klimaverlauf gewählten Zeitraums auswerten. Zeitwerte werden aus benachbarten Messpaaren berechnet; größere Lücken und ungültige Werte zählen als unbekannt und unterbrechen Phasen.</p>
+      <p>Originalwerte des oben gewählten Zeitraums auswerten. Zeitwerte werden aus benachbarten Messpaaren berechnet; größere Lücken und ungültige Werte zählen als unbekannt und unterbrechen Phasen.</p>
       <form id="risk-form"><div class="settings-grid">
         <label>Luftfeuchteschwelle (% rF)<input id="risk-air" type="number" min="0.1" max="100" step="any" value="70" required></label>
         <label>Oberflächenfeuchteschwelle (% rF)<input id="risk-surface" type="number" min="0.1" max="100" step="any" value="80" required></label>

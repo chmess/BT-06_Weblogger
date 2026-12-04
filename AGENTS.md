@@ -26,6 +26,7 @@ Verbindliche Spezifikation: [PROJEKTBESCHREIBUNG.md](PROJEKTBESCHREIBUNG.md). Pr
 
 ## Gestaltung und Bedienung der Weboberfläche
 - Navigation nach Beobachten, Verwalten und Werkzeugen gliedern. Häufige Aufgaben direkt zugänglich halten; seltene Geräte-/Diagnoseaktionen bei Bedarf aufklappbar anbieten.
+- Logger, Messstelle und Zeitraum über gemeinsame Auswahlfelder steuern. Keine duplizierten Eingaben oder versteckten Diagrammabfragen auf Auswertungsseiten; alte Berichte und laufende Antworten bei Auswahlwechsel zuverlässig abgrenzen.
 - Neue Funktionen nicht automatisch als weitere dauerhaft offene Panels auf die Übersicht oder Loggerseite setzen. Messwerte, Aufnahmezustand, Datenquelle und relevante Warnungen priorisieren.
 - Offene Vorbereitungen und unbestätigte Geräteaktionen deutlich markieren und sichtbar machen. Aufklappen darf keine Geräteaktion oder Bestätigung auslösen.
 - Hell/Dunkel und kleine Bildschirme berücksichtigen; Menü per Tastatur bedienbar, kein horizontaler Seitenüberlauf. Bestehende Sicherheits- und Herkunftshinweise erhalten.

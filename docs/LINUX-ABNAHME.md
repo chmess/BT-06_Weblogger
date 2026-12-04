@@ -1,6 +1,6 @@
 # Linux-Abnahme · Stand 04.12.2026
 
-V0.9.26-dev läuft auf dem DeskPi; die Geräteaufzeichnung ist nach ausdrücklich freigegebener Namensänderung gestoppt. Dies ist ein belegter Zwischenstand, keine V1.0-Freigabe. Frühere Funktionsprüfungen stehen in [TESTS.md](TESTS.md), Hardwarebefunde in [BLE-PROTOKOLL.md](BLE-PROTOKOLL.md). „Implementiert“ bedeutet bei Geräteänderungen nicht automatisch „am Gerät ausgeführt“.
+V0.9.27-dev läuft auf dem DeskPi; die Geräteaufzeichnung ist nach ausdrücklich freigegebener Namensänderung gestoppt. Dies ist ein belegter Zwischenstand, keine V1.0-Freigabe. Frühere Funktionsprüfungen stehen in [TESTS.md](TESTS.md), Hardwarebefunde in [BLE-PROTOKOLL.md](BLE-PROTOKOLL.md). „Implementiert“ bedeutet bei Geräteänderungen nicht automatisch „am Gerät ausgeführt“.
 
 ## Gebündelter Software-Prüfabschluss
 

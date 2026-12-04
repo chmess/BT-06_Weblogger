@@ -58,3 +58,8 @@ dl{display:grid;grid-template-columns:minmax(145px,1fr) 2fr;gap:12px 20px;margin
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button,.button{transition:none}}
 
 .needs-attention{border-color:var(--warn)!important}.attention-label{font-size:.69rem;color:var(--warn);border:1px solid currentColor;border-radius:6px;padding:3px 7px;white-space:nowrap;margin-left:auto}
+
+.workspace-context{flex-wrap:wrap;row-gap:12px}.workspace-context .data-selection{flex:0 0 100%;width:100%;min-width:0;border-top:1px solid var(--border);padding-top:8px}.data-selection>summary{font-size:.78rem;color:var(--text);min-height:44px}.selection-summary{display:block;color:var(--muted);font-weight:400;font-size:.76rem;overflow-wrap:anywhere;margin-top:3px}.data-selection .toolbar{margin:12px 0 0}.data-selection .hint:empty{display:none}.data-selection .hint{margin:.8rem 0 0}
+@media(max-width:820px){.workspace-context .data-selection{flex:initial}.data-selection .toolbar label{min-width:min(100%,180px)}}
+
+.data-selection input,.data-selection select{min-width:0;max-width:100%}@media(max-width:700px){.data-selection .toolbar label{flex-basis:100%}}

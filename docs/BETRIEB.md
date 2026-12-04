@@ -284,3 +284,14 @@ Die Übersicht konzentriert sich auf Messwerte und direkte Folgeaktionen. Datenq
 Auf „Logger“ bleiben Empfang, Historiennachladen und Automatikstatus direkt sichtbar. Technische Empfangsdetails, gesicherte Historienstände, Batterievermerke, Geräteeinstellungen, Aufnahmestart und Verbindungseinrichtung lassen sich bei Bedarf aufklappen. Offene Vorbereitungen oder unbestätigte Geräteaktionen öffnen ihren Bereich und tragen „Prüfung offen“; Bestätigungsfelder werden dadurch nicht aktiviert. Bedienungsanleitungen bleiben direkt auf der Loggerseite verfügbar. Auf Diagnose sind einzelne Prüfungen aufklappbar. Die Darstellung ändert keine Messwerte, Einstellungen oder Geräteaktionen.
 
 Hell/Dunkel weiterhin unter „Einstellungen“ wählen und mit Save Settings übernehmen. SVG-Favicon und ICO-Fallback bleiben lokal. Nach Freischaltung Seite neu laden, bei alter Darstellung einmal vollständig mit Strg+F5 neu laden. V0.9.26 läuft; kein weiterer Dienstneustart erforderlich.
+
+
+## Gemeinsame Datenwahl · V0.9.27
+
+Auf Verlauf, Taupunkt/Feuchte, Statistik und Export steht oben „Auswahl ändern“. Die Zusammenfassung nennt den aktuellen Logger und Zeitraum sowie gegebenenfalls die Messstelle. Aufklappen zeigt dieselben Auswahlfelder auf jeder dieser Seiten: je nach Quelle Testlauf/Historienstand, Logger, Messstelle, Zeitraum und freie Von-/Bis-Zeit. Die Auswahl bleibt beim Seitenwechsel erhalten. Auf Übersicht und Einrichtungsseiten wird dieser zusätzliche Bereich ausgeblendet.
+
+Für Statistik oder Feuchteauswertung muss nicht erst der Klimaverlauf geöffnet werden. Nach Auswahländerung auf der jeweiligen Seite die Auswertung erneut starten; beim Export die Spaltenauswahl erneut vorbereiten. Frühere Berichte behalten ihren beschrifteten Berichtszeitraum und werden als veraltet markiert. Veraltete laufende Antworten und Export-/Zeitzuordnungszustände werden nicht für eine neue Auswahl übernommen. Außerhalb des Verlaufs wird dabei kein unsichtbares Diagramm geladen.
+
+„Sichtbarer Diagrammausschnitt“ ist erst mit passender geladener Grafik verfügbar. Die Schnellaktion „Verlauf ansehen“ lädt die aktuelle Auswahl. Freie Zeitangaben behalten ihre bisherige Bedeutung: Browser-Ortszeit bei Host-/Testdaten, ungeprüfter Gerätekalender bei Gerätehistorien. Gerätehistorien erhalten dadurch keine neue UTC-Zuordnung.
+
+Nach Freischaltung Seite neu laden. Die Geräteaufzeichnung bleibt gestoppt; Auswahlwechsel lösen keine Loggerbefehle aus.
