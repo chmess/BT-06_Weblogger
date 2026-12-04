@@ -240,3 +240,12 @@ Auf „Ereignisse“ die gewünschte Messstelle wählen und „Ereignisse laden�
 Die Tabelle zeigt die gespeicherte Messstellen-ID. Der Auswahlkatalog zeigt aktuelle Namen; eine Namensänderung schreibt Ereignisse nicht um. Neue Ereignisse mit Loggerbezug erhalten eine zum Host-Ereigniszeitpunkt bekannte Zuordnung. Explizite Messstellenkennungen, etwa beim Beenden einer alten Zuordnung, werden nicht durch die neue Zuordnung ersetzt. Alte Ereignisse ohne gespeicherte Kennung bleiben nur bei „Alle Ereignisse“ sichtbar. Das verhindert nachträgliche falsche Zuordnungen bei Loggerwechsel oder Load Settings. Es werden keine Original-CSV umgeschrieben.
 
 V0.9.23 wurde im freien Zeitfenster geladen, nächster Automatiktermin erhalten, Empfang und Aufzeichnung danach bestätigt. Browserseite neu laden; kein weiterer Neustart erforderlich.
+
+
+## Gemeinsamer Statistikbericht · V0.9.24
+
+Auf „Statistik“ Datenquelle, Logger/Messstelle und Zeitraum wählen; danach den gesamten oder sichtbaren Zeitraum auswerten. Zusätzlich zu Min/Max/Mittel erscheinen Feuchtestunden, längste Phase, alle Phasen und Phasen mit erreichter Mindestdauer. Die Kriterien aus „Taupunkt / Feuchte“ werden mit Schwellen, Hysterese, Mindestdauer und gegebenenfalls ausdrücklicher Oberflächenannahme im Bericht genannt. Kriterienänderungen machen einen laufenden Bericht ungültig; verspätete Antworten ersetzen ihn nicht.
+
+Unzureichende benachbarte Messpaare und unbekannte Zeit bleiben ausgewiesen. Phasen sind orientierende berechnete Feuchtebedingungen, kein Befallsnachweis. Gespeicherte Hostereignisse sind eine eigene Anzahl: Sie wird nur bei Hostdaten für denselben Logger-/Messstellenzeitraum berechnet. Simulation und ungeprüfte Gerätekalender bekommen keine künstliche Hostereigniszuordnung. Bei unlesbarem Ereignisprotokoll bleibt die Zahl unbekannt, die Messwertstatistik weiterhin verfügbar.
+
+Der CSV-Button liefert weiterhin Originalmesswerte des ausgewerteten Zeitraums; er ist kein PDF-/Zusammenfassungsbericht. V0.9.24 im freien Zeitfenster geladen, anschließend Host- und Gerätebericht über nginx geprüft, Empfang/Aufzeichnung aktiv und Automatiktermin erhalten. Browserseite neu laden.

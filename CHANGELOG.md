@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.9.24-dev · 2026-12-04
+
+- Gemeinsamen Statistikbericht um die bestehende Feuchtephasenauswertung ergänzt: Feuchtestunden, längste Phase, Phasenanzahl und Anzahl mit Mindestdauer; explizite Kriterien, unbekannte Zeiten und optionale Oberflächenannahmen. Ein Durchlauf über Originalzeilen, keine vollständige Reihen-Kopie; Zuordnungsgrenzen und Lücken bleiben erhalten.
+- Gespeicherte Hostereignisse separat im selben Logger-/Messstellenzeitraum zählen. Simulation und ungeprüfte Gerätezeit bleiben davon getrennt; fehlender Zeitraum oder unlesbares Ereignisprotokoll liefern unbekannt statt Null. Original-CSV unverändert; Kriterien und Exportabfrage getrennt gehalten. Kriterienänderungen verwerfen verspätete Antworten.
+- 63 betroffene Python-Prüfungen (Statistik, Phasen, Messstellenwahl, API) und sieben gezielte Browserprüfpunkte bestanden. Den Test auf verspätete Antworten nach Beseitigung einer wartenden Promise im Testcode gezielt wiederholt. V0.9.24 geladen; echte Host-/Geräteberichte über nginx, frischer Empfang, aktive Aufzeichnung und erhaltener 30-Minuten-Termin bestätigt. Keine Gerätebefehle.
+
 ## 0.9.23-dev · 2026-12-04
 
 - Messstellenfilter für Ereignistabelle und vollständigen CSV-Export ergänzt. Neue loggerbezogene Ereignisse speichern bekannte Zuordnung zur Host-Ereigniszeit; explizite alte Messstellenkennungen bleiben erhalten. Alte Einträge ohne Kennung werden nicht rückwirkend zugeordnet. Schema und Originaldateien unverändert.

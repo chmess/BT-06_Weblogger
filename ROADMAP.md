@@ -7,7 +7,7 @@ P0 = Muss für Linux V1.0. P1 = Wunsch nach stabiler Grundversion. P2 = spätere
 - Bisherige Geschwindigkeit ist vorerst ausreichend. Weitere Erstabfrage-Optimierung ist kein V1.0-Blocker.
 - Vorrang haben Geräteuhr, Funkmodus/Long Range und zuverlässiger automatischer Historienzugriff.
 
-## Aktueller Gerätestand · V0.9.23 läuft
+## Aktueller Gerätestand · V0.9.24 läuft
 
 Konkreter Abnahmestand und verbleibende Hardwaregrenzen: [Linux-Abnahme](docs/LINUX-ABNAHME.md).
 - Geräteuhr korrigiert, Aufnahme mit 25 Minuten Intervall aktiv; Sendeintervall 1 Sekunde. Nachladen alle 30 Minuten aktiv. Über mehr als 26 Stunden 53 echte Zeitplanläufe erfolgreich, zuletzt 108 Werte; keine protokollierten Fehlversuche. Ursprüngliches 44-Werte-Präfix identisch und aktuelle Archivintegrität ohne Befund.
@@ -17,8 +17,9 @@ Konkreter Abnahmestand und verbleibende Hardwaregrenzen: [Linux-Abnahme](docs/LI
 - BT06-Anleitung V1.4 (Englisch) lokal/offline in der Loggeransicht verfügbar; Version, Sprache und Herstellerquelle sichtbar. PDF ausschließlich privat auf diesem DeskPi, kein öffentliches Bündeln. Weitere Modelle/Dokumentstände bei Bedarf ergänzen.
 - Batteriewechsel als ausdrücklich bestätigter Benutzervermerk in Loggeransicht, Ereignisprotokoll und CSV-Export verfügbar. Frische Funkspannung optional mit Empfangszeit; automatischer Batteriezustand weiterhin unbekannt. Keine rückwirkend erfundenen Wechselereignisse.
 - Separates Datenverzeichnis nun auch beim Anleitungsimport per `--root` unterstützt; CLI-Ablauf mit Leerzeichen und Schutz einer vorhandenen PDF bei fehlerhaftem Import geprüft. Keine Dienstaktualisierung nötig.
-- Gebündelter Software-Abschluss am 04.12.: 333 Python-Tests und 45 Browserprüfpunkte bestanden. [Vollständiger P0-Abgleich](docs/LINUX-P0-MATRIX.md) ergänzt. Gemeinsame Phasen-/Ereigniskennzahlen im Statistikbericht noch offen; Messstellenfilter für Ereignisse mit V0.9.23 geschlossen. Die Statistiklücke als Nächstes schließen; keine V1.0-Freigabe aus grünen Tests allein.
+- Gebündelter Software-Abschluss am 04.12.: 333 Python-Tests und 45 Browserprüfpunkte bestanden. [Vollständiger P0-Abgleich](docs/LINUX-P0-MATRIX.md) ergänzt. Gemeinsame Phasen-/Ereigniskennzahlen mit V0.9.24 und Messstellenfilter für Ereignisse mit V0.9.23 geschlossen; keine V1.0-Freigabe aus grünen Tests allein.
 - V0.9.23: Ereignisse nach gespeicherter Messstellenkennung filtern und als CSV exportieren. Neue Loggerereignisse erhalten belegte Zuordnung zur Ereigniszeit; keine rückwirkende Zuordnung alter Einträge. 34 betroffene Python-Prüfungen und sechs gezielte Browserprüfpunkte bestanden. Empfang/Aufzeichnung/Automatik nach Dienstladen bestätigt.
+- V0.9.24: Statistik und Feuchtephasen in einem Durchlauf über dieselbe Auswahl; gespeicherte Hostereignisse separat mit passender Zeit-/Messstellenbasis. 63 betroffene Python-Prüfungen und sieben gezielte Browserprüfpunkte bestanden. Beide zuletzt gefundenen Softwarelücken geschlossen; Hardwareabnahme bleibt getrennt.
 - Noch offen: längerer Betrieb über weitere Zeiträume und abschließende Linux-Abnahme. Beobachteter Wiederanlauf ersetzt keinen gezielten Stromausfalltest; bislang kein durchgehend unterbrechungsfreier Langzeittest.
 - Offene Parameter am 04.12. statisch mit alter SDK-Referenz und neuerer lokaler App abgeglichen: SetLogSetting überträgt nur Intervall und Einheit; weitere Argumente sind kein Nachweis für Verzögerung/Speicherverhalten. Code 0 bleibt ungeklärt. [Konkrete Herstellerfragen](docs/HERSTELLERFRAGEN.md) vorbereitet, nicht versandt. Keine Geräteaktion oder Dienständerung.
 - Gerätefunktionen weiterhin nur soweit belegt: Long-Range-Code 0 unbestätigt, weitere ungesicherte Parameter gesperrt. Keine neuen Start-/Uhrsetzversuche dafür nötig. Alte Archive und Zeitzuordnungen bleiben erhalten; keine erfundene Batterieleergrenze.

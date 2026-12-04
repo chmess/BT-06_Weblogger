@@ -61,6 +61,24 @@ class ApiTests(unittest.TestCase):
                     self.assertEqual(self.request('/klima/api/risk?'+invalid)[0],400)
                 self.assertEqual(self.request('/klima/api/history?'+query)[0],400)
 
+    def test_combined_statistics_preserve_device_time_and_never_count_host_events(self):
+        from backend.common.history_store import HistoryStore
+        from backend.common.history_capture import decode_capture
+        from history_fixture import capture
+        with tempfile.TemporaryDirectory() as folder:
+            store=HistoryStore(Path(folder));snapshot=store.publish('12345678',**decode_capture(capture()))
+            base=f"source=device&logger={snapshot['logger']}&snapshot={snapshot['id']}"
+            criteria='&air_threshold=70&surface_threshold=80&hysteresis=2&minimum_minutes=10&surface_mode=none&surface_value='
+            with patch.object(self.app,'history_store',store),patch.object(self.app.events,'rows',side_effect=AssertionError('Host time must not be used')):
+                before=self.request('/klima/api/export?'+base)[2]
+                status,_,body=self.request('/klima/api/statistics?'+base+criteria)
+                self.assertEqual(status,200,body);result=json.loads(body)
+                self.assertEqual(result['events']['status'],'not_applicable')
+                self.assertEqual(result['humidity_phases']['range'],result['range'])
+                self.assertEqual(result['humidity_phases']['criteria']['minimum_minutes'],10)
+                self.assertFalse(result['clock_verified'])
+                self.assertEqual(self.request('/klima/api/export?'+base)[2],before)
+
     def test_statistics_retains_original_device_time_and_export_bytes(self):
         from backend.common.history_store import HistoryStore
         from backend.common.history_capture import decode_capture

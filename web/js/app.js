@@ -206,12 +206,28 @@ function renderStatistics(result){
   }
   $('#statistics-table').hidden=false;
   $('#statistics-range').textContent=`${result.source}${siteReportLabel(result)}: ${result.range.start_ms==null?'kein Anfang':chartDate(result.range.start_ms)} bis ${result.range.end_ms==null?'kein Ende':chartDate(result.range.end_ms)}${result.clock_verified?'':' · Gerätekalender und UTC-Zuordnung ungeprüft'}. ${result.raw_count.toLocaleString('de-DE')} Originalzeilen · ${result.gap_count} Zeitlücken/Zuordnungsgrenzen · erwartetes Messintervall ${number(result.interval_minutes)} min.`;
+  const phases=result.humidity_phases,parts=[];
+  if(phases){
+    parts.push(`Kriterien: Luft ≥ ${number(phases.criteria.air_threshold)} % rF · Oberfläche ≥ ${number(phases.criteria.surface_threshold)} % rF (bei Annahme) · Hysterese ${number(phases.criteria.hysteresis)} % · Mindestdauer ${number(phases.criteria.minimum_minutes)} min`);
+    for(const [key,label] of [['air','Luft'],['surface','Oberfläche · Annahme'],['condensation','Kondensation · Annahme']]){
+      const channel=phases[key];if(!channel)continue;
+      if(channel.status==='insufficient_data'){parts.push(`${label}: keine ausreichenden benachbarten Messpaare · ${number(channel.unknown_seconds/60)} min unbekannt`);continue;}
+      parts.push(`${label}: ${number(channel.above_threshold_seconds/3600,2)} Feuchtestunden · längste Phase ${number(channel.longest_phase_seconds/60)} min · ${channel.phase_count} Phasen, davon ${channel.qualified_phase_count} mit Mindestdauer · ${number(channel.unknown_seconds/60)} min unbekannt`);
+    }
+    if(phases.criteria.surface_mode!=='none')parts.push(phases.criteria.surface_mode==='fixed'?`Angenommene Oberfläche ${number(phases.criteria.surface_value)} °C`:`Angenommene Differenz Luft–Oberfläche ${number(phases.criteria.surface_value)} K`);
+  }
+  $('#statistics-phases').textContent=parts.join(' | ');
+  const events=result.events;
+  $('#statistics-events').textContent=events?.status==='available'?`${events.count} gespeicherte Hostereignisse für Logger/Messstelle im Berichtszeitraum.`:events?.status==='unavailable'?'Ereignisanzahl unbekannt: Ereignisprotokoll nicht lesbar.':events?.status==='no_range'?'Ereignisanzahl unbekannt: kein Berichtszeitraum.':'Hostereignisse sind dieser Simulation oder ungeprüften Gerätezeit nicht zugeordnet.';
   $('#statistics-status').textContent='Statistik berechnet. Fehlende oder nicht abgedeckte Zeit bleibt je Größe unbekannt.';
 }
 async function analyzeStatistics(visible=false){
   const signature=selectionSignature(),revision=++statisticsRevision,query=analysisQuery(visible);
-  state.statisticsReport=null;state.statisticsQuery=null;state.statisticsPending=true;$('#statistics-table').hidden=true;$('#statistics-export').disabled=true;$('#statistics-range').textContent='';$('#statistics-status').textContent='Originalwerte werden statistisch ausgewertet …';
-  let result;try{result=await api('statistics?'+query);}catch(error){if(revision===statisticsRevision){state.statisticsPending=false;$('#statistics-status').textContent='Statistik fehlgeschlagen.';}throw error;}
+  state.statisticsReport=null;state.statisticsQuery=null;state.statisticsPending=true;$('#statistics-phases').textContent='';$('#statistics-events').textContent='';$('#statistics-table').hidden=true;$('#statistics-export').disabled=true;$('#statistics-range').textContent='';$('#statistics-status').textContent='Originalwerte werden statistisch ausgewertet …';
+  const reportQuery=new URLSearchParams(query);
+  for(const [key,id] of [['air_threshold','#risk-air'],['surface_threshold','#risk-surface'],['hysteresis','#risk-hysteresis'],['minimum_minutes','#risk-minimum']])reportQuery.set(key,$(id).value);
+  reportQuery.set('surface_mode',$('#risk-mode').value);reportQuery.set('surface_value',$('#risk-mode').value==='none'?'':$('#risk-value').value);
+  let result;try{result=await api('statistics?'+reportQuery);}catch(error){if(revision===statisticsRevision){state.statisticsPending=false;$('#statistics-status').textContent='Statistik fehlgeschlagen.';}throw error;}
   if(revision!==statisticsRevision)return;state.statisticsPending=false;
   if(signature!==selectionSignature()){$('#statistics-status').textContent='Auswahl geändert; erneut auswerten.';return;}
   state.statisticsReport=result;state.statisticsQuery=query;renderStatistics(result);$('#statistics-export').disabled=false;
@@ -294,7 +310,7 @@ function editSite(id,internal=false){
 }
 function useSiteCriteria(site){
   if(siteBusy)return;for(const [key,id] of [['air_threshold','#risk-air'],['surface_threshold','#risk-surface'],['hysteresis','#risk-hysteresis'],['minimum_minutes','#risk-minimum'],['surface_mode','#risk-mode'],['surface_value','#risk-value']])$(id).value=site.criteria[key]??'';
-  updateRiskControls();clearRisk();go('climate');$('#risk-status').textContent='Kriterien von '+site.name+' übernommen. Datenquelle und Zeitraum vor dem Auswerten prüfen.';
+  updateRiskControls();clearRisk();markStatisticsStale();go('climate');$('#risk-status').textContent='Kriterien von '+site.name+' übernommen. Datenquelle und Zeitraum vor dem Auswerten prüfen.';
 }
 async function loadSites(force=false){
   const request=++sitesRequest;const [data,history]=await Promise.all([api('sites'),api('sites/assignments?limit=100')]);if(request!==sitesRequest)return;
@@ -971,8 +987,8 @@ async function main() {
   $('#statistics-export').addEventListener('click',guard(exportStatistics));
   updateRiskControls();
   $('#risk-form').addEventListener('submit',guard(async event=>{event.preventDefault();await analyzeRisk();}));
-  $('#risk-form').addEventListener('input',()=>{updateRiskControls();clearRisk();});
-  $('#risk-mode').addEventListener('change',()=>{updateRiskControls();clearRisk();});
+  $('#risk-form').addEventListener('input',()=>{updateRiskControls();clearRisk();markStatisticsStale();});
+  $('#risk-mode').addEventListener('change',()=>{updateRiskControls();clearRisk();markStatisticsStale();});
   $('#risk-visible').addEventListener('click',guard(()=>analyzeRisk(true)));
   $('#climate-form').addEventListener('submit',guard(calculateClimate));
   $('#climate-form').addEventListener('input',()=>{climateRevision++;$('#climate-results').replaceChildren();$('#climate-status').textContent='Eingaben geändert; erneut berechnen.';$('#climate-input-source').textContent='Manuelle Eingaben; Oberflächentemperatur als Annahme.';});

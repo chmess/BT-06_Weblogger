@@ -522,3 +522,10 @@ Bestehenden Loggerdienst ausschließlich bei freiem Auftrag und mehr als einer M
 34 betroffene Python-Prüfungen bestanden: Ereignis-/Messstellen-/Klimaereignistests plus API-Filter. Neue Fälle prüfen Loggerwechsel, erhaltene explizite Altzuordnung, unveränderte Originaldateien, keine rückwirkende Legacy-Zuordnung, Filter vor Limit, vollständige passende CSV und ungültige/doppelte Parameter. Nach korrigiertem Testimport wurde nur der betroffene API-Test erneut ausgeführt.
 
 Gezielte isolierte Browserprüfung `node tools/browser_smoke.mjs --event-sites`: sechs Prüfpunkte, echter gefilterter CSV-Download, Wiederherstellen aller Ereignisse und 390-Pixel-Ansicht bestanden; keine JavaScript-Ausnahmen oder externen Anfragen. Ein Fehler im Testausdruck wurde korrigiert und nur diese gezielte Browserprüfung wiederholt. Protokoll/Screenshot privat unter `test-results/browser-event-sites.json` und `test-results/event-sites-mobile.png`. Echter Dienst danach rein lesend auf Filter/CSV/Verlauf und erhaltenen Betrieb geprüft; kein echtes Testereignis angelegt.
+
+
+## V0.9.24 · gemeinsame Statistik und Ereignisanzahl
+
+63 betroffene Python-Prüfungen bestanden (`test_statistics`, `test_risk`, `test_site_selection`, `test_api`). Neue Fälle vergleichen Phasen exakt mit bestehender Auswertung, erzwingen einen einmalig konsumierbaren Datenstrom, erhalten Zuordnungsgrenzen und Originalwerte und prüfen passende Hostereignisfilter sowie fehlende/korrupte Zeitbasis. Gerätebericht bekommt ausdrücklich keine Hostereignisse; Originalexport bleibt bytegleich.
+
+Gezielte isolierte Browserprüfung `node tools/browser_smoke.mjs --combined-statistics`: sieben Prüfpunkte, eine schmale Ansicht als Screenshot, keine JavaScript-Ausnahmen oder externen Anfragen. Gemeinsame Anzeige, Oberflächenannahme, Quellenabgrenzung, unveränderte Exportabfrage, verspätete Antwort nach Kriterienänderung und Hostereigniszahl geprüft. Ein Promise-Wartefehler im Test wurde korrigiert und nur diese Browserprüfung wiederholt. Private Protokolle: `test-results/statistics-combined-unit.log`, `test-results/browser-combined-statistics.json`, `private/combined-statistics-deployment.json`.

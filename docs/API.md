@@ -1,4 +1,4 @@
-# HTTP-API · V0.9.23-dev
+# HTTP-API · V0.9.24-dev
 
 Alle Routen relativ zum konfigurierten Basispfad (z. B. `/klima`). JSON, keine CORS-Freigabe. Host muss zu Loopback-Port oder ausdrücklich konfigurierter Proxy-Origin passen. Alle POSTs benötigen `Content-Type: application/json`, passende `Origin` und `X-CSRF-Token` aus der Sitzung. JSON-Limit 16 KiB; nur die Einstellungsimport-Vorschau erlaubt 8 MiB plus 8 KiB Hülle. Fehler: `{ "error": "..." }`.
 
@@ -378,3 +378,13 @@ Ereignistyp `device.battery_replaced`, Quelle `user`, Stufe `info`. Zeitstempel 
 `GET /api/events` und `GET /api/events/export` akzeptieren zusätzlich `site=site-<32 Kleinbuchstaben-Hexziffern>`. Der Filter kombiniert sich mit Zeitraum, Logger, Typ und Stufe. Ungültige oder doppelte Parameter: 400. Eine syntaktisch gültige Kennung ohne gespeicherte Treffer liefert eine leere Auswahl; sie muss nicht im aktuellen Messstellenkatalog existieren. Das Anzeige-Limit wird nach dem Messstellenfilter angewendet; CSV enthält alle passenden Ereignisse.
 
 Verglichen wird ausschließlich `DetailsJSON.site_id`, nicht die heutige Loggerzuordnung. Bereits gespeicherte explizite Messstellenkennungen (etwa bei Klima-/Zuordnungsereignissen) bleiben erhalten. Neue loggerbezogene Ereignisse ergänzen bei bekannter Zuordnung zur Host-Ereigniszeit `site_id`, `assignment_id` und `site_basis: host_assignment_at_event`. Ereignisse ohne belegte Zuordnung erhalten keine erfundene Kennung. CSV-Schema bleibt unverändert; alte Dateien werden nicht umgeschrieben. Ein späterer Loggerwechsel oder Import ändert keine gespeicherte Ereigniszuordnung.
+
+## Gemeinsamer Statistikbericht · V0.9.24
+
+`GET /api/statistics` akzeptiert optional denselben vollständigen Kriteriensatz wie `/api/risk`: `air_threshold`, `surface_threshold`, `hysteresis`, `minimum_minutes`, `surface_mode`, `surface_value`. Wenn ein Kriterienfeld gesetzt ist, sind alle erforderlich; ohne Kriterien bleibt `humidity_phases` null. Bestehende reine Kennzahlenabfragen bleiben möglich.
+
+Mit Kriterien enthält `humidity_phases` die vorhandene Phasenauswertung mit `air`, optional `surface`/`condensation`, `criteria` und demselben `range`. Statistik und Phasen verbrauchen dieselben Originalzeilen in einem Durchlauf, ohne vollständige Kopie im Speicher. Zeitlücken und Messstellen-Zuordnungsgrenzen unterbrechen die Beobachtung. `above_threshold_seconds` ergibt Feuchtestunden geteilt durch 3600; `phase_count` und `qualified_phase_count` unterscheiden alle von ausreichend langen Phasen. Der längste Phasenwert ist keine Aussage über tatsächlichen Schimmel.
+
+`events` enthält `count`, `status`, `basis: persisted_host_events`. Nur bei `source=live` wird für den exakten Berichtszeitraum nach Logger und optional gespeicherter Messstellenkennung gezählt. Bei `logger=all` gilt der Messstellenfilter über Loggerwechsel. Keine Nachzuordnung alter Ereignisse. Status: `available`, `not_applicable` für Simulation/Gerätekalender, `no_range` bei fehlendem Zeitraum, `unavailable` bei unlesbarem Ereignisprotokoll. In den letzten drei Fällen ist `count` null, nicht eine erfundene Null. Das Ereignisprotokoll wird nicht durch diese Auswertung verändert.
+
+Die UI übernimmt ihre ausdrücklich sichtbaren Kriterien aus „Taupunkt / Feuchte“ und zeigt sie im Bericht. Kriterienparameter gehören nicht zum Original-CSV-Export; die UI hält dafür die unveränderte Quellauswahl getrennt.

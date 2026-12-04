@@ -11,6 +11,45 @@ def rows(minutes,temperatures,humidity=None):
 
 
 class StatisticsTests(unittest.TestCase):
+    def test_combined_phases_match_existing_analysis_in_one_pass(self):
+        from backend.common.risk import analyze
+        from test_sites import CRITERIA
+        from backend.common.site_selection import SiteRow
+        data=[SiteRow(row) for row in rows([0,10,20,110,120],[20]*5,[80,80,80,80,80])]
+        for i,row in enumerate(data):row.site_segment='a' if i<2 else 'b'
+        before=copy.deepcopy(data);options={**CRITERIA,'minimum_minutes':10}
+        class Once:
+            used=False
+            def __iter__(self):
+                if self.used:raise AssertionError('Second source pass')
+                self.used=True;yield from data
+        combined=summarize(Once(),10,phase_options=options)
+        self.assertEqual(combined['humidity_phases'],analyze(iter(data),10,options))
+        self.assertEqual(combined['raw_count'],5);self.assertEqual(data,before)
+        self.assertEqual(combined['humidity_phases']['air']['above_threshold_seconds'],1200)
+        self.assertEqual(combined['humidity_phases']['air']['longest_phase_seconds'],600)
+
+    def test_event_summary_counts_persisted_host_scope_and_isolates_failures(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from backend.common.events import EventStore
+        from backend.common.statistics import event_summary
+        report=summarize(rows([0,10,20],[20]*3),10)
+        with tempfile.TemporaryDirectory() as root:
+            events=EventStore(Path(root));site='site-'+'a'*32
+            for minute,logger,details in [(0,'bt06-12345678',{'site_id':site}),(10,'bt06-87654321',{'site_id':site}),(30,'bt06-12345678',{'site_id':site}),(10,'bt06-12345678',{})]:
+                events.append('receiver.error','error','Synthetic',logger=logger,details=details,at=(START+timedelta(minutes=minute)).isoformat())
+            self.assertEqual(event_summary(events,report,'live','bt06-12345678',site)['count'],1)
+            self.assertEqual(event_summary(events,report,'live','all',site)['count'],2)
+            self.assertEqual(event_summary(events,report,'live','bt06-12345678')['count'],2)
+            for source in ['device','simulation']:
+                self.assertEqual(event_summary(events,report,source,'bt06-12345678')['status'],'not_applicable')
+            self.assertEqual(event_summary(events,summarize([],10),'live','bt06-12345678')['status'],'no_range')
+            with patch.object(events,'rows',side_effect=ValueError('corrupt')):
+                result=event_summary(events,report,'live','bt06-12345678')
+                self.assertIsNone(result['count']);self.assertEqual(result['status'],'unavailable')
+
     def test_extrema_means_and_original_values_are_preserved(self):
         data=rows([0,10,20],[10,20,30]);before=copy.deepcopy(data)
         result=summarize(iter(data),10);metric=result['metrics']['temperature_c']
