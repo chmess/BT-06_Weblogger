@@ -529,3 +529,8 @@ Gezielte isolierte Browserprüfung `node tools/browser_smoke.mjs --event-sites`:
 63 betroffene Python-Prüfungen bestanden (`test_statistics`, `test_risk`, `test_site_selection`, `test_api`). Neue Fälle vergleichen Phasen exakt mit bestehender Auswertung, erzwingen einen einmalig konsumierbaren Datenstrom, erhalten Zuordnungsgrenzen und Originalwerte und prüfen passende Hostereignisfilter sowie fehlende/korrupte Zeitbasis. Gerätebericht bekommt ausdrücklich keine Hostereignisse; Originalexport bleibt bytegleich.
 
 Gezielte isolierte Browserprüfung `node tools/browser_smoke.mjs --combined-statistics`: sieben Prüfpunkte, eine schmale Ansicht als Screenshot, keine JavaScript-Ausnahmen oder externen Anfragen. Gemeinsame Anzeige, Oberflächenannahme, Quellenabgrenzung, unveränderte Exportabfrage, verspätete Antwort nach Kriterienänderung und Hostereigniszahl geprüft. Ein Promise-Wartefehler im Test wurde korrigiert und nur diese Browserprüfung wiederholt. Private Protokolle: `test-results/statistics-combined-unit.log`, `test-results/browser-combined-statistics.json`, `private/combined-statistics-deployment.json`.
+
+
+## Portabler Quellpaketbau
+
+Drei gezielte Prüfungen `python3 -m unittest discover -s tests -p test_release.py -q` bestanden: ausschließlich committed öffentliche Dateien, kein unversionierter privater Inhalt, vollständige Datei-Prüfsummen, identische Pakete bei gleichem Commit/Werkzeugstand, kein Überschreiben und Abbruch bei erzwungener echter Konfiguration, lokalen Änderungen oder versioniertem Symlink. Synthetische Git-Repositories in temporären Verzeichnissen; kein Gerätezugriff oder Dienstneustart. Quellpaketbau hebt offene Hardware-/Plattformgrenzen nicht auf.

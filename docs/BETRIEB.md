@@ -249,3 +249,20 @@ Auf „Statistik“ Datenquelle, Logger/Messstelle und Zeitraum wählen; danach 
 Unzureichende benachbarte Messpaare und unbekannte Zeit bleiben ausgewiesen. Phasen sind orientierende berechnete Feuchtebedingungen, kein Befallsnachweis. Gespeicherte Hostereignisse sind eine eigene Anzahl: Sie wird nur bei Hostdaten für denselben Logger-/Messstellenzeitraum berechnet. Simulation und ungeprüfte Gerätekalender bekommen keine künstliche Hostereigniszuordnung. Bei unlesbarem Ereignisprotokoll bleibt die Zahl unbekannt, die Messwertstatistik weiterhin verfügbar.
 
 Der CSV-Button liefert weiterhin Originalmesswerte des ausgewerteten Zeitraums; er ist kein PDF-/Zusammenfassungsbericht. V0.9.24 im freien Zeitfenster geladen, anschließend Host- und Gerätebericht über nginx geprüft, Empfang/Aufzeichnung aktiv und Automatiktermin erhalten. Browserseite neu laden.
+
+
+## Portables Linux-Quellpaket
+
+Im sauberen Git-Arbeitsverzeichnis lässt sich ein Quellpaket erzeugen, ohne den laufenden Loggerdienst zu stoppen:
+
+```sh
+python3 tools/build_release.py --output private/releases
+```
+
+Das Paket enthält ausschließlich freigegebene Dateien des aktuellen Commits, einschließlich lokaler Webassets und ihrer Lizenzhinweise. `RELEASE.json` nennt Version, Commit und SHA-256 je Quelldatei; die Konsolenausgabe nennt zusätzlich SHA-256 des gesamten Pakets. Bei gleicher Werkzeugumgebung und gleichem Commit ist der Paketinhalt reproduzierbar. Bestehende gleichnamige Pakete werden nicht überschrieben; Veröffentlichung der fertigen Datei erfolgt atomar.
+
+Messdaten, echte Konfiguration, Logs, Laufzeitdaten, Simulationen, `.venv`, private PDFs und Herstellerreferenzen gehören nicht hinein. Ein versehentlich mit Git erzwungener privater Pfad, echte Konfigurationsdateien oder Links/Spezialdateien führen zum Abbruch. Lokale Änderungen oder nicht ignorierte unversionierte Dateien verhindern den Bau. Das ist ein Quellpaket, keine Datensicherung und keine vollständige V1.0-Freigabe.
+
+Zum eigenständigen Test auf einem Linux-Ziel in ein neues Verzeichnis entpacken und dort `./install.sh` sowie `./start.sh --port 8767` ausführen. Weboberfläche/Simulation benötigen Python ab 3.10 mit Zeitzonendaten. BLE-Pakete und BlueZ werden nicht gebündelt; die optionale BLE-Einrichtung gemäß bestehender Anleitung durchführen. Private Anleitungen separat installieren, bei separater Datenwurzel mit derselben `--root`-Adresse. Nicht versehentlich eine zweite Instanz mit demselben Bluetooth-Adapter aktivieren.
+
+Das Quellpaket enthält kein `.git`: Der normale Webloggerbetrieb benötigt Git nicht, `update.sh` und der Paketbau selbst hingegen schon. Paketinstallationen durch ein neues entpacktes Quellverzeichnis aktualisieren. Vor dem Wechsel die alte Instanz geordnet beenden und dieselbe ausdrücklich gewählte Datenwurzel verwenden. Der Instanzschutz verhindert parallelen Betrieb derselben Datenwurzel. Keine unbekannten Archive über eine laufende Installation oder deren Daten entpacken. Eine Paketprüfung auf diesem DeskPi ist keine Abnahme anderer Architekturen oder von SMApi.

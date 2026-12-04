@@ -2,6 +2,8 @@
 
 ## 0.9.24-dev · 2026-12-04
 
+- Portables Linux-Quellpaket aus sauberem Commit ergänzt: freigegebene Quellen und lokale Assets/Lizenzen, Versions-/Commit-/Datei-Prüfsummenmanifest und Paket-SHA-256. Private/Runtime-Dateien, echte Konfiguration und Symlinks werden ausgeschlossen beziehungsweise bei erzwungener Versionierung abgewiesen. Atomare Ablage ohne Überschreiben. Drei gezielte Prüfungen für Ausschlüsse, Manifest, Wiederholbarkeit, schmutzigen Arbeitsstand und Links bestanden. Keine Laufzeitänderung und kein Dienstneustart; weiterhin Entwicklungsstand mit offenen Hardwarepunkten.
+
 - Gemeinsamen Statistikbericht um die bestehende Feuchtephasenauswertung ergänzt: Feuchtestunden, längste Phase, Phasenanzahl und Anzahl mit Mindestdauer; explizite Kriterien, unbekannte Zeiten und optionale Oberflächenannahmen. Ein Durchlauf über Originalzeilen, keine vollständige Reihen-Kopie; Zuordnungsgrenzen und Lücken bleiben erhalten.
 - Gespeicherte Hostereignisse separat im selben Logger-/Messstellenzeitraum zählen. Simulation und ungeprüfte Gerätezeit bleiben davon getrennt; fehlender Zeitraum oder unlesbares Ereignisprotokoll liefern unbekannt statt Null. Original-CSV unverändert; Kriterien und Exportabfrage getrennt gehalten. Kriterienänderungen verwerfen verspätete Antworten.
 - 63 betroffene Python-Prüfungen (Statistik, Phasen, Messstellenwahl, API) und sieben gezielte Browserprüfpunkte bestanden. Den Test auf verspätete Antworten nach Beseitigung einer wartenden Promise im Testcode gezielt wiederholt. V0.9.24 geladen; echte Host-/Geräteberichte über nginx, frischer Empfang, aktive Aufzeichnung und erhaltener 30-Minuten-Termin bestätigt. Keine Gerätebefehle.

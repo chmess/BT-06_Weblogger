@@ -166,6 +166,10 @@ Im derzeit geprüften BT06-Modus war ohne Tastendruck keine Verbindung möglich.
 `config/autosync.json` enthält die bewusste Aktivierung und Gerätebindung, `autosync-state.json` abgeleiteten Versuchszustand, `history-timezones.json` bestätigte historische Zeitzonen. Save/Load enthält seit V0.8.1 allgemeine Programmeinstellungen und Messstellenhistorie. Empfang, Autosync, Geräteparameter und Zugänge werden nicht importiert. Gemeinsame Ablage: `config/application.json`; ältere `settings.json`/`sites.json` dienen nur beim erstmaligen Übergang als Quelle. Es gibt keinen gesonderten Backupdienst.
 
 
+## Portables Linux-Quellpaket
+
+`python3 tools/build_release.py --output private/releases` paketiert einen sauberen Commit mit Webassets, Lizenzhinweisen und Datei-Prüfsummen. Echte Daten, Konfiguration, private PDFs und Python-Umgebung bleiben ausgeschlossen. Kein Dienstneustart zum Paketbau. Das Paket bleibt V0.9.24-dev mit den dokumentierten Hardwaregrenzen; Installation und Aktualisierung ohne Git-Checkout stehen in [BETRIEB.md](docs/BETRIEB.md#portables-linux-quellpaket).
+
 ## V0.4: lesende Geräteeinstellungsansicht
 
 **Einstellungen jetzt lesen** verwendet die vorhandene Geräteauswahl und dieselbe Adaptersperre wie Historienlesen. Hostempfang wird kurz pausiert und danach wieder aufgenommen. Das Ergebnis wird unter `data/device-settings/bt06-<id>/` gespeichert: Rohantworten als CSV, geprüfte Einstellungszusammenfassung als JSON. Angezeigter Stand ist die ursprüngliche Abfragezeit, nicht die Zeit eines späteren Imports. Auch teilweise abgewiesene Abfragen werden kenntlich gemacht. Ungültiger/inkonsistenter Rohbeleg wird nicht als verifiziert angezeigt.
