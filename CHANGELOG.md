@@ -2,6 +2,8 @@
 
 ## 0.9.22-dev · 2026-12-04
 
+- Gebündelte Linux-Softwareprüfung von Quellstand 41ce07f erfolgreich: 333 Python-Tests, 45 Browserprüfpunkte, keine JavaScript-Ausnahmen oder externen Anfragen. Anschließend echten Dienst rein lesend ohne Befund geprüft. Vollständigen P0-Abgleich ergänzt; zusätzliche Softwarelücken bei gemeinsamem Statistikbericht und Ereignis-Messstellenfilter ausdrücklich ausgewiesen. Keine vollständige V1.0-Freigabe, keine Geräteaktion oder Dienständerung.
+
 - Portabilitätskorrektur im Anleitungsinstaller: `--root` wählt dieselbe separate Datenwurzel wie beim Weblogger. Ohne Option unverändertes Projektverzeichnis; relative Pfade ab aktuellem Arbeitsverzeichnis. Sechs gezielte Anleitungsprüfungen einschließlich echtem CLI-Aufruf mit Leerzeichen/relativem Ziel und fehlgeschlagenem Reimport bestanden. Nur CLI/Dokumentation geändert, laufender Dienst bleibt unverändert.
 
 - Offene Gerätefähigkeiten statisch gegen beide vorhandenen Herstellerreferenzen abgeglichen. BT06-SetLogSetting schreibt nur Intervall und Einheit; zusätzliche Argumente beweisen keine Unterstützung von Startverzögerung oder Speicherverhalten. Zugangsschlüssel hat einen getrennten Befehlspfad, bleibt ungeprüft. Funkcode 0 weiterhin uneindeutig. Konkrete anonymisierte Herstellerfragen vorbereitet, nicht versandt. Keine Laufzeitänderung, zusätzliche BLE-Abfrage oder neuer Neustart.

@@ -2,6 +2,12 @@
 
 V0.9.22-dev läuft auf dem DeskPi. Dies ist ein belegter Zwischenstand, keine V1.0-Freigabe. Frühere Funktionsprüfungen stehen in [TESTS.md](TESTS.md), Hardwarebefunde in [BLE-PROTOKOLL.md](BLE-PROTOKOLL.md). „Implementiert“ bedeutet bei Geräteänderungen nicht automatisch „am Gerät ausgeführt“.
 
+## Gebündelter Software-Prüfabschluss
+
+Am 04.12.2026 wurde Quellstand `41ce07f` einmal vollständig softwareseitig geprüft: 333 Python-Tests bestanden; isolierte Browserabnahme mit 45 Prüfpunkten und 16 Screenshots bestanden, keine JavaScript-Ausnahmen oder externen Anfragen. Anschließende reine Statusprüfung des echten Dienstes: V0.9.22, frischer Empfang, aktive Geräteaufzeichnung, Automatik ohne aktuellen Fehler. Keine neuen Gerätebefehle und kein Dienstneustart.
+
+Der vollständige [P0-Abgleich](LINUX-P0-MATRIX.md) weist auch zwei zusätzliche Softwarelücken aus: Phasenkennzahlen/Ereignisanzahl fehlen im gemeinsamen Statistikbericht; Ereignisse haben noch keinen Messstellenfilter. Daher weiterhin keine vollständige V1.0-Freigabe. Frühere zwölfstündige Betriebsbeobachtung unten bleibt ein eigener zeitlich begrenzter Beleg und ist nicht die aktuelle Dienstlaufzeit nach der späteren V0.9.22-Aktualisierung.
+
 ## Aktueller Betrieb
 
 Seit dem korrigierenden Dienststart am 03.12.2026 um 20:40:57 MEZ bis zur Prüfung am 04.12.2026 um 08:55 MEZ:

@@ -1,4 +1,10 @@
-# Prüfung · V0.4.4-dev · 21.11.2026
+# Prüfprotokoll · aktueller Abschluss V0.9.22-dev · 04.12.2026
+
+## Gebündelte Linux-Prüfung · 04.12.2026
+
+Quellstand `41ce07f`: 333 Python-Tests in 26,382 Sekunden erfolgreich. Vorhandene isolierte Chromium-Abnahme: 45 Prüfpunkte, 16 Screenshots, keine JavaScript-Ausnahmen oder externen Anfragen. Die zusätzlichen Gerätefunktionen wurden dabei ausschließlich mit synthetischen Testdaten geprüft; daraus folgt keine neue Hardwarefreigabe. Echtes laufendes System danach rein lesend geprüft: Empfang frisch, Aufzeichnung aktiv, Automatik ohne aktuellen Fehler. Kein Dienstneustart.
+
+Die Gesamtprüfung erfolgt hier einmal zum gebündelten Abnahmeschritt. Nach folgenden begrenzten Änderungen wieder nur betroffene Tests ausführen. Private Protokolle: `test-results/linux-acceptance-unit.log`, `test-results/linux-acceptance-browser.log`, `private/linux-software-acceptance.json`. Anforderungen und offene Lücken stehen in [LINUX-P0-MATRIX.md](LINUX-P0-MATRIX.md). Die nachfolgenden Abschnitte dokumentieren frühere Versionsstände.
 
 ## Automatisiert
 

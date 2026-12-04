@@ -1,6 +1,6 @@
 # BT-06 Weblogger
 
-[Aktueller Linux-Abnahmestand und offene Punkte](docs/LINUX-ABNAHME.md)
+[Aktueller Linux-Abnahmestand und offene Punkte](docs/LINUX-ABNAHME.md) · [P0-Anforderungsabgleich](docs/LINUX-P0-MATRIX.md)
 
 V0.9.22 ergänzt „Batteriewechsel vermerken“ unter Logger / Bluetooth: ausdrücklich bestätigter Benutzervermerk im Ereignisprotokoll und CSV-Export, optional mit frischer Funkspannung und Empfangszeit. Keine automatische Wechselerkennung oder geratene Leergrenze.
 
