@@ -214,3 +214,16 @@ Zusammen mit der unabhängig bestätigten Getterbasis 2000 erklärt das die beob
 ## Uhrkorrektur am Gerät bestätigt · V0.9.16
 
 Die getrennten Offsets wurden im neuen vollständigen Geräteversuch bestätigt: Hersteller-Schreibbasis 1980, Uhrsetter/Save/Finish jeweils einmal positiv quittiert, anschließend Zielkalender mit unabhängig belegter Getterbasis 2000 zurückgelesen. Vor Save war noch der alte Kalender sichtbar; erst nach Commit passte der neue Kalender. Die aktuelle deutsche Ortszeit ist damit für diesen gesetzten Gerätestand bestätigt. Keine rückwirkende Kalender-/UTC-Korrektur der früheren Historien, keine Aufzeichnung gestartet. Frisches Advertising meldet gestoppt; der Null-Detailstatus bleibt vom verifizierten GATT-Stopp getrennt. Originale und vollständige Berichte bleiben privat gespeichert.
+
+
+## Abgleich offener Parameter mit beiden Herstellerreferenzen · 04.12.2026
+
+Die bisherige SDK-Referenz und die bereits lokal vorhandene neuere Hersteller-App wurden erneut statisch abgeglichen. In beiden BT06-Implementierungen legt `ConfigManager.SetLogSetting` einen 15-Byte-Block an und belegt nur Bytes 0/1 (Aufzeichnungsintervall, little endian) sowie Byte 6 (Temperatureinheit). Weitere Methodenargumente werden nicht in diesen Block übernommen; die übrigen Bytes des neu angelegten Arrays bleiben null.
+
+Das erklärt, warum eine allgemeine SDK-Signatur allein kein Nachweis für Startverzögerung oder Speicherverhalten am BT06 ist. Es beweist weder, dass die Firmware solche Funktionen nicht besitzt, noch, dass ein gelesener Nullwert „keine Verzögerung“ oder einen bestimmten Überschreibmodus bedeutet. Die eigene Implementierung erhält nicht geänderte Bytes des gelesenen Blocks und sendet keine geratenen Zusatzfelder. Diese Fähigkeiten bleiben ungeklärt, statt als vollständig unterstützt oder unmöglich zu gelten.
+
+Der Zugangsschlüssel ist getrennt zu behandeln: `SetPassword` enthält tatsächlich einen eigenen Befehlspfad. Daraus folgen keine bereits geprüfte sichere Änderung im Weblogger und keine Gleichsetzung mit Betriebssystem-Bluetooth-Kopplung. Eine Änderung ist weiterhin nicht implementiert/freigegeben.
+
+Für Long Range bleibt der Befund unverändert: Die Herstelleransicht setzt ihren Schalter bei Code 2, bei anderen Codes nicht. Die konkrete Firmwarebedeutung von Code 0 lässt sich daraus nicht ableiten. Erfolgreicher regelmäßiger Historienzugriff beweist die Betriebsfähigkeit des aktuellen Zustands, nicht dessen Long-Range-Zuordnung. Kein Funksetter, Save, Start oder erneuter Tastenversuch wurde für diesen Abgleich ausgeführt.
+
+Statische Auszüge, Binärdateien und Prüfsummenbericht bleiben unter `private/`. Öffentliche Rückfragen ohne Gerätekennungen sind in [HERSTELLERFRAGEN.md](HERSTELLERFRAGEN.md) vorbereitet. Es wurde keine Nachricht versandt.

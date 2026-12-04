@@ -2,6 +2,8 @@
 
 ## 0.9.22-dev · 2026-12-04
 
+- Offene Gerätefähigkeiten statisch gegen beide vorhandenen Herstellerreferenzen abgeglichen. BT06-SetLogSetting schreibt nur Intervall und Einheit; zusätzliche Argumente beweisen keine Unterstützung von Startverzögerung oder Speicherverhalten. Zugangsschlüssel hat einen getrennten Befehlspfad, bleibt ungeprüft. Funkcode 0 weiterhin uneindeutig. Konkrete anonymisierte Herstellerfragen vorbereitet, nicht versandt. Keine Laufzeitänderung, zusätzliche BLE-Abfrage oder neuer Neustart.
+
 - Manuellen Batteriewechsel-Vermerk für den bewusst ausgewählten Logger ergänzt. Ausdrückliche Checkboxbestätigung, Identitätsprüfung und gleicher Origin-/CSRF-Schutz; Benutzerquelle und Bestätigungszeit im Ereignisprotokoll/CSV. Nur frische identitätsgeprüfte Funkspannung mit Empfangszeit optional beigefügt. Keine erfundene Leergrenze, Prozentladung oder automatische Wechselerkennung.
 - Doppelklick während des Speicherns gesperrt; Auswahlwechsel und jeder abgeschlossene Versuch löschen die Bestätigung. Unbestätigte Speicherung wird als Fehler gemeldet, Ereignisprotokoll vor Wiederholung prüfen. Keine historischen Wechsel automatisch nachgetragen, kein Gerätezugriff.
 - 18 gezielte Python-Prüfungen für Ereignisse, Bestätigung/Identität/CSRF, Speicherungsausfall und bestehende Datenrouten sowie gezielte JavaScript-Bedienprüfung bestanden. V0.9.22 im freien Zeitfenster geladen, frischer Empfang und laufende Aufzeichnung bestätigt, nächster 30-Minuten-Termin erhalten. Echte UI-/Ereignistyp-/Historienabfrage über nginx erfolgreich; kein falsches Batterieereignis zu Testzwecken gespeichert.

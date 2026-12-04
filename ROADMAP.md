@@ -17,6 +17,7 @@ Konkreter Abnahmestand und verbleibende Hardwaregrenzen: [Linux-Abnahme](docs/LI
 - BT06-Anleitung V1.4 (Englisch) lokal/offline in der Loggeransicht verfügbar; Version, Sprache und Herstellerquelle sichtbar. PDF ausschließlich privat auf diesem DeskPi, kein öffentliches Bündeln. Weitere Modelle/Dokumentstände bei Bedarf ergänzen.
 - Batteriewechsel als ausdrücklich bestätigter Benutzervermerk in Loggeransicht, Ereignisprotokoll und CSV-Export verfügbar. Frische Funkspannung optional mit Empfangszeit; automatischer Batteriezustand weiterhin unbekannt. Keine rückwirkend erfundenen Wechselereignisse.
 - Noch offen: längerer Betrieb über weitere Zeiträume und abschließende Linux-Abnahme. Beobachteter Wiederanlauf ersetzt keinen gezielten Stromausfalltest; bislang kein durchgehend unterbrechungsfreier Langzeittest.
+- Offene Parameter am 04.12. statisch mit alter SDK-Referenz und neuerer lokaler App abgeglichen: SetLogSetting überträgt nur Intervall und Einheit; weitere Argumente sind kein Nachweis für Verzögerung/Speicherverhalten. Code 0 bleibt ungeklärt. [Konkrete Herstellerfragen](docs/HERSTELLERFRAGEN.md) vorbereitet, nicht versandt. Keine Geräteaktion oder Dienständerung.
 - Gerätefunktionen weiterhin nur soweit belegt: Long-Range-Code 0 unbestätigt, weitere ungesicherte Parameter gesperrt. Keine neuen Start-/Uhrsetzversuche dafür nötig. Alte Archive und Zeitzuordnungen bleiben erhalten; keine erfundene Batterieleergrenze.
 
 ## Bestätigte Änderungen / aktueller Stand
