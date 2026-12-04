@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+
+export async function runRedesign({evaluate,click,screenshot,send}){
+  assert.equal(await evaluate(`document.querySelectorAll('.nav-group').length`),3);
+  assert.equal(await evaluate(`document.querySelectorAll('[data-page]').length`),11);
+  await evaluate(`(async()=>{const run=await post('simulation',{days:1,interval_minutes:10,seed:42,scenario:'humidity'});await refreshRuns(run.id);setSource('simulation');await renderCards();go('overview');document.documentElement.dataset.theme='light';})()`);
+  assert.equal(await evaluate(`document.querySelector('#page-overview').textContent.includes('Entwicklungsstand')`),false);
+  assert.ok(await evaluate(`document.querySelector('#source-notice').textContent.includes('simuliert')`));
+  await screenshot('redesign-overview-light.png');
+  await click('[data-page="logger"]');
+  assert.equal(await evaluate(`document.querySelector('#source-context').hidden`),true);
+  assert.equal(await evaluate(`document.querySelector('#recording-prepare').closest('details.disclosure').open`),false);
+  assert.equal(await evaluate(`document.querySelector('#device-settings-read').closest('details.disclosure').open`),false);
+  assert.ok(await evaluate(`document.querySelector('#autosync-status').getClientRects().length>0`));
+  await evaluate(`document.querySelector('#device-settings-read').closest('details.disclosure').querySelector('summary').click()`);
+  assert.equal(await evaluate(`document.querySelector('#device-settings-read').getClientRects().length>0`),true);
+  await evaluate(`(async()=>{const savedApi=api;try{api=async path=>path==='device-settings/configuration'?{prepared:null,last_change:{status:'uncertain',may_have_changed:true,notice:'Synthetische unbestätigte Änderung'}}:savedApi(path);await refreshConfiguration();}finally{api=savedApi;}})()`);
+  assert.equal(await evaluate(`document.querySelector('#device-config-status').closest('details.disclosure').classList.contains('needs-attention')`),true);
+  assert.ok(await evaluate(`document.querySelector('#device-config-status').closest('details.disclosure').textContent.includes('Prüfung offen')`));
+  await evaluate('refreshConfiguration()');
+  await evaluate(`document.querySelector('#device-settings-read').closest('details.disclosure').open=false;document.documentElement.dataset.theme='dark'`);
+  await screenshot('redesign-logger-dark.png');
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  assert.equal(await evaluate(`document.querySelector('#menu-toggle').getAttribute('aria-expanded')`),'false');
+  assert.equal(await evaluate(`getComputedStyle(document.querySelector('#main-navigation')).display`),'none');
+  await click('#menu-toggle');
+  assert.equal(await evaluate(`document.querySelector('#menu-toggle').getAttribute('aria-expanded')`),'true');
+  await screenshot('redesign-mobile-menu.png');
+  await click('[data-page="history"]');
+  assert.equal(await evaluate(`document.querySelector('#menu-toggle').getAttribute('aria-expanded')`),'false');
+  assert.equal(await evaluate(`document.querySelector('#page-history').hidden`),false);
+  await evaluate(`document.querySelector('#period').value='0';loadHistory()`);
+  assert.equal(await evaluate(`document.documentElement.scrollWidth<=window.innerWidth`),true);
+  await evaluate(`document.documentElement.dataset.theme='light'`);await screenshot('redesign-mobile-history.png');
+  await click('#menu-toggle');
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+  await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+  assert.equal(await evaluate(`document.querySelector('#menu-toggle').getAttribute('aria-expanded')`),'false');
+  assert.equal(await evaluate(`document.activeElement.id`),'menu-toggle');
+  await evaluate(`go('settings')`);assert.equal(await evaluate(`document.querySelector('#source-context').hidden`),true);
+  assert.equal(await evaluate(`document.documentElement.scrollWidth<=window.innerWidth`),true);
+  await screenshot('redesign-settings-mobile.png');
+  return ['grouped navigation','clean overview','explicit synthetic source','relevant page context only','device actions collapsed','sync status visible','expandable controls accessible','unconfirmed action stays visible','light and dark themes','mobile menu and navigation','Escape restores focus','390px no overflow'];
+}

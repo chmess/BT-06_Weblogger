@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.9.26-dev · 2026-12-04
+
+- Weboberfläche neu gegliedert und gestaltet: Navigation in Beobachten/Verwalten/Werkzeuge, ruhigere Hell-/Dunkelfarben, klarere Typografie, Karten und zweispaltige Formulare. Mobile Navigation als aufklappbares Menü mit Escape-/Fokusbehandlung und Sprunglink.
+- Übersicht auf Messwerte und direkte Folgeaktionen konzentriert; Entwicklungsbeschreibung in Diagnose verschoben. Datenquelle/Provenienz nur auf passenden Datenseiten; kompakter sichtbarer Loggerstatus unterscheidet Empfang von Geräteaufnahme. Temperatur/Feuchte vor berechneten Zusatzwerten.
+- Loggerseite priorisiert Empfang und Historiennachladen. Automatikstatus bleibt sichtbar; technische Details, Archive, seltene Geräteaktionen und Diagnoseprüfungen bei Bedarf aufklappbar. Offene Vorbereitungen und unbestätigte Geräteaktionen öffnen und markieren ihre Bereiche, ohne Bestätigungen vorwegzunehmen. Statistik-Phasenkennzahlen lesbarer gruppiert. Bestehende IDs, Formulare und Sicherheitsprüfungen erhalten.
+- 45 bestehende Browserprüfpunkte sowie zwölf gezielte Gestaltungsprüfpunkte mit Hell/Dunkel, 390-Pixel-Menü, Fokus, Warnsichtbarkeit und fünf Screenshots bestanden. Nach visuellen Nachbesserungen und Hinweis-Markierung betroffene Browserprüfungen wiederholt; keine Python-Gesamtsuite. Vorhandener Webasset-/Favicon-MIME-Test bestanden. V0.9.26 geladen; neue HTML-Auslieferung, SVG/ICO-MIME, frischer Empfang, gestoppte Aufnahme und erhaltener Automatiktermin über nginx bestätigt. Keine Geräteaktion.
+
 ## 0.9.25-dev · 2026-12-04
 
 - Unnötige wiederkehrende Leseversuche nach bestätigter Geräteantwort Status 3 bei frisch belegter inaktiver Aufnahme unterbinden. Kein genereller Lesestopp für gestoppte Logger: ohne diese konkrete Ablehnung bleibt reguläres Nachladen möglich. Bei aktivem Advertising gilt wieder der vorhandene Zeitplan. Kein automatischer Start und kein behaupteter Leerstand.

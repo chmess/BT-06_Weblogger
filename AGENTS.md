@@ -24,6 +24,12 @@ Verbindliche Spezifikation: [PROJEKTBESCHREIBUNG.md](PROJEKTBESCHREIBUNG.md). Pr
 ## Bestätigter späterer Ausbau
 - Bedienungsanleitungen der unterstützten Logger sollen direkt im Programm abrufbar sein, passend zum Modell und möglichst lokal als PDF. Dokumentstand/Sprache/Herstellerquelle sichtbar machen; lokale Bereitstellung und öffentliche Weiterverteilung getrennt behandeln.
 
+## Gestaltung und Bedienung der Weboberfläche
+- Navigation nach Beobachten, Verwalten und Werkzeugen gliedern. Häufige Aufgaben direkt zugänglich halten; seltene Geräte-/Diagnoseaktionen bei Bedarf aufklappbar anbieten.
+- Neue Funktionen nicht automatisch als weitere dauerhaft offene Panels auf die Übersicht oder Loggerseite setzen. Messwerte, Aufnahmezustand, Datenquelle und relevante Warnungen priorisieren.
+- Offene Vorbereitungen und unbestätigte Geräteaktionen deutlich markieren und sichtbar machen. Aufklappen darf keine Geräteaktion oder Bestätigung auslösen.
+- Hell/Dunkel und kleine Bildschirme berücksichtigen; Menü per Tastatur bedienbar, kein horizontaler Seitenüberlauf. Bestehende Sicherheits- und Herkunftshinweise erhalten.
+
 ## Arbeitsregeln
 - Tests nach Änderungsumfang auswählen: standardmäßig nur betroffene Funktionen und Schnittstellen prüfen. Gesamtsuite bei breiten Änderungen, gemeinsamen Kernfunktionen oder vor größeren Freigaben; vollständige Browserprüfung nur bei entsprechend breiten UI-Änderungen. Bestehende Tests behalten, keine unnötigen neuen Tests oder Wiederholungen. Sicherheits- und Datenintegritätsprüfungen nicht auslassen.
 - Linux ist führende Entwicklungsversion; Windows bleibt bis zur funktionierenden Linux-Version zurückgestellt.

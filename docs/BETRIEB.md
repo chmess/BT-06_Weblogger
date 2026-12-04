@@ -273,3 +273,14 @@ Das Quellpaket enthält kein `.git`: Der normale Webloggerbetrieb benötigt Git 
 Wenn der Logger eine Leseabfrage mit Status 3 abgewiesen hat und frisches Advertising eine inaktive Aufnahme meldet, zeigt die Automatik einen Wartegrund. Sie erzeugt dann keine weiteren automatischen Verbindungsversuche für diesen Zustand. Der letzte echte Fehler bleibt als „Letzter Abruf“ sichtbar. Das beweist keinen leeren Speicher und startet keine Aufnahme.
 
 Manuelles Lesen bleibt verfügbar. Ein gestoppter Logger ohne vorherige Status-3-Ablehnung wird weiterhin nach Zeitplan gelesen. Bei frischem aktivem Aufzeichnungsstatus verwendet die Automatik wieder den bestehenden Termin und die normalen Schutzprüfungen; gespeicherte Basis und Daten werden nicht zurückgesetzt. Wer die Automatik ausdrücklich neu speichern will, kann dies weiterhin tun. Alte Zustandsdateien bleiben lesbar.
+
+
+## Überarbeitete Bedienoberfläche · V0.9.26
+
+Navigation: „Beobachten“ enthält Übersicht, Verlauf, Taupunkt/Feuchte und Statistik. „Verwalten“ führt zu Messstellen, Logger, Ereignissen und Export. Allgemeine Einstellungen, Testdaten und Diagnose stehen unter „Werkzeuge“. Auf kleinen Bildschirmen das Menü oben mit „Menü“ öffnen; Seitenwahl oder Escape schließt es wieder. Ein Sprunglink erlaubt Tastaturzugang direkt zum Inhalt.
+
+Die Übersicht konzentriert sich auf Messwerte und direkte Folgeaktionen. Datenquelle und Zeitbasis bleiben auf Datenseiten sichtbar; auf Einrichtungs-/Diagnoseseiten entfallen sie. Der Kopfstatus nennt ausdrücklich den Loggerzustand: frischer Funkempfang ist kein Nachweis einer laufenden Aufnahme. Die bestätigte gestoppte Aufnahme wird weiterhin als gestoppt angezeigt.
+
+Auf „Logger“ bleiben Empfang, Historiennachladen und Automatikstatus direkt sichtbar. Technische Empfangsdetails, gesicherte Historienstände, Batterievermerke, Geräteeinstellungen, Aufnahmestart und Verbindungseinrichtung lassen sich bei Bedarf aufklappen. Offene Vorbereitungen oder unbestätigte Geräteaktionen öffnen ihren Bereich und tragen „Prüfung offen“; Bestätigungsfelder werden dadurch nicht aktiviert. Bedienungsanleitungen bleiben direkt auf der Loggerseite verfügbar. Auf Diagnose sind einzelne Prüfungen aufklappbar. Die Darstellung ändert keine Messwerte, Einstellungen oder Geräteaktionen.
+
+Hell/Dunkel weiterhin unter „Einstellungen“ wählen und mit Save Settings übernehmen. SVG-Favicon und ICO-Fallback bleiben lokal. Nach Freischaltung Seite neu laden, bei alter Darstellung einmal vollständig mit Strg+F5 neu laden. V0.9.26 läuft; kein weiterer Dienstneustart erforderlich.

@@ -1,7 +1,7 @@
 'use strict';
 const $ = (selector) => document.querySelector(selector);
 const state = {settings: null, saved: null, csrf: '', runs: [], run: null, logger: null, chart: null, chartData: null, selection: {}, query: null, loading: 0, source:'simulation', live:null, liveLoggers:[], follow:true, snapshots:[], series:[], snapshot:null, sync:null, autoSync:null, timeAssignment:null};
-const titles = {overview:'Übersicht', history:'Klimaverlauf', simulation:'Testdaten', climate:'Taupunkt / Feuchte', statistics:'Statistik', events:'Ereignisse', export:'Export', sites:'Messstellen', logger:'Logger / Bluetooth', settings:'Einstellungen', diagnostics:'Diagnose'};
+const titles = {overview:'Übersicht', history:'Klimaverlauf', simulation:'Testdaten', climate:'Taupunkt & Feuchte', statistics:'Statistik', events:'Ereignisse', export:'Export', sites:'Messstellen', logger:'Logger', settings:'Einstellungen', diagnostics:'Diagnose'};
 const scenarios = {daily:'Tagesgang',humidity:'Feuchtespitzen',ventilation:'Lüftung',gaps:'Datenlücken'};
 const number = (value, digits=1) => value == null ? '–' : new Intl.NumberFormat('de-DE', {maximumFractionDigits:digits,minimumFractionDigits:digits}).format(value);
 function notice(message, error=false) { const box=$('#notice'); box.textContent=message; box.hidden=false; box.classList.toggle('error', error); }
@@ -21,13 +21,20 @@ async function api(path, options={}) {
 function post(path, value) { return api(path,{method:'POST', headers:{'Content-Type':'application/json','X-CSRF-Token':state.csrf},body:JSON.stringify(value)}); }
 function guard(task) { return async (...args)=>{try { await task(...args); } catch(error) { notice(error.message,true); }}; }
 function date(value) { return new Intl.DateTimeFormat('de-DE',{dateStyle:'short',timeStyle:'short',timeZone:state.saved?.timezone||'Europe/Berlin'}).format(new Date(value)); }
+const pageSubtitles={overview:'Messwerte, Entwicklung und wichtige Hinweise auf einen Blick.',history:'Zeiträume vergleichen und den Verlauf im Detail ansehen.',climate:'Feuchtebedingungen verstehen und Annahmen bewusst prüfen.',statistics:'Kennzahlen und Feuchtephasen für deinen gewählten Zeitraum.',events:'Wichtige Vorgänge nach Zeitraum, Logger und Messstelle finden.',export:'Genau die Daten herunterladen, die du benötigst.',sites:'Messorte und ihre Loggerzuordnung verwalten.',logger:'Empfang und Synchronisation im Blick. Geräteaktionen nur bei Bedarf öffnen.',settings:'Darstellung und allgemeine Programmeinstellungen.',simulation:'Die Anwendung mit klar getrennten Testdaten ausprobieren.',diagnostics:'Systemstatus und gezielte Prüfungen für die Fehlersuche.'};
+function setMenuOpen(open){
+  $('#app-sidebar').classList.toggle('menu-open',open);
+  $('#menu-toggle').setAttribute('aria-expanded',String(open));
+  $('#menu-toggle').textContent=open?'Schließen':'Menü';
+}
 function go(page) {
   if(!titles[page]) page='overview';
   for(const section of document.querySelectorAll('.page')) section.hidden=section.id!==`page-${page}`;
   for(const button of document.querySelectorAll('[data-page]')) { if(button.dataset.page===page) button.setAttribute('aria-current','page'); else button.removeAttribute('aria-current'); }
-  $('#page-title').textContent=titles[page];
+  $('#page-title').textContent=titles[page];$('#page-subtitle').textContent=pageSubtitles[page];document.title=titles[page]+' · BT-06';const menuWasOpen=$('#app-sidebar').classList.contains('menu-open');setMenuOpen(false);if(menuWasOpen)$('#main-content').focus({preventScroll:true});
   if(location.hash!==`#${page}`) history.replaceState(null,'',`#${page}`);
-  $('.source-strip').hidden=['events','sites'].includes(page);$('#source-notice').hidden=['events','sites'].includes(page);
+  const contextHidden=!['overview','history','climate','statistics','export'].includes(page);
+  $('#source-context').hidden=contextHidden;$('.source-strip').hidden=contextHidden;$('#source-notice').hidden=contextHidden;
   if(page==='sites')loadSites().catch(error=>notice(error.message,true));
   if(page==='diagnostics'){historyCheckOptions();simulationCheckOptions();}
   if(page==='events')loadEvents().catch(error=>notice(error.message,true));
@@ -216,7 +223,7 @@ function renderStatistics(result){
     }
     if(phases.criteria.surface_mode!=='none')parts.push(phases.criteria.surface_mode==='fixed'?`Angenommene Oberfläche ${number(phases.criteria.surface_value)} °C`:`Angenommene Differenz Luft–Oberfläche ${number(phases.criteria.surface_value)} K`);
   }
-  $('#statistics-phases').textContent=parts.join(' | ');
+  $('#statistics-phases').replaceChildren(...parts.map(text=>element('p',text)));
   const events=result.events;
   $('#statistics-events').textContent=events?.status==='available'?`${events.count} gespeicherte Hostereignisse für Logger/Messstelle im Berichtszeitraum.`:events?.status==='unavailable'?'Ereignisanzahl unbekannt: Ereignisprotokoll nicht lesbar.':events?.status==='no_range'?'Ereignisanzahl unbekannt: kein Berichtszeitraum.':'Hostereignisse sind dieser Simulation oder ungeprüften Gerätezeit nicht zugeordnet.';
   $('#statistics-status').textContent='Statistik berechnet. Fehlende oder nicht abgedeckte Zeit bleibt je Größe unbekannt.';
@@ -348,8 +355,7 @@ async function renderCards() {
     for(const [label,val,unit,cls] of [['Temperatur',data.latest?.[1],'°C','temperature'],['Relative Feuchte',data.latest?.[2],'%','humidity']]) {
       const reading=element('div',null,'reading');reading.append(element('strong',`${number(val)} ${unit}`,cls),element('span',label));readings.append(reading);
     }
-    card.append(climateSummary(data.climate?.latest));
-    card.append(readings,element('p',`24 h: ${number(data.min_temperature)}–${number(data.max_temperature)} °C · ${number(data.min_humidity,0)}–${number(data.max_humidity,0)} % rF`,'hint'));
+    card.append(readings,climateSummary(data.climate?.latest),element('p',`24 h: ${number(data.min_temperature)}–${number(data.max_temperature)} °C · ${number(data.min_humidity,0)}–${number(data.max_humidity,0)} % rF`,'hint'));
     card.append(element('time',data.latest?`Letzter Testwert: ${date(data.latest[0])}`:'Keine Werte im Zeitraum.'));
     const button=element('button','Verlauf ansehen','secondary');button.addEventListener('click',guard(async()=>{state.logger=logger.id;$('#logger-select').value=logger.id;go('history');await loadHistory();}));card.append(button);cards.append(card);
   });
@@ -752,12 +758,22 @@ function configurationControls() {
   const report=configurationState?.last_change;
   $('#device-config-verify').disabled=busy||!report?.may_have_changed||!['uncertain','writing','parameters_verified'].includes(report.status);
 }
+function disclosureAttention(selector,active){
+  for(let details=$(selector).closest('details');details;details=details.parentElement.closest('details')){
+    const summary=details.querySelector(':scope > summary');let badge=summary.querySelector('.attention-label');
+    if(active&&!details.classList.contains('needs-attention'))details.open=true;
+    details.classList.toggle('needs-attention',active);
+    if(active&&!badge){badge=element('span','Prüfung offen','attention-label');summary.append(badge);}
+    if(badge)badge.hidden=!active;
+  }
+}
 async function refreshConfiguration() {
   let result;
   try{result=await api('device-settings/configuration');}catch(error){configurationState=null;$('#device-config-status').textContent=error.message;$('#device-config-confirmation').hidden=true;configurationControls();return;}
   if(result.prepared?.token!==configurationState?.prepared?.token){$('#device-config-loss').checked=false;$('#device-config-stop').checked=false;}
   configurationState=result;
   const prepared=result.prepared,report=result.last_change;
+  disclosureAttention('#device-config-status',!!prepared||!!report?.may_have_changed&&['uncertain','writing'].includes(report.status));
   $('#device-config-confirmation').hidden=!prepared;
   $('#device-config-changes').replaceChildren();
   if(prepared){
@@ -779,6 +795,7 @@ async function refreshRecording() {
     const result=await api('recording');
     if(result.prepared?.token!==state.recording?.prepared?.token){$('#recording-loss').checked=false;$('#recording-consent').checked=false;$('#recording-unread-confirm').checked=false;}
     state.recording=result;const prepared=result.prepared;
+    disclosureAttention('#recording-status',!!prepared||['uncertain','writing','start_pending','interrupted'].includes(result.last_start?.status));
     $('#recording-confirmation').hidden=!prepared;$('#recording-unread-label').hidden=!prepared?.allow_unread_history_loss;
     $('#recording-status').textContent=prepared?'Start vorbereitet; noch kein Startbefehl gesendet.':result.last_start?.notice||'Noch kein Aufzeichnungsstart vorbereitet.';
     if(prepared)$('#recording-plan').textContent=`Intervall ${number(prepared.interval_seconds/60,1)} min · ${prepared.protection.count==null?'Gerätebestand unbekannt':prepared.protection.count+' vorhandene Werte '+(prepared.protection.count?'vollständig gesichert':'(leerer Speicher nachgewiesen)')} · gültig für ${Math.ceil(prepared.expires_in_seconds/60)} min. ${prepared.notice}`;
@@ -829,6 +846,11 @@ async function refreshLive() {
   const syncing=state.sync?.state==='running';const active=['starting','receiving','retrying'].includes(live.state);
   $('#capture-stop').disabled=!active||syncing;$('#capture-resume').hidden=!live.config.device||active;$('#capture-resume').disabled=syncing;$('#sync-start').disabled=syncing||!live.config.device;$('#sync-incremental').disabled=$('#sync-start').disabled;$('#device-settings-read').disabled=$('#sync-start').disabled;
   const latest=live.latest;
+  const recordingLabels={'zeichnet auf':'Aufnahme läuft','gestoppt':'Aufnahme gestoppt','initialisiert':'Aufnahme nicht gestartet','Startverzoegerung':'Startverzögerung aktiv'};
+  const deviceText=!live.config.device?'Kein Logger eingerichtet':!active?'Empfang pausiert':!live.fresh?'Kein aktueller Empfang':recordingLabels[latest?.recording]||'Aufnahmezustand unbekannt';
+  $('#device-state').textContent='Logger · '+deviceText;
+  $('#device-state').dataset.state=!live.fresh&&active?'warning':live.fresh&&latest?.recording==='zeichnet auf'?'live':'neutral';
+  $('#receiver-summary').textContent=(live.fresh?'Aktueller Funkempfang · ':'')+deviceText;
   $('#capture-status').textContent=[`Empfang: ${live.state}`,live.config.device?`BT06 ${live.config.device.id} · Firmware ${live.config.device.firmware}`:'Noch kein Gerät ausgewählt.',latest?`Letzter Empfang: ${date(latest.received_at)} (${live.fresh?'aktuell':'veraltet'})`:'Noch kein Livepaket in dieser Sitzung.',`CSV-Abstand ${live.config.save_interval_seconds} s`,live.last_stored_at?`Zuletzt gespeichert: ${date(live.last_stored_at)}`:'Noch nichts gespeichert.',live.error||''].filter(Boolean).join(' · ');
   $('#ble-scan').disabled=active||$('#ble-scan').disabled;
 }
@@ -856,8 +878,7 @@ async function renderLiveCards() {
     const card=element('article',null,'card');card.append(element('div',fresh?'BLE · AKTUELLER EMPFANG':'BLE · GESPEICHERT / VERALTET','source'),element('h3',logger.name));
     const readings=element('div',null,'readings');
     for(const [label,value,unit,cls] of [['Temperatur',reading?reading.temperature_c:data.latest?.[1],'°C','temperature'],['Relative Feuchte',reading?reading.humidity_pct:data.latest?.[2],'%','humidity']]){const block=element('div',null,'reading');block.append(element('strong',`${number(value)} ${unit}`,cls),element('span',label));readings.append(block);}
-    card.append(climateSummary(reading?state.live.latest_climate:data.climate?.latest));
-    card.append(readings,element('p',reading?`${number(reading.voltage_v,2)} V · ${reading.rssi} dBm · ${reading.recording} · Firmware ${reading.firmware}`:'Keine aktuelle Aussendung in dieser Sitzung.','hint'));
+    card.append(readings,climateSummary(reading?state.live.latest_climate:data.climate?.latest),element('p',reading?`${number(reading.voltage_v,2)} V · ${reading.rssi} dBm · ${reading.recording} · Firmware ${reading.firmware}`:'Keine aktuelle Aussendung in dieser Sitzung.','hint'));
     card.append(element('time',reading?`Empfangen: ${date(reading.received_at)}`:data.latest?`Zuletzt gespeichert: ${date(data.latest[0])}`:'Noch kein gespeicherter Wert.'));
     if(state.live?.error)card.append(element('p',state.live.error,'hint'));
     const button=element('button','Verlauf ansehen','secondary');button.addEventListener('click',guard(async()=>{state.logger=logger.id;$('#logger-select').value=logger.id;go('history');await loadHistory();}));card.append(button);cards.append(card);
@@ -904,6 +925,9 @@ async function backgroundRefresh(){
   finally{state.backgroundUpdating=false;}
 }
 async function main() {
+  $('#menu-toggle').addEventListener('click',()=>setMenuOpen($('#menu-toggle').getAttribute('aria-expanded')!=='true'));
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('#app-sidebar').classList.contains('menu-open')){setMenuOpen(false);$('#menu-toggle').focus();}});
+
   state.csrf=(await api('session')).csrf_token;state.saved=await api('settings');fillSettings(state.saved);applySettings();
   const hours=String(state.saved.default_hours);if(![...$('#period').options].some(o=>o.value===hours))addOption($('#period'),hours,`${hours} Stunden`);$('#period').value=hours;
   try{state.selection=JSON.parse(localStorage.getItem('bt06-curves')||'{}');}catch{state.selection={};}

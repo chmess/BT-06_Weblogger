@@ -3,42 +3,52 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>BT-06 · Klimamonitor</title>
-  <meta name="description" content="Lokaler Klimamonitor für BT06 – Offline-Diagnose und synthetische Testdaten.">
+  <meta name="description" content="Temperatur, Feuchte und Taupunkt lokal verfolgen. Messstellen, Historie und Auswertungen für BT06-Logger.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" type="image/x-icon" href="favicon.ico">
   <link rel="stylesheet" href="css/app.css">
   <script defer src="assets/echarts.min.js"></script><script defer src="js/app.js"></script>
 </head>
 <body>
-<aside class="sidebar">
+<a class="skip-link" href="#main-content">Zum Inhalt springen</a>
+<aside class="sidebar" id="app-sidebar">
   <a class="brand" href="#overview"><img src="assets/favicon.svg" alt="" width="38" height="38"><span>BT-06<small>KLIMAMONITOR</small></span></a>
-  <nav aria-label="Hauptnavigation">
-    <button data-page="overview" aria-current="page">Übersicht</button>
-    <button data-page="history">Klimaverlauf</button>
-    <button data-page="climate">Taupunkt / Feuchte</button>
-    <button data-page="statistics">Statistik</button>
-    <button data-page="events">Ereignisse</button>
-    <button data-page="export">Export</button>
-    <button data-page="sites">Messstellen</button>
-    <button data-page="simulation">Testdaten</button>
-    <button data-page="logger">Logger / Bluetooth</button>
-    <button data-page="settings">Einstellungen</button>
-    <button data-page="diagnostics">Diagnose</button>
+  <button id="menu-toggle" class="secondary menu-toggle" aria-expanded="false" aria-controls="main-navigation">Menü</button>
+  <nav id="main-navigation" aria-label="Hauptnavigation">
+    <div class="nav-group"><p class="nav-label">Beobachten</p>
+      <button data-page="overview" aria-current="page"><span class="nav-number" aria-hidden="true">01</span>Übersicht</button>
+      <button data-page="history"><span class="nav-number" aria-hidden="true">02</span>Klimaverlauf</button>
+      <button data-page="climate"><span class="nav-number" aria-hidden="true">03</span>Taupunkt & Feuchte</button>
+      <button data-page="statistics"><span class="nav-number" aria-hidden="true">04</span>Statistik</button>
+    </div>
+    <div class="nav-group"><p class="nav-label">Verwalten</p>
+      <button data-page="sites"><span class="nav-number" aria-hidden="true">05</span>Messstellen</button>
+      <button data-page="logger"><span class="nav-number" aria-hidden="true">06</span>Logger</button>
+      <button data-page="events"><span class="nav-number" aria-hidden="true">07</span>Ereignisse</button>
+      <button data-page="export"><span class="nav-number" aria-hidden="true">08</span>Daten exportieren</button>
+    </div>
+    <div class="nav-group"><p class="nav-label">Werkzeuge</p>
+      <button data-page="settings"><span class="nav-number" aria-hidden="true">09</span>Einstellungen</button>
+      <button data-page="simulation"><span class="nav-number" aria-hidden="true">10</span>Testdaten</button>
+      <button data-page="diagnostics"><span class="nav-number" aria-hidden="true">11</span>Diagnose</button>
+    </div>
   </nav>
   <div class="sidebar-footer"><span class="tag">LOKAL · OFFLINE</span><p>Linux V<span id="version">…</span><br>Deine Daten bleiben hier.</p></div>
 </aside>
-<main>
-  <header><div><p class="eyebrow">BT-06 WEBLOGGER</p><h1 id="page-title">Übersicht</h1></div><span class="tag warning">Entwicklung · Testbetrieb</span></header>
+<main id="main-content" tabindex="-1">
+  <header class="page-header"><div><p class="eyebrow">DEIN RAUMKLIMA</p><h1 id="page-title">Übersicht</h1><p id="page-subtitle" class="page-subtitle">Messwerte, Entwicklung und wichtige Hinweise auf einen Blick.</p></div><button id="device-state" class="device-state secondary" data-go="logger">Loggerstatus wird geladen …</button></header>
   <div id="notice" role="status" aria-live="polite" hidden></div>
+  <div class="workspace-context" id="source-context">
   <div class="source-strip"><label>Datenquelle<select id="source-select"><option value="live">Echte BT06-Empfänge</option><option value="device">Loggerhistorie · Gerätezeit</option><option value="simulation" selected>Synthetische Testdaten</option></select></label></div>
   <div class="simulation-notice" id="source-notice"><strong>Synthetische Testdaten</strong><span>Alle dargestellten Werte dieser Datenquelle sind simuliert.</span></div>
+  </div>
 
   <section id="page-overview" class="page">
-    <div class="section-heading"><h2>Messstellen</h2><button class="secondary" id="overview-export" disabled>CSV exportieren</button></div>
+    <div class="section-heading"><h2>Aktuelle Messwerte</h2><button class="secondary" id="overview-export" disabled>CSV exportieren</button></div>
     <p class="muted" id="overview-note">Letzter Testlauf · keine Livewerte und keine Schimmelbewertung.</p>
     <div id="cards" class="cards"><div class="empty"><h3>Noch keine Messdaten</h3><p>Erzeuge einen Testlauf, um die Oberfläche ohne Logger auszuprobieren.</p><button data-go="simulation">Testdaten erzeugen</button></div></div>
-    <article class="panel" id="live-warnings" hidden><h2>Automatische Feuchteindikatoren</h2><p class="hint">Nur neu gespeicherte Host-Empfänge mit Messstellenzuordnung seit Dienststart. Kriterien stammen aus der damaligen Zuordnung. Mindestdauer und Hysterese gelten; Lücken oder Neustarts zählen nicht als unkritische Zeit. Oberflächenwerte sind Modellannahmen, keine Schimmelwahrscheinlichkeit.</p><p id="live-warnings-status" role="status"></p><div id="live-warnings-values"></div></article>
-    <article class="panel"><h2>Entwicklungsstand</h2><p>Liveempfang und manuelles Historienlesen für BT06 2.05 sind verfügbar. Geprüfte Fortsetzungen bilden einen Verlauf; Host-Empfänge und Simulation bleiben eigene Datenquellen. Gerätezeit und Zeitzone sind noch nicht verifiziert. Belegte Geräteeinstellungen und erste Klimaberechnungen sind verfügbar; manuelle Feuchteauswertung und automatische Host-Feuchteindikatoren sind vorhanden. Weitere Gerätefunktionen und die Dauerbetriebsabnahme bleiben offen.</p></article>
+    <article class="panel" id="live-warnings" hidden><h2>Automatische Feuchteindikatoren</h2><p id="live-warnings-status" role="status"></p><div id="live-warnings-values"></div><details class="inline-details"><summary>Wie entstehen diese Hinweise?</summary><p class="hint">Nur neu gespeicherte Host-Empfänge mit Messstellenzuordnung seit Dienststart. Kriterien stammen aus der damaligen Zuordnung. Mindestdauer und Hysterese gelten; Lücken oder Neustarts zählen nicht als unkritische Zeit. Oberflächenwerte sind Modellannahmen, keine Schimmelwahrscheinlichkeit.</p></details></article>
+    <div class="quick-actions"><button class="secondary" data-go="history">Verlauf ansehen <span aria-hidden="true">→</span></button><button class="secondary" data-go="climate">Feuchte auswerten <span aria-hidden="true">→</span></button><button class="secondary" data-go="logger">Logger verwalten <span aria-hidden="true">→</span></button></div>
   </section>
 
   <section id="page-history" class="page" hidden>
@@ -143,7 +153,7 @@
       <p>Datenquelle, Logger und Zeitraum im Klimaverlauf wählen. Die Statistik nutzt alle Originalwerte im Bereich, unabhängig von der Verdichtung der Grafik.</p>
       <div class="button-row"><button id="statistics-range-button">Gewählten Zeitraum auswerten</button><button id="statistics-visible" class="secondary">Sichtbaren Diagrammausschnitt auswerten</button><button id="statistics-export" class="secondary" disabled>Originalwerte dieses Berichts als CSV</button></div>
       <p class="hint">Feuchtephasen verwenden die Kriterien aus „Taupunkt / Feuchte“. Phasenanzahl und gespeicherte Hostereignisse sind getrennte Größen; unbekannte Zeiten bleiben unbekannt.</p>
-      <p id="statistics-phases" class="hint"></p><p id="statistics-events" class="hint"></p>
+      <div id="statistics-phases" class="report-summary"></div><p id="statistics-events" class="hint"></p>
       <p id="statistics-status" class="hint" role="status">Noch keine Statistik berechnet.</p><p id="statistics-range" class="hint"></p>
       <div class="table-scroll" tabindex="0" aria-label="Statistiktabelle, bei Bedarf seitlich scrollen"><table id="statistics-table" hidden><thead><tr><th scope="col">Größe</th><th scope="col">Gültige / fehlende Werte</th><th scope="col">Minimum</th><th scope="col">Maximum</th><th scope="col">Stichprobenmittel</th><th scope="col">Zeitmittel</th><th scope="col">Auswertbare Zeit</th><th scope="col">Unbekannte Zeit</th></tr></thead><tbody id="statistics-values"></tbody></table></div>
       <p class="hint">Stichprobenmittel: jeder gültige Wert zählt gleich. Zeitmittel: linear zwischen benachbarten gültigen Messpaaren bis zum 1,5-fachen Messintervall; keine Extrapolation oder Überbrückung größerer Lücken. Ein Einzelwert hat keinen zeitlichen Mittelwert. Min/Max-Zeitpunkte erscheinen als Hinweis an den Tabellenwerten.</p>
@@ -213,24 +223,19 @@
   </section>
 
   <section id="page-logger" class="page" hidden>
-    <article class="panel"><h2>Liveempfang ohne Kopplung</h2><p>Temperatur, relative Feuchte und Status werden aus BLE-Advertising gelesen. Das Programm verbindet sich dafür nicht mit dem Logger und verändert keine Geräteeinstellungen. Die CSV-Zeit ist der Empfangszeitpunkt am DeskPi, keine ausgelesene Loggerhistorie.</p>
-      <p id="capture-status" role="status" class="hint">Empfang wird geprüft …</p><div class="button-row"><button id="capture-resume" hidden>Empfang fortsetzen</button><button id="capture-stop" class="secondary" disabled>Empfang pausieren</button></div>
-      <p class="hint">Ein bewusst aktivierter Empfang wird nach einem Programmneustart fortgesetzt. Pausieren beendet nur den Empfang am DeskPi; der Logger zeichnet unverändert autonom weiter auf.</p>
+    <article class="panel"><h2>Empfang & Loggerstatus</h2><p id="receiver-summary" class="receiver-summary">Empfang wird geprüft …</p><p class="hint">Aktuelle Aussendungen empfangen und lokal speichern. Die Geräteaufzeichnung läuft davon unabhängig.</p>
+      <details class="inline-details"><summary>Technische Empfangsdetails</summary><p id="capture-status" role="status" class="hint">Empfang wird geprüft …</p><p class="hint">Ein bewusst aktivierter Empfang wird nach einem Programmneustart fortgesetzt. Pausieren beendet nur den Empfang am DeskPi; der Logger zeichnet unverändert autonom weiter auf.</p></details><div class="button-row"><button id="capture-resume" hidden>Empfang fortsetzen</button><button id="capture-stop" class="secondary" disabled>Empfang pausieren</button></div>
+
     </article>
-    <article class="panel"><h2>Batteriewechsel vermerken</h2>
-      <p class="hint">Ein Wechsel wird von dir bestätigt und im Ereignisprotokoll gespeichert. Die Uhrzeit bezeichnet deine Bestätigung. Eine aktuelle Funkspannung wird mit Empfangszeit beigefügt; sie beweist keinen Wechsel oder Ladezustand.</p>
-      <p id="battery-note-target" class="hint">Noch kein Logger ausgewählt.</p>
-      <label class="inline-check"><input id="battery-replacement-confirm" type="checkbox" disabled> Ich habe die Batterie dieses Loggers gewechselt.</label>
-      <div class="button-row"><button id="battery-replacement-save" class="secondary" disabled>Batteriewechsel vermerken</button></div>
-      <p id="battery-note-status" class="hint" role="status"></p>
-    </article>
-    <article class="panel"><h2>Gespeicherte Loggerhistorie</h2>
-      <p>Den eingerichteten BT06 vollständig auslesen. Der Hostempfang pausiert kurz und wird danach wiederhergestellt. Geräteuhr, Aufzeichnung und Einstellungen bleiben unverändert.</p>
+
+    <article class="panel"><h2>Historie & Synchronisation</h2>
+      <p>Messwerte nachladen oder vollständig sichern. Der Funkempfang pausiert kurz; die Geräteaufzeichnung bleibt unverändert.</p>
       <div class="button-row"><button id="sync-incremental" disabled>Neue Werte nachladen</button><button id="sync-start" class="secondary" disabled>Alles vollständig lesen</button></div>
       <p id="sync-status" class="hint" role="status" aria-live="polite">Historienstatus wird geladen …</p>
       <p id="sync-button-signal" class="simulation-notice" hidden><strong>Jetzt kurz START, danach kurz STOP antippen.</strong> Nicht halten. Das öffnet das kurze Verbindungsfenster. Handy-App vorher trennen.</p>
-      <p class="hint">Die Gerätezeit wird unverändert übernommen und als ungeprüft gekennzeichnet. Nachladen prüft die letzten 16 gespeicherten Werte erneut und ergänzt nur passende neue Messungen. Ohne geeignete Basis wird vollständig gelesen. Übereinstimmende Fortsetzungen erscheinen als ein Verlauf, frühere Einzelstände bleiben erreichbar. Automatische Versuche sind separat einschaltbar.</p>
-      <details><summary>Automatische Synchronisation</summary>
+      <details class="inline-details"><summary>Hinweise zum Lesen und zur Zeitbasis</summary><p class="hint">Die Gerätezeit wird unverändert übernommen und als ungeprüft gekennzeichnet. Nachladen prüft die letzten 16 gespeicherten Werte erneut und ergänzt nur passende neue Messungen. Ohne geeignete Basis wird vollständig gelesen. Übereinstimmende Fortsetzungen erscheinen als ein Verlauf, frühere Einzelstände bleiben erreichbar. Automatische Versuche sind separat einschaltbar.</p></details>
+      <p id="autosync-status" class="hint" role="status">Automatik wird geprüft …</p>
+      <details class="inline-details"><summary>Automatik einstellen</summary>
         <form id="sync-basis-form">
           <div class="toolbar"><label>Aufzeichnungszyklus zum Nachladen<select id="sync-basis"></select></label><button id="sync-basis-save" type="submit">Basis speichern</button><button id="autosync-test" type="button" class="secondary">Automatischen Zugriff einmal prüfen</button></div>
         </form>
@@ -239,16 +244,23 @@
           <label class="inline-check"><input id="autosync-enabled" type="checkbox"> Automatische Nachladeversuche für den ausgewählten Logger aktivieren</label>
           <div class="toolbar"><label>Intervall in Minuten<input id="autosync-interval" type="number" value="30" min="15" max="1440" required></label><button type="submit">Automatik speichern</button></div>
         </form>
-        <p id="autosync-status" class="hint" role="status">Automatik wird geprüft …</p>
+
         <p class="hint">Standardmäßig aus. Während eines Versuchs pausiert der Hostempfang kurz. Fehlversuche verlängern die Wartezeit. Ein geänderter Logger, pausierter Liveempfang oder fehlende aktuelle Pakete verhindern neue Versuche. Die Automatik ändert keinen Long-Range-Modus und drückt keine Gerätetasten. Ausschalten verhindert weitere Versuche; ein laufender Auftrag endet geordnet.</p>
       </details>
-      <div id="snapshot-list" class="run-list"></div>
+      <details class="inline-details"><summary>Gesicherte Historienstände anzeigen</summary><div id="snapshot-list" class="run-list"></div></details>
     </article>
     <article class="panel"><h2>Bedienungsanleitungen</h2>
       <p class="hint">Passend zum Loggermodell. Lokal hinterlegte PDFs lassen sich auch ohne Internet herunterladen.</p>
       <div id="logger-manuals" class="button-row"></div><p id="manuals-status" class="hint" role="status">Anleitungen werden geladen …</p>
     </article>
-    <article class="panel"><h2>Geräteeinstellungen lesen</h2>
+    <details class="panel disclosure"><summary><span><span class="summary-title">Batteriewechsel vermerken</span><span class="summary-note">Einen tatsächlichen Wechsel im Ereignisprotokoll festhalten</span></span></summary><div class="disclosure-body">
+      <p class="hint">Ein Wechsel wird von dir bestätigt und im Ereignisprotokoll gespeichert. Die Uhrzeit bezeichnet deine Bestätigung. Eine aktuelle Funkspannung wird mit Empfangszeit beigefügt; sie beweist keinen Wechsel oder Ladezustand.</p>
+      <p id="battery-note-target" class="hint">Noch kein Logger ausgewählt.</p>
+      <label class="inline-check"><input id="battery-replacement-confirm" type="checkbox" disabled> Ich habe die Batterie dieses Loggers gewechselt.</label>
+      <div class="button-row"><button id="battery-replacement-save" class="secondary" disabled>Batteriewechsel vermerken</button></div>
+      <p id="battery-note-status" class="hint" role="status"></p>
+    </div></details>
+    <details class="panel disclosure"><summary><span><span class="summary-title">Geräteeinstellungen</span><span class="summary-note">Werte auslesen, Änderungen prüfen und bewusst übernehmen</span></span></summary><div class="disclosure-body">
       <p>Vorhandene Einstellungen des ausgewählten BT06 abfragen. Auslesen pausiert den Hostempfang kurz und setzt ihn danach fort.</p>
       <div class="button-row"><button id="device-settings-read" disabled>Einstellungen jetzt lesen</button></div>
       <p id="device-settings-job" class="hint" role="status" aria-live="polite"></p>
@@ -293,8 +305,8 @@
         <label class="inline-check"><input id="device-config-stop" type="checkbox"> Aufzeichnung stoppen und danach gestoppt lassen.</label>
         <div class="button-row"><button id="device-config-apply" disabled>Bestätigte Änderungen am BT06 speichern</button><button id="device-config-cancel" type="button" class="secondary">Vorbereitung verwerfen</button></div>
       </div>
-    </article>
-    <article class="panel"><h2>Aufzeichnung im BT06</h2><p class="hint">Startablauf bisher nur simuliert geprüft.</p>
+    </div></details>
+    <details class="panel disclosure"><summary><span><span class="summary-title">Aufzeichnung verwalten</span><span class="summary-note">Startvorbereitung und Aufnahmezustand des Loggers</span></span></summary><div class="disclosure-body"><p class="hint">Startablauf bisher nur simuliert geprüft.</p>
       <p>Start mit den gelesenen Einstellungen. Ein App-Start kann die Gerätehistorie löschen. Zuvor werden der gesamte Bestand gesichert oder ein leerer Speicher ausdrücklich nachgewiesen. Die Geräteuhr bleibt unverändert und ungeprüft.</p>
       <button id="recording-prepare" disabled>Aufzeichnungsstart vorbereiten (nur lesen)</button>
       <label class="inline-check"><input id="recording-unread-allow" type="checkbox"> Ausnahme vorbereiten: Bei Initialzustand und Status 3 darf ein Start trotz nicht auslesbarem Gerätebestand vorbereitet werden.</label>
@@ -307,21 +319,23 @@
         <div class="button-row"><button id="recording-start" disabled>Bestätigten Aufzeichnungsstart ausführen</button><button id="recording-cancel" class="secondary">Vorbereitung verwerfen</button></div>
       </div>
       <button id="recording-verify" class="secondary" disabled>Aufnahmestart prüfen (nur lesen)</button>
-    </article>
-    <article class="panel"><h2>Bluetooth-Gerät auswählen</h2><p>Suche nach BLE-Geräten in Reichweite. Ein Gerätename allein bestätigt noch keinen BT06. „Verbinden &amp; prüfen“ liest nur das GATT-Inventar und beendet danach die Diagnoseverbindung.</p>
+    </div></details>
+    <details class="panel disclosure"><summary><span><span class="summary-title">Logger einrichten</span><span class="summary-note">Geräte suchen und einen Logger für den Empfang auswählen</span></span></summary><div class="disclosure-body"><p>Suche nach BLE-Geräten in Reichweite. Ein Gerätename allein bestätigt noch keinen BT06. „Verbinden &amp; prüfen“ liest nur das GATT-Inventar und beendet danach die Diagnoseverbindung.</p>
       <div class="toolbar"><label>Bluetooth-Adapter<input id="ble-adapter" value="hci0" pattern="hci[0-9]{1,3}" required></label><label>CSV-Speicherabstand in Sekunden<input id="capture-interval" type="number" min="10" max="3600" step="1" value="60"></label><button id="ble-scan">Geräte suchen (30 s)</button></div>
       <p class="hint" id="ble-status">Bluetooth-Status wird geladen …</p><div id="ble-devices" class="run-list"></div>
-    </article>
-    <article class="panel"><h2>Verbinden und Koppeln</h2><p>Viele BLE-Geräte benötigen eine Verbindung ohne Betriebssystem-Kopplung. „Koppeln &amp; prüfen“ versucht ausdrücklich eine BlueZ-Kopplung. Falls eine PIN oder Bestätigung erforderlich ist, erfolgt sie über den systemeigenen Bluetooth-Agent.</p><p class="hint">Eine Betriebssystem-Kopplung kann gespeichert bleiben. Sie ersetzt keinen möglichen BT06-Zugangsschlüssel. Loggerparameter, Uhrzeiten und Speicherinhalte werden nicht verändert. Der Advertising-Liveempfang benötigt keine Dauerverbindung. Historienlesen ist separat verfügbar; Kopplung war beim geprüften BT06 nicht erforderlich.</p><pre id="ble-result" hidden></pre></article>
+    </div></details>
+    <details class="panel disclosure"><summary><span><span class="summary-title">Verbindung & Kopplung</span><span class="summary-note">Optionale Verbindungsprüfung und technische Hinweise</span></span></summary><div class="disclosure-body"><p>Viele BLE-Geräte benötigen eine Verbindung ohne Betriebssystem-Kopplung. „Koppeln &amp; prüfen“ versucht ausdrücklich eine BlueZ-Kopplung. Falls eine PIN oder Bestätigung erforderlich ist, erfolgt sie über den systemeigenen Bluetooth-Agent.</p><p class="hint">Eine Betriebssystem-Kopplung kann gespeichert bleiben. Sie ersetzt keinen möglichen BT06-Zugangsschlüssel. Loggerparameter, Uhrzeiten und Speicherinhalte werden nicht verändert. Der Advertising-Liveempfang benötigt keine Dauerverbindung. Historienlesen ist separat verfügbar; Kopplung war beim geprüften BT06 nicht erforderlich.</p><pre id="ble-result" hidden></pre></div></details>
   </section>
 
   <section id="page-diagnostics" class="page" hidden>
+    <details class="panel disclosure"><summary><span><span class="summary-title">Funktionsumfang & Grenzen</span><span class="summary-note">Entwicklungsstand und Einordnung der berechneten Werte</span></span></summary><div class="disclosure-body"><p>Hostempfänge, Gerätehistorie und Testdaten bleiben getrennte Datenquellen. Zeitzuordnungen und der jeweilige Prüfstand werden an den Daten ausgewiesen. Oberflächenwerte benötigen eine ausdrückliche Temperaturannahme. Feuchteindikatoren sind eine Orientierung und kein Nachweis von Schimmel. Noch nicht belegte Gerätefunktionen bleiben gesperrt.</p></div></details>
+
     <article class="panel"><h2>Programmstatus</h2><dl id="diagnostics"></dl></article>
-    <article class="panel"><h2>Empfangs-CSV prüfen</h2><p>Prüft gespeicherte Host-Empfänge auf Struktur, Zeitfolge und gültige Temperatur-/Feuchtewerte. Historienarchive und Simulation sind nicht Teil dieser Prüfung. Keine Reparatur oder Geräteaktion.</p><button id="storage-check">Empfangsdateien jetzt prüfen</button><p id="storage-check-status" class="hint" role="status">Noch nicht geprüft.</p><dl id="storage-check-summary"></dl><ul id="storage-check-details"></ul><p class="hint">Je Prüfung höchstens 100 Dateien, 32 MiB, 250.000 Zeilen oder etwa 5 Sekunden. Teilprüfungen sind kein Gesamtnachweis.</p></article>
-    <article class="panel"><h2>Loggerhistorie prüfen</h2><p>Prüft einen gespeicherten Stand einschließlich seiner Nachladebasis. Keine Geräteverbindung, Reparatur oder Zeitkorrektur.</p><label>Gespeicherter Historienstand<select id="history-check-select"></select></label><button id="history-check">Gewählten Stand jetzt prüfen</button><p id="history-check-status" role="status">Noch nicht geprüft.</p><dl id="history-check-summary"></dl><p class="hint">Begrenzt auf 32 Kettenglieder, 100 Dateien, 32 MiB und 250.000 Zeilen-Prüfschritte. Zeitbudget etwa fünf Sekunden; laufende Inhaltsprüfung wird nicht hart unterbrochen. Gerätezeit bleibt ungeprüft.</p></article>
-    <article class="panel"><h2>Testdaten prüfen</h2><p>Prüft einen abgeschlossenen synthetischen Testlauf auf Struktur, Kennzeichnung, Zeitraster und Vollständigkeit. Im Format sind keine Referenz-Prüfsummen vorhanden; unveränderte Klimawerte werden damit nicht nachgewiesen.</p><label>Testlauf<select id="simulation-check-select"></select></label><button id="simulation-check">Gewählten Testlauf jetzt prüfen</button><p id="simulation-check-status" role="status">Noch nicht geprüft.</p><dl id="simulation-check-summary"></dl><p class="hint">Je Prüfung höchstens 100 Dateien, 32 MiB, 250.000 Zeilen und etwa fünf Sekunden. Keine Neuerzeugung, Reparatur oder Geräteaktion.</p></article>
-    <article class="panel"><h2>BLE-Diagnose</h2><p>Suche und Verbindungsprüfung sind auf der Loggerseite verfügbar. Alternativ lokal:</p><pre>./tools/ble-diagnose.sh scan --seconds 10</pre><p class="hint">Benötigt die optionale Bleak-Umgebung und Zugriff auf BlueZ. Keine Konfigurations- oder Speicherbefehle. BT06-Advertising-Format 2.05 ist dokumentiert; GATT und vollständiger Historientransfer sind am realen BT06 geprüft; Automatik und Zeitzuordnung zeigen ihren jeweiligen Prüfstand auf der Logger- und Verlaufseite.</p></article>
+    <details class="panel disclosure"><summary><span><span class="summary-title">Empfangsdateien prüfen</span><span class="summary-note">Struktur und Zeitfolge der gespeicherten Hostdaten</span></span></summary><div class="disclosure-body"><p>Prüft gespeicherte Host-Empfänge auf Struktur, Zeitfolge und gültige Temperatur-/Feuchtewerte. Historienarchive und Simulation sind nicht Teil dieser Prüfung. Keine Reparatur oder Geräteaktion.</p><button id="storage-check">Empfangsdateien jetzt prüfen</button><p id="storage-check-status" class="hint" role="status">Noch nicht geprüft.</p><dl id="storage-check-summary"></dl><ul id="storage-check-details"></ul><p class="hint">Je Prüfung höchstens 100 Dateien, 32 MiB, 250.000 Zeilen oder etwa 5 Sekunden. Teilprüfungen sind kein Gesamtnachweis.</p></div></details>
+    <details class="panel disclosure"><summary><span><span class="summary-title">Historienarchive prüfen</span><span class="summary-note">Gesicherte Stände und ihre Nachladebasis prüfen</span></span></summary><div class="disclosure-body"><p>Prüft einen gespeicherten Stand einschließlich seiner Nachladebasis. Keine Geräteverbindung, Reparatur oder Zeitkorrektur.</p><label>Gespeicherter Historienstand<select id="history-check-select"></select></label><button id="history-check">Gewählten Stand jetzt prüfen</button><p id="history-check-status" role="status">Noch nicht geprüft.</p><dl id="history-check-summary"></dl><p class="hint">Begrenzt auf 32 Kettenglieder, 100 Dateien, 32 MiB und 250.000 Zeilen-Prüfschritte. Zeitbudget etwa fünf Sekunden; laufende Inhaltsprüfung wird nicht hart unterbrochen. Gerätezeit bleibt ungeprüft.</p></div></details>
+    <details class="panel disclosure"><summary><span><span class="summary-title">Testdaten prüfen</span><span class="summary-note">Struktur und Vollständigkeit synthetischer Testläufe</span></span></summary><div class="disclosure-body"><p>Prüft einen abgeschlossenen synthetischen Testlauf auf Struktur, Kennzeichnung, Zeitraster und Vollständigkeit. Im Format sind keine Referenz-Prüfsummen vorhanden; unveränderte Klimawerte werden damit nicht nachgewiesen.</p><label>Testlauf<select id="simulation-check-select"></select></label><button id="simulation-check">Gewählten Testlauf jetzt prüfen</button><p id="simulation-check-status" role="status">Noch nicht geprüft.</p><dl id="simulation-check-summary"></dl><p class="hint">Je Prüfung höchstens 100 Dateien, 32 MiB, 250.000 Zeilen und etwa fünf Sekunden. Keine Neuerzeugung, Reparatur oder Geräteaktion.</p></div></details>
+    <details class="panel disclosure"><summary><span><span class="summary-title">Bluetooth-Diagnose</span><span class="summary-note">Weitere Werkzeuge für Verbindung und Fehlersuche</span></span></summary><div class="disclosure-body"><p>Suche und Verbindungsprüfung sind auf der Loggerseite verfügbar. Alternativ lokal:</p><pre>./tools/ble-diagnose.sh scan --seconds 10</pre><p class="hint">Benötigt die optionale Bleak-Umgebung und Zugriff auf BlueZ. Keine Konfigurations- oder Speicherbefehle. BT06-Advertising-Format 2.05 ist dokumentiert; GATT und vollständiger Historientransfer sind am realen BT06 geprüft; Automatik und Zeitzuordnung zeigen ihren jeweiligen Prüfstand auf der Logger- und Verlaufseite.</p></div></details>
   </section>
-  <footer>BT-06_Weblogger · vollständig lokal · CSV als Datenformat</footer>
+  <footer>BT-06 · Deine Klimadaten bleiben bei dir.</footer>
 </main>
 </body></html>
