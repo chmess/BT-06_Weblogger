@@ -1,6 +1,6 @@
 # Linux-Abnahme · Stand 04.12.2026
 
-V0.9.24-dev läuft auf dem DeskPi. Dies ist ein belegter Zwischenstand, keine V1.0-Freigabe. Frühere Funktionsprüfungen stehen in [TESTS.md](TESTS.md), Hardwarebefunde in [BLE-PROTOKOLL.md](BLE-PROTOKOLL.md). „Implementiert“ bedeutet bei Geräteänderungen nicht automatisch „am Gerät ausgeführt“.
+V0.9.24-dev läuft auf dem DeskPi; die Geräteaufzeichnung ist nach ausdrücklich freigegebener Namensänderung gestoppt. Dies ist ein belegter Zwischenstand, keine V1.0-Freigabe. Frühere Funktionsprüfungen stehen in [TESTS.md](TESTS.md), Hardwarebefunde in [BLE-PROTOKOLL.md](BLE-PROTOKOLL.md). „Implementiert“ bedeutet bei Geräteänderungen nicht automatisch „am Gerät ausgeführt“.
 
 ## Gebündelter Software-Prüfabschluss
 
@@ -26,9 +26,9 @@ Die privaten Belege liegen unter `private/logger-acceptance-2026-12-04.json` und
 |---|---|
 | Liveempfang, CSV und Wiederanlauf | Reale Speicherung und beobachteter Wiederanlauf belegt; kontrollierter Stromausfall nicht geprüft. |
 | Vollhistorie und inkrementelles Nachladen | Reale Übertragungen und Archivintegrität belegt; 30-Minuten-Automatik ausdrücklich aktiviert und wiederholt erfolgreich. |
-| Uhr und Aufzeichnung | Uhrsetzen/Rücklesen und genau ein bestätigter Start belegt; Aufnahme bei 25 Minuten läuft. Keine Wiederholung zu Testzwecken. |
-| Sende-/Aufzeichnungsintervall | Geschützter Schreibablauf real belegt. Weitere Änderungen nur bei konkretem Bedarf und passender Freigabe. |
-| Name, Sendeleistung, Temperatureinheit, Alarme | Geschützter Schreibpfad implementiert und softwareseitig geprüft. Keine pauschale Hardwareabnahme dieser Setter aus Intervalltests ableiten. |
+| Uhr und Aufzeichnung | Uhrsetzen/Rücklesen und genau ein bestätigter Start belegt; Aufzeichnungsintervall 25 Minuten. Aufnahme nach freigegebenem Namenswechsel am 04.12. gestoppt; kein weiterer Start gesendet. |
+| Name, Sende-/Aufzeichnungsintervall | Geschützter Schreibablauf real belegt; Name am 04.12. einschließlich Archivschutz und finalem Rücklesen bestätigt. Weitere Änderungen nur bei konkretem Bedarf und passender Freigabe. |
+| Sendeleistung, Temperatureinheit, Alarme | Geschützter Schreibpfad implementiert und softwareseitig geprüft. Keine pauschale Hardwareabnahme dieser Setter aus Intervalltests ableiten. |
 | Funkmodus / Long Range | Gelesener Code 0 nicht sicher zugeordnet. Regelmäßiger GATT-Zugriff funktioniert im aktuellen Zustand; das beweist keine Long-Range-Einstellung. Unbelegte Änderung gesperrt. |
 | Zugangsschlüssel, Startverzögerung, Speicherverhalten | Firmwarefähigkeiten beziehungsweise sichere Schreibverfahren nicht hinreichend belegt. SDK-/App-Abgleich: SetLogSetting schreibt nur Intervall und Einheit; übrige Argumente belegen keine Fähigkeit. Konkrete Herstellerfragen sind vorbereitet. Offen, nicht als unmöglich oder unterstützt behaupten. |
 | Werksreset / Löschbefehl | Keine verifizierte Herstellerprozedur. Nutzer hat Fortfahren ohne Werksreset akzeptiert; keinen Ersatzbefehl erfinden. |

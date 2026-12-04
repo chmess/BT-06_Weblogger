@@ -2,6 +2,8 @@
 
 ## 0.9.24-dev · 2026-12-04
 
+- Namensänderung am echten BT06 nach konkreter Nutzerfreigabe erfolgreich: frische Vorbereitung, vollständige Historie vor/nach bestätigtem Stopp jeweils 140 Werte dauerhaft gespeichert und unabhängig ohne Befund geprüft. Genau ein Namenssetter, Save und Finish jeweils positiv quittiert. Name und gestoppter Zustand final zurückgelesen, frisches Advertising ebenfalls gestoppt. Intervall 25 Minuten und übrige Parameter erhalten. Kein weiterer Start, Reset, Dienstneustart oder zusätzlicher Schreibtest. Rohbelege privat; Namenssetter damit real abgenommen, andere ungetestete Setter bleiben offen.
+
 - Portables Linux-Quellpaket aus sauberem Commit ergänzt: freigegebene Quellen und lokale Assets/Lizenzen, Versions-/Commit-/Datei-Prüfsummenmanifest und Paket-SHA-256. Private/Runtime-Dateien, echte Konfiguration und Symlinks werden ausgeschlossen beziehungsweise bei erzwungener Versionierung abgewiesen. Atomare Ablage ohne Überschreiben. Drei gezielte Prüfungen für Ausschlüsse, Manifest, Wiederholbarkeit, schmutzigen Arbeitsstand und Links bestanden. Keine Laufzeitänderung und kein Dienstneustart; weiterhin Entwicklungsstand mit offenen Hardwarepunkten.
 
 - Gemeinsamen Statistikbericht um die bestehende Feuchtephasenauswertung ergänzt: Feuchtestunden, längste Phase, Phasenanzahl und Anzahl mit Mindestdauer; explizite Kriterien, unbekannte Zeiten und optionale Oberflächenannahmen. Ein Durchlauf über Originalzeilen, keine vollständige Reihen-Kopie; Zuordnungsgrenzen und Lücken bleiben erhalten.

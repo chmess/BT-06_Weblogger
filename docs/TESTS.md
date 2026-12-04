@@ -534,3 +534,10 @@ Gezielte isolierte Browserprüfung `node tools/browser_smoke.mjs --combined-stat
 ## Portabler Quellpaketbau
 
 Drei gezielte Prüfungen `python3 -m unittest discover -s tests -p test_release.py -q` bestanden: ausschließlich committed öffentliche Dateien, kein unversionierter privater Inhalt, vollständige Datei-Prüfsummen, identische Pakete bei gleichem Commit/Werkzeugstand, kein Überschreiben und Abbruch bei erzwungener echter Konfiguration, lokalen Änderungen oder versioniertem Symlink. Synthetische Git-Repositories in temporären Verzeichnissen; kein Gerätezugriff oder Dienstneustart. Quellpaketbau hebt offene Hardware-/Plattformgrenzen nicht auf.
+
+
+## Reale Namensänderung · 04.12.2026
+
+Nach ausdrücklicher Nutzerbestätigung einmaliger geschützter Namenswechsel. Acht unterstützte Einstellungsblöcke frisch gesichert; vollständige Historie vor und nach bestätigtem Stopp erneut gesichert (je 140 Werte), beide Archive unabhängig ohne Befund geprüft. Originaljournal zeigt genau je einen TX/RX für Stop, Parameter, Save und Finish; keine automatische Wiederholung und kein START gesendet. Endgültiges Rücklesen bestätigt Namen und gestoppten Zustand, andere Parameter unverändert; frischer Hostempfang meldet ebenfalls gestoppt. Aufzeichnungsintervall weiterhin 1500 Sekunden.
+
+Private Nachweise: `private/name-hardware-check-authorized-preparation.json`, `private/name-hardware-check-applied.json`, `private/name-hardware-check-verified.json` und originale Konfigurations-/Einstellungsbelege unter `data/device-settings`. Diese Dateien enthalten echte Gerätebelege und werden nicht veröffentlicht. Keine Softwareänderung, deshalb keine erneute Python-/Browser-Testserie. Ein späterer Aufnahmestart ist dadurch nicht autorisiert.

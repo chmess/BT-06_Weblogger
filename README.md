@@ -1,5 +1,7 @@
 # BT-06 Weblogger
 
+**Aktueller Aufnahmezustand: gestoppt** nach ausdrücklich freigegebener Namensänderung. 140 Werte sind vollständig gesichert; Intervall weiterhin 25 Minuten. Kein automatischer Aufnahmestart.
+
 [Aktueller Linux-Abnahmestand und offene Punkte](docs/LINUX-ABNAHME.md) · [P0-Anforderungsabgleich](docs/LINUX-P0-MATRIX.md)
 
 V0.9.24 ergänzt den gemeinsamen Statistikbericht: Feuchtestunden, längste Phase, Phasenanzahl und separat gespeicherte Hostereignisse im passenden Zeitraum. Kriterien und Oberflächenannahmen bleiben sichtbar; Original-CSV bleibt unverändert.
